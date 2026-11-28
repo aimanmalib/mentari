@@ -76,3 +76,40 @@ describe("the two READMEs", () => {
     expect(explorerHashes(read("README.ms.md")).sort()).toEqual(explorerHashes(read("README.md")).sort());
   });
 });
+
+// The "Cross-VM evidence for the manual check" block sits right after "Check it in 3 steps", so a judge who checks by
+// hand finds every transaction in one table. Each hash and qor1 address in it must be one the evidence files record.
+const EVIDENCE_BLOCK = [
+  { file: "README.md", heading: "### Cross-VM evidence for the manual check", after: "## Check it in 3 steps", before: "## Proof on testnet", anchor: "#cross-vm-evidence-for-the-manual-check" },
+  { file: "README.ms.md", heading: "### Bukti Cross-VM untuk semakan manual", after: "## Semak dalam 3 langkah", before: "## Bukti di testnet", anchor: "#bukti-cross-vm-untuk-semakan-manual" },
+];
+
+describe.each(EVIDENCE_BLOCK)("$file evidence block", ({ file, heading, after, before, anchor }) => {
+  const text = read(file);
+  const start = text.indexOf(`\n${heading}\n`);
+  const block = text.slice(start, text.indexOf("\n## ", start + 1));
+  const evidence = ["evidence/testnet.json", "evidence/accounts.json", "config/app.json"].map(read).join("\n");
+
+  it("sits between the 3-step check and the proof table, and the header links to it", () => {
+    expect(start, heading).toBeGreaterThan(text.indexOf(`\n${after}\n`));
+    expect(text.indexOf(`\n${before}\n`)).toBeGreaterThan(start);
+    expect(text.split("\n## ")[0]).toContain(`href="${anchor}"`);
+  });
+
+  it("quotes only hashes and qor1 addresses that evidence/ records", () => {
+    const hashes = [...block.matchAll(/\b(0x[0-9a-f]{64}|[0-9A-F]{64})\b/g)].map((m) => m[1] ?? "");
+    expect(hashes.length).toBeGreaterThanOrEqual(7);
+    for (const h of hashes) expect(evidence.includes(`"${h}"`), `${file}: ${h} is not in evidence/`).toBe(true);
+    const addresses = [...block.matchAll(/\bqor1[02-9ac-hj-np-z]{38,58}\b/g)].map((m) => m[0]);
+    expect(addresses.length).toBeGreaterThanOrEqual(3);
+    for (const a of addresses) expect(evidence.includes(`"${a}"`), `${file}: ${a}`).toBe(true);
+  });
+
+  it("shows the Native bank balance moving in the same transaction (cases J and J2)", () => {
+    const cases = json("evidence/testnet.json").cases as { id: string; steps?: { cosmos_tx: string }[] }[];
+    for (const id of ["J", "J2"]) {
+      const tx = cases.find((c) => c.id === id)?.steps?.[0]?.cosmos_tx ?? "";
+      expect(block, `${file}: case ${id}`).toContain(tx);
+    }
+  });
+});

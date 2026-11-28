@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/mentari/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/mentari/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/mentari/blob/main/LICENSE"><img src="https://img.shields.io/github/license/aimanmalib/mentari" alt="Licence: Apache-2.0"></a> <img src="https://img.shields.io/badge/QoreChain-Diana%20testnet-22357e" alt="QoreChain Diana testnet"></p>
 
 <p align="center"><b>Solar certificates you can retire only once: burn and public receipt land together, or not at all.</b> · <i>Sijil solar yang hanya boleh dibersarakan sekali: bakar dan resit awam berlaku bersama, atau tidak langsung.</i><br>
-<a href="https://mentari.sasateguh.com"><b>live demo</b></a> · <a href="https://youtu.be/ziTuy14lV1g"><b>demo video</b></a> · <a href="#check-it-in-3-steps">check it in 3 steps</a> · <a href="#proof-on-testnet">proof on testnet</a> · <a href="#the-five-judging-criteria">judging criteria</a> · <a href="#run-it">run it</a> · <a href="#limits">limits</a> · <a href="AI_USAGE.md">AI usage</a> · <a href="docs/deck.pdf">slides (PDF)</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
+<a href="https://mentari.sasateguh.com"><b>live demo</b></a> · <a href="https://youtu.be/ziTuy14lV1g"><b>demo video</b></a> · <a href="#check-it-in-3-steps">check it in 3 steps</a> · <a href="#cross-vm-evidence-for-the-manual-check">cross-VM evidence</a> · <a href="#proof-on-testnet">proof on testnet</a> · <a href="#the-five-judging-criteria">judging criteria</a> · <a href="#run-it">run it</a> · <a href="#limits">limits</a> · <a href="AI_USAGE.md">AI usage</a> · <a href="docs/deck.pdf">slides (PDF)</a> · <a href="README.ms.md">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <p align="center"><a href="https://youtu.be/ziTuy14lV1g"><img src="docs/images/video-poster.jpg" width="640" alt="A frame from the demo video: one transaction on the testnet explorer, and both ledgers go up by one"></a><br><a href="https://youtu.be/ziTuy14lV1g"><b>Watch the demo video</b></a> on YouTube (narrated, English subtitles, under three minutes) · <a href="https://mentari.sasateguh.com/video/mentari.mp4">full-size MP4 on the demo site</a> · <a href="docs/video/mentari-demo.mp4">smaller MP4 in this repo</a></p>
@@ -43,6 +43,23 @@ It takes about 3 minutes.
 3. **Re-run.** In a fresh clone (Node 22, pnpm), run `pnpm install --frozen-lockfile && pnpm demo`. It needs no key: it
    reads the public EVM and REST endpoints, matches every retirement to its Native receipt (sender, note, amount),
    checks minted - retired = supply and each recorded case, and exits 0 only when no check fails.
+
+### Cross-VM evidence for the manual check
+
+Everything below is on `qorechain-diana` (EVM chain id 9800).
+
+| What | Value |
+| --- | --- |
+| EVM contract | `Mentari` `0xF5cb2c6048a7CE8c5A7ACcc66eB8efc33942a448` (Native name `qor17h9jcczg5l8gckn6enrxaw80cvu59fzg2335fw`) |
+| Approved Native contract | `qday-receipts` `qor1xjayq5ev55tkzpml9klxwyshr7gdrha0nurha9jhm0f0gdckksgs3gltw8`, code id 865, listed in `bridge_allowed_targets` and pinned in `/qorechain/crossvm/v1/params` |
+| EVM to Native call that succeeded | `0x08e96e38d8880b92eb676f621c7be5bab83725468470ff7a396d6e92c6401a03`, block 10609362: 500 Wh burned and receipt 8 written by the contract's own `qor1` address |
+| EVM side reverted after the Native write | `0xdf7bc37dcbfed49096d4fa903120a20e8e7f9f2e3dc1a6ed1acafd605031926c`, block 10609364: `RevertedAfterNativeWrite(9)`, receipts 8 → 8 |
+| Native side refused, EVM rolled back | `0x976f99cccc32b7aaf2a396a53e899f44e3e920c2f19e4ece8534ae35b11c9418`, block 10609366: receipts 8 → 8 |
+| Target not on the allowlist | `0x68f3f651f12f5b59cf868f9d724b1c7d2a8573596c4f4ce411b52baae9135114`, block 10609368: receipts 8 → 8 |
+| Native account into the EVM contract | `MsgCrossVMCall` `8E15D319B2971FC5102C027BA8E3C8A8AAF1FDD72AD8E2172CEE2303B453B40A` (case H), and every "Retire now" from `qor1skd69eq006yju57wykhx0dul82900u4nr4d3f4` |
+| Native bank balance changed in the same transaction | `C1503B00FEB65516D85DBC8832F32A3FD99625F807D4CEBB9A2B1BF0FB4B2527` (case J), block 10666328: a 0.1 QOR fee from the buyer to the registrar (6.0 → 6.1 QOR) and the retire, receipts 32 → 33. `3E2F2D8D3E0386F2162D0AE1EC49FBABDEFEDEE29202D480D70FC5557BF7E3AD` (case J2), block 10666332: the retire reverted (code 14) and the fee transfer that ran first was undone, registrar 6.1 → 6.1 QOR, receipts 33 → 33 ([decision 0041](docs/decisions/0041-bank-transfer-and-retire-in-one-transaction.md)) |
+
+Re-check all of it without keys: `pnpm demo`.
 
 ## Proof on testnet
 

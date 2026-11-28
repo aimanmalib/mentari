@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/mentari/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/mentari/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/mentari/blob/main/LICENSE"><img src="https://img.shields.io/github/license/aimanmalib/mentari" alt="Lesen: Apache-2.0"></a> <img src="https://img.shields.io/badge/QoreChain-Diana%20testnet-22357e" alt="Testnet QoreChain Diana"></p>
 
 <p align="center"><b>Sijil solar yang hanya boleh dibersarakan sekali: bakar dan resit awam berlaku bersama, atau tidak langsung.</b> · <i>Solar certificates you can retire only once: burn and public receipt land together, or not at all.</i><br>
-<a href="https://mentari.sasateguh.com"><b>demo langsung</b></a> · <a href="https://youtu.be/ziTuy14lV1g"><b>video demo</b></a> · <a href="#semak-dalam-3-langkah">semak dalam 3 langkah</a> · <a href="#bukti-di-testnet">bukti di testnet</a> · <a href="#lima-kriteria-penjurian">kriteria penjurian</a> · <a href="#jalankan">jalankan</a> · <a href="#had">had</a> · <a href="AI_USAGE.md">penggunaan AI</a> · <a href="docs/deck.pdf">slaid (PDF)</a> · <a href="README.md">English</a><br>
+<a href="https://mentari.sasateguh.com"><b>demo langsung</b></a> · <a href="https://youtu.be/ziTuy14lV1g"><b>video demo</b></a> · <a href="#semak-dalam-3-langkah">semak dalam 3 langkah</a> · <a href="#bukti-cross-vm-untuk-semakan-manual">bukti Cross-VM</a> · <a href="#bukti-di-testnet">bukti di testnet</a> · <a href="#lima-kriteria-penjurian">kriteria penjurian</a> · <a href="#jalankan">jalankan</a> · <a href="#had">had</a> · <a href="AI_USAGE.md">penggunaan AI</a> · <a href="docs/deck.pdf">slaid (PDF)</a> · <a href="README.md">English</a><br>
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <p align="center"><a href="https://youtu.be/ziTuy14lV1g"><img src="docs/images/video-poster.jpg" width="640" alt="Satu bingkai dari video demo: satu transaksi di penjelajah testnet, dan kedua-dua lejar naik satu"></a><br><a href="https://youtu.be/ziTuy14lV1g"><b>Tonton video demo</b></a> di YouTube (bersuara, sari kata Inggeris, kurang tiga minit) · <a href="https://mentari.sasateguh.com/video/mentari.mp4">MP4 saiz penuh di laman demo</a> · <a href="docs/video/mentari-demo.mp4">MP4 lebih kecil dalam repo ini</a></p>
@@ -47,6 +47,23 @@ Ia mengambil kira-kira 3 minit.
    tidak perlukan kunci: ia membaca titik hujung EVM dan REST awam, memadankan setiap persaraan dengan resit Native-nya
    (pengirim, nota, jumlah), menyemak dicetak - dibersara = bekalan dan setiap kes yang direkod, dan keluar 0 hanya bila
    tiada semakan gagal.
+
+### Bukti Cross-VM untuk semakan manual
+
+Semua di bawah berada di `qorechain-diana` (id rantai EVM 9800).
+
+| Apa | Nilai |
+| --- | --- |
+| Kontrak EVM | `Mentari` `0xF5cb2c6048a7CE8c5A7ACcc66eB8efc33942a448` (nama Native `qor17h9jcczg5l8gckn6enrxaw80cvu59fzg2335fw`) |
+| Kontrak Native yang diluluskan | `qday-receipts` `qor1xjayq5ev55tkzpml9klxwyshr7gdrha0nurha9jhm0f0gdckksgs3gltw8`, id kod 865, tersenarai dalam `bridge_allowed_targets` dan dipin dalam `/qorechain/crossvm/v1/params` |
+| Panggilan EVM ke Native yang berjaya | `0x08e96e38d8880b92eb676f621c7be5bab83725468470ff7a396d6e92c6401a03`, blok 10609362: 500 Wh dibakar dan resit 8 ditulis oleh alamat `qor1` kontrak itu sendiri |
+| Sisi EVM berbalik selepas tulisan Native | `0xdf7bc37dcbfed49096d4fa903120a20e8e7f9f2e3dc1a6ed1acafd605031926c`, blok 10609364: `RevertedAfterNativeWrite(9)`, resit 8 → 8 |
+| Sisi Native menolak, EVM berbalik | `0x976f99cccc32b7aaf2a396a53e899f44e3e920c2f19e4ece8534ae35b11c9418`, blok 10609366: resit 8 → 8 |
+| Sasaran tiada dalam senarai benar | `0x68f3f651f12f5b59cf868f9d724b1c7d2a8573596c4f4ce411b52baae9135114`, blok 10609368: resit 8 → 8 |
+| Akaun Native ke dalam kontrak EVM | `MsgCrossVMCall` `8E15D319B2971FC5102C027BA8E3C8A8AAF1FDD72AD8E2172CEE2303B453B40A` (kes H), dan setiap "Retire now" dari `qor1skd69eq006yju57wykhx0dul82900u4nr4d3f4` |
+| Baki bank Native berubah dalam transaksi yang sama | `C1503B00FEB65516D85DBC8832F32A3FD99625F807D4CEBB9A2B1BF0FB4B2527` (kes J), blok 10666328: yuran 0.1 QOR dari pembeli kepada pendaftar (6.0 → 6.1 QOR) dan persaraan, resit 32 → 33. `3E2F2D8D3E0386F2162D0AE1EC49FBABDEFEDEE29202D480D70FC5557BF7E3AD` (kes J2), blok 10666332: persaraan berbalik (kod 14) dan pindahan yuran yang berjalan dahulu dibatalkan, pendaftar 6.1 → 6.1 QOR, resit 33 → 33 ([keputusan 0041](docs/decisions/0041-bank-transfer-and-retire-in-one-transaction.md)) |
+
+Semak semula semuanya tanpa kunci: `pnpm demo`.
 
 ## Bukti di testnet
 

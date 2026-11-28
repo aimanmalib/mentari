@@ -125,7 +125,7 @@
       ],
       "kaki": [
         "Four invariants hold after every random call, and I broke Mentari.sol on purpose for each one: each break turned its invariant red.",
-        "The site and the README are in English and Bahasa Melayu. 42 decision records, each with how to undo it. README.md: Tests"
+        "The site and the README are in English and Bahasa Melayu. 43 decision records, each with how to undo it. README.md: Tests"
       ]
     },
     {

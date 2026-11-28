@@ -10,6 +10,9 @@ contract is a new deployment, listed here with its new address.
 
 - A full-size copy of the demo video on the demo site, linked under the home page poster and from both READMEs
   (decision 0032).
+- Case K (`pnpm classic-k`, decision 0043): five actions on an account with a registered ML-DSA-87 key, each signed
+  with its secp256k1 key alone (a bank send, an EVM retire, an EVM transfer, opening an EVM window, registering a new
+  ML-DSA-87 key). The testnet refused all five; the record is in `evidence/testnet.json`.
 
 ## [1.0.0] - 2026-11-25
 

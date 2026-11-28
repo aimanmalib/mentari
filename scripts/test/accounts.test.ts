@@ -54,7 +54,7 @@ describe("publicAccounts", () => {
   it("derives deterministic public addresses and exposes no secret fields", async () => {
     const cfg = loadAppConfig();
     const idx = accountIndices(cfg);
-    expect(idx).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 10, 11]);
+    expect(idx).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11]);
     const file = { version: 1 as const, createdAt: "", mnemonic: VECTOR };
     const a = await publicAccounts(file, cfg.accounts, [0, 1]);
     const b = await publicAccounts(file, cfg.accounts, [0, 1]);

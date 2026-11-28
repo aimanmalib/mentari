@@ -96,6 +96,13 @@ describe("verify", () => {
     expect(checks.length).toBe(3 + 2 + 1 + 2 + 4 + 3);
   });
 
+  it("leaves case K, which records attempts rather than steps, to its own checks", async () => {
+    const k = { id: "K", attempts: [{ action: "bank-send", accepted: false }] } as unknown as RecordedCase;
+    const { summary, checks } = await run(undefined, [...CASES, k]);
+    expect(summary.failed).toBe(0);
+    expect(checks.some((c) => c.name.includes("case K"))).toBe(false);
+  });
+
   it("fails a retirement whose receipt has another sender, another amount or is missing", async () => {
     expect((await run((w) => (w.receipts.get(8)!.sender = "qor1other"))).failed).toEqual(["retirement 1 matches receipt 8", "case A receipt 8 as recorded"]);
     expect((await run((w) => (w.retirements[1]!.wh = 251n))).failed).toContain("retirement 2 matches receipt 11");

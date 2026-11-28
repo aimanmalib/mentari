@@ -13,6 +13,7 @@
     "cases": "pnpm --filter @mentari/scripts cases",
     "native-entry": "pnpm --filter @mentari/scripts native-entry",
     "classic-only": "pnpm --filter @mentari/scripts classic-only",
+    "classic-k": "pnpm --filter @mentari/scripts classic-k",
     "bank-fee": "pnpm --filter @mentari/scripts bank-fee",
     "wallet-run": "pnpm --filter @mentari/scripts wallet-run",
     "verify": "pnpm --filter @mentari/scripts verify",

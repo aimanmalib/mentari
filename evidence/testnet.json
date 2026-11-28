@@ -536,6 +536,119 @@
           ]
         }
       ]
+    },
+    {
+      "id": "K",
+      "title": "Q-Day drill: five actions on an ML-DSA-87 account, signed with the secp256k1 key alone",
+      "account": "qor196zjpnyv5t8d4rf2t0ngg7ydqckp380fa9vrs3",
+      "evm": "0x2E8520cC8Ca2CeDa8d2a5bE684788D062c189DE9",
+      "role": "classic K holder",
+      "ranAt": "2026-11-28T17:36:35.151Z",
+      "setup": [
+        {
+          "label": "funder tops the holder up to its funding target (MsgSend, hybrid)",
+          "hash": "F198A063966466A8B819B8DFFF80ECF367067810E71532FEEBA6510D29302BC1"
+        },
+        {
+          "label": "holder registers its ML-DSA-87 key with a proof of possession",
+          "hash": "26FBCA2843F49680BC4EE1A28787902CD581F24477CFF9123A22E01314939D8A"
+        },
+        {
+          "label": "demo sender gives the holder 1000 Wh of certificates (MsgCrossVMCall, hybrid)",
+          "hash": "8A42B95010ED73B21EC905ADF7D40D4C7555BDC81CA3D28137D3AED0C4961B6E"
+        },
+        {
+          "label": "funder tops the holder up to its funding target (MsgSend, hybrid); a second top-up, after a first run stopped before its window attempt (an SDK check refused maxValue 0 before sending)",
+          "hash": "C6996BD8FF39AEE1872BCF2401D597329348A772DFC5CD770D11CA7ED63389C0"
+        }
+      ],
+      "before": {
+        "sequence": "1",
+        "evmNonce": 1,
+        "balanceUqor": "1200000",
+        "pqcRegisteredSha256": "2e420a07d56b20c8fe9e966e9dd81152f1b32c9bf8fd149b33a43dd0d9df6ef5",
+        "certificates": "1000",
+        "retirementsCount": "28",
+        "receiptsBook": "74",
+        "windowLive": false
+      },
+      "after": {
+        "sequence": "1",
+        "evmNonce": 1,
+        "balanceUqor": "1200000",
+        "pqcRegisteredSha256": "2e420a07d56b20c8fe9e966e9dd81152f1b32c9bf8fd149b33a43dd0d9df6ef5",
+        "certificates": "1000",
+        "retirementsCount": "28",
+        "receiptsBook": "74",
+        "windowLive": false
+      },
+      "attempts": [
+        {
+          "action": "bank-send",
+          "lane": "native",
+          "message": "/cosmos.bank.v1beta1.MsgSend",
+          "signed_with": "secp256k1 only",
+          "accepted": false,
+          "stage": "check",
+          "code": 20,
+          "codespace": "pqc",
+          "log": "account qor196zjpnyv5t8d4rf2t0ngg7ydqckp380fa9vrs3 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required",
+          "hash": "AC485465AB58A3BD3A68F35318EA5F170367BF6F22D055205891558DA145A8FA",
+          "height": null
+        },
+        {
+          "action": "evm-retire",
+          "lane": "evm",
+          "message": "Mentari.retire(500, \"Case K\")",
+          "signed_with": "secp256k1 only",
+          "hash": "0xdd2de72c2707ff123b654ab524857d8e4413eaa8411219a8548d010e6f2ff523",
+          "codespace": null,
+          "accepted": false,
+          "stage": "rpc",
+          "code": null,
+          "log": "failed to broadcast transaction: account qor196zjpnyv5t8d4rf2t0ngg7ydqckp380fa9vrs3 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window [cosmossdk.io/errors@v1.0.2/errors.go:77]",
+          "height": null
+        },
+        {
+          "action": "evm-transfer",
+          "lane": "evm",
+          "message": "Mentari.transfer(0x859bA2e40f7e892e53cE25Ae67b79F3A8af7F2b3, 100)",
+          "signed_with": "secp256k1 only",
+          "hash": "0xc2adfa181363d0931803e60224431e461542ecc9a959ba5caf058ee79bc57fbe",
+          "codespace": null,
+          "accepted": false,
+          "stage": "rpc",
+          "code": null,
+          "log": "failed to broadcast transaction: account qor196zjpnyv5t8d4rf2t0ngg7ydqckp380fa9vrs3 has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key: no open EVM authorisation window: no open EVM authorisation window [cosmossdk.io/errors@v1.0.2/errors.go:77]",
+          "height": null
+        },
+        {
+          "action": "evm-window-open",
+          "lane": "native",
+          "message": "/qorechain.pqc.v1.MsgOpenEVMWindow",
+          "signed_with": "secp256k1 only",
+          "accepted": false,
+          "stage": "check",
+          "code": 20,
+          "codespace": "pqc",
+          "log": "account qor196zjpnyv5t8d4rf2t0ngg7ydqckp380fa9vrs3 has a registered PQC key and must include the hybrid signature extension (hybrid mode: required): hybrid PQC signature required",
+          "hash": "D765A45751D63F337BC48DA3FDD15D6A6C78223BB88C14F218A49C57C77B0943",
+          "height": null
+        },
+        {
+          "action": "pq-key-replace",
+          "lane": "native",
+          "message": "/qorechain.pqc.v1.MsgRegisterPQCKeyV2",
+          "signed_with": "secp256k1 only",
+          "accepted": false,
+          "stage": "check",
+          "code": 234,
+          "codespace": "pqc",
+          "log": "account qor196zjpnyv5t8d4rf2t0ngg7ydqckp380fa9vrs3 has a registered PQC key; register and migrate need its hybrid signature: PQC key maintenance from a keyed account needs the hybrid signature",
+          "hash": "1A3AEC77F96883A448A58C58F65BFBC8228E32404617C4346A989B62E8C388E5",
+          "height": null
+        }
+      ]
     }
   ]
 }

@@ -253,7 +253,9 @@ async function entryChecks(evm: EvmReader, book: BookReader, c: RecordedEntry): 
 
 export async function runVerify(evm: EvmReader, book: BookReader, input: VerifyInput): Promise<Check[]> {
   const checks = [...(await contractChecks(evm, input)), ...(await retirementChecks(evm, book, input))];
-  const perCase = await Promise.all(input.cases.map((c) => (isEntry(c) ? entryChecks(evm, book, c) : caseChecks(evm, book, input, c))));
+  // Case K (`pnpm classic-k`) records attempts, not cases or steps; it is not one of the shapes checked here.
+  const recorded = input.cases.filter((c) => !Array.isArray((c as { attempts?: unknown }).attempts));
+  const perCase = await Promise.all(recorded.map((c) => (isEntry(c) ? entryChecks(evm, book, c) : caseChecks(evm, book, input, c))));
   return [...checks, ...perCase.flat()];
 }
 

@@ -30,7 +30,8 @@ and the safety of the QoreChain chain itself.
 | T9 | The demo button is used to drain the demo account | One request at a time, 5 per IP per hour, 40 per day, a minimum balance and an off switch, all in `config/limits.json`. The IP comes from `cf-connecting-ip` only when the peer is a Cloudflare address. | `server/test/` (limits, switch, low balance, forged headers) |
 | T10 | The read proxy is used to reach other hosts or paths | Fixed upstream host; only the path prefixes in `config/limits.json`; GET only; dot segments, `//host` and `@host` refused. | `server/test/` (allowlist cases) |
 | T11 | The demo account's key or a meter key leaks from the repository or image | The keys are mounted read-only at run time from outside the image; errors about the meter key file name the field, never the value; the repository and its history are scanned for secrets in CI. | secret scan in `scripts/gerbang-ujian.sh` |
-| T12 | A leaked classical key spends a holder's certificates (`retire` and `transfer` are authorised by `msg.sender`) | The chain refuses EVM transactions from an account with no open EVM window, and only a post-quantum-signed `MsgOpenEVMWindow` opens one. Mentari's own jobs (Retire now, the failure buttons, `grant`, the daily meter) use the Native lane and open no window. | case I in `evidence/testnet.json`, checked by `pnpm verify` |
+| T12 | A leaked classical key spends a holder's certificates (`retire` and `transfer` are authorised by `msg.sender`) | The chain refuses EVM transactions from an account with no open EVM window, and only a post-quantum-signed `MsgOpenEVMWindow` opens one. Mentari's own jobs (Retire now, the failure buttons, `grant`, the daily meter) use the Native lane and open no window. | cases I and K in `evidence/testnet.json`, checked by `pnpm verify` |
+| T13 | A stolen or broken classical key (Q-Day) takes over an account that has an ML-DSA-87 key: sends its uqor, opens an EVM window for itself, or puts the attacker's own post-quantum key in place | The chain asks for the hybrid signature with the registered ML-DSA-87 key on a bank send, on `MsgOpenEVMWindow` and on any key change of a keyed account; with no window, the EVM lane refuses the account's EVM transactions. Every Mentari account has a key. | case K in `evidence/testnet.json`: five attempts, all refused before a block; `pnpm verify` re-reads the holder's key, sequence, nonce, balances and window |
 
 ## What is signed, where, and who checks it
 
@@ -75,6 +76,15 @@ What stops a leaked classical key is the chain. Case I measured it on 24 Novembe
 
 The limit: while an account has an open window, its classical key can call the window's targets until the window
 ends. I did not test that case ([decision 0038](decisions/0038-classical-key-alone-cannot-spend.md)).
+
+Case K (28 November, T13) asked whether that classical key could get a window, or anything else, on its own. A holder
+with a registered ML-DSA-87 key, 1.2 QOR and 1,000 Wh signed five attempts with its secp256k1 key alone: a `MsgSend`,
+`retire`, `transfer`, a `MsgOpenEVMWindow` with no targets, and a new ML-DSA-87 key over the registered one. The chain
+refused all five before any block: `pqc` 20 for the send and the window, the node's "no open EVM authorisation window"
+for the two EVM calls, `pqc` 234 ("PQC key maintenance from a keyed account needs the hybrid signature") for the key.
+Sequence, nonce, balances, key and certificates were the same before and after
+([decision 0043](decisions/0043-case-k-classical-key-drill.md)). So the open-window limit above needs a window the
+owner opened with the post-quantum key; the classical key cannot open one.
 
 ## Why the receiver must already have a post-quantum key (T4)
 

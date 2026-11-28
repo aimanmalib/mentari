@@ -13,6 +13,9 @@ contract is a new deployment, listed here with its new address.
 - Case K (`pnpm classic-k`, decision 0043): five actions on an account with a registered ML-DSA-87 key, each signed
   with its secp256k1 key alone (a bank send, an EVM retire, an EVM transfer, opening an EVM window, registering a new
   ML-DSA-87 key). The testnet refused all five; the record is in `evidence/testnet.json`.
+- `pnpm verify` checks case K again with no keys: none of the five attempts is in a block, and the holder still has
+  its registered ML-DSA-87 key, the same sequence and nonce, no window, and no less uqor or certificates (123 checks).
+  A "Case K" section in both READMEs and threat T13 in `docs/threat-model.md`.
 
 ## [1.0.0] - 2026-11-25
 

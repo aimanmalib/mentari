@@ -26,8 +26,8 @@ commit is [`6012d2b`](https://github.com/aimanmalib/mentari/commit/6012d2b) on 2
 > **Where it stands today** (read from [`evidence/`](evidence/)):
 > - 449,963 Wh minted from meter readings, each ML-DSA-87 signature checked on chain ([`deploy.json`](evidence/deploy.json), [decision 0031](docs/decisions/0031-daily-meter-attest-gas.md)).
 > - 24 retirements and 12,000 Wh retired, each matched to its Native receipt.
-> - `pnpm verify` passed 107 of 107 checks ([`verify.json`](evidence/verify.json)).
-> - Cases A to J2 recorded on testnet with their transactions ([`testnet.json`](evidence/testnet.json)).
+> - `pnpm verify` passed 123 of 123 checks ([`verify.json`](evidence/verify.json)).
+> - Cases A to K recorded on testnet with their transactions ([`testnet.json`](evidence/testnet.json)).
 > - 13 recorded presses on the public site, 7 of them "Retire now" in a row, each moving both ledgers by one ([`live.json`](evidence/live.json)).
 
 ## Check it in 3 steps
@@ -81,7 +81,7 @@ ran being undone when the contract call after it reverts ([decision 0041](docs/d
 | --- | --- | --- |
 | Works as described | 25 % | [Try it](https://mentari.sasateguh.com/try) on the live site; [`pnpm demo`](#check-it-in-3-steps) and [`verify.json`](evidence/verify.json) (107 of 107); the presses in [`live.json`](evidence/live.json); the [proof table](#proof-on-testnet) |
 | QoreChain tech usage, verified in the repo and on chain | 25 % | [Kits and network features](#kits-and-network-features): the bridge, `pqcVerify`, `pqcKeyStatus`, `MsgCrossVMCall`, `@qorechain/sdk`, QoreX; a bank transfer and a contract call in one transaction (case J); the qor1 addresses in the [track table](#cross-vm-track-requirements-and-where-they-are-met) |
-| Post-quantum correctness and security | 20 % | [What is signed, and where](#post-quantum-what-is-signed-and-where); case I; [Verify](https://mentari.sasateguh.com/verify) re-checks ML-DSA-87 in your browser; [`docs/threat-model.md`](docs/threat-model.md) |
+| Post-quantum correctness and security | 20 % | [What is signed, and where](#post-quantum-what-is-signed-and-where); cases I and [K](#case-k-five-actions-with-the-classical-key-alone); [Verify](https://mentari.sasateguh.com/verify) re-checks ML-DSA-87 in your browser; [`docs/threat-model.md`](docs/threat-model.md) |
 | Originality | 15 % | [What I found](#what-i-found-a-native-account-can-run-the-evm-contract); [`docs/findings.md`](docs/findings.md) |
 | Clarity, UX and documentation | 15 % | This file and [README.ms.md](README.ms.md); the site in English and Malay; [`docs/architecture.md`](docs/architecture.md); 43 [decision records](docs/decisions/), each with how to undo it; [`AI_USAGE.md`](AI_USAGE.md) |
 
@@ -188,14 +188,14 @@ cd contracts && forge test
 
 ## Tests
 
-Counted on 24 November 2026: Foundry and server from the CI run on commit `1577e46` (the Foundry suite was last changed on 22 November), web, scripts and Playwright from local runs of the commit that added the Native wallet path. CI runs the same steps on every push; `bash scripts/gerbang-ujian.sh` runs them locally.
+Counted on 24 November 2026: Foundry and server from the CI run on commit `1577e46` (the Foundry suite was last changed on 22 November), web, scripts and Playwright from local runs of the commit that added the Native wallet path; scripts again on 28 November, after case K. CI runs the same steps on every push; `bash scripts/gerbang-ujian.sh` runs them locally.
 
 | Suite | Result | What it covers |
 | --- | --- | --- |
 | Foundry, `contracts/test/` | 115 passed, 0 failed | 98 unit tests, 16 fuzz tests (512 runs each) and one invariant suite holding 4 invariants (128 sequences of 64 calls; forge counts the suite once, so 98 + 16 + 1 = 115); line coverage of `contracts/src` 99 % |
 | vitest, `server/test/` | 223 passed | the `/lcd` allowlist, client IP behind Cloudflare, demo rate limits, the off switch, fallbacks, the wallet grant, the live demo sender on a local node, the hybrid-signed Native route for "Retire now", the daily meter run and its chain job, the `/go/tx` and `/go/receipt` explorer redirects, the failure buttons sent on the Native lane and the honest demo status |
 | vitest, `web/test/` | 249 passed | the "both ledgers agree" check, the ML-DSA-87 re-check in the browser against real testnet signatures and a one-byte change, the home page story, the Native-lane finding, the link preview tags, preview and cover image sizes, the slide counts match this table, each of the five judging criteria heads a slide, the session counts in AI_USAGE.md add up and match the slides, its test counts match this table, the slide PDF is the one printed from the slide source, address encoding, the receipts reader, both languages have the same keys, wallet errors, the event search split into ranges the public node accepts, the stale phrases guard, the README numbers and links |
-| vitest, `scripts/test/` | 175 passed | account derivation, the wallet messages the site encodes against the SDK, balances, funding, key registration and EVM windows on the Native lane, the Native-entry experiment (case H), simulated meter readings and the bytes a meter signs, deploy, registration and attestation on a local node, the one-command testnet setup, the health watch, the low-funds watch, the account evidence file, the live Try it record, the test counter, the classic-key refusal (case I), the bank transfer and retire in one transaction (cases J and J2), the live self-test, the deploy freeze |
+| vitest, `scripts/test/` | 196 passed | account derivation, the wallet messages the site encodes against the SDK, balances, funding, key registration and EVM windows on the Native lane, the Native-entry experiment (case H), simulated meter readings and the bytes a meter signs, deploy, registration and attestation on a local node, the one-command testnet setup, the health watch, the low-funds watch, the account evidence file, the live Try it record, the test counter, the classic-key refusal (case I), the five classical-key attempts and their re-check (case K), the bank transfer and retire in one transaction (cases J and J2), the live self-test, the deploy freeze |
 | Playwright, `web/e2e/` | 16 passed | the home page and its Retire now action, and the wallet path with the QoreX wallet mock (Native lane retire, key registration, no funds, EVM fallback, a declined request, Malay): 8 cases in Chromium and in WebKit as an iPhone 13 |
 
 The four invariants hold after every random call:
@@ -216,6 +216,7 @@ JSON note, and that the note never passes 140 characters.
 | Register a system, mint a daily reading | Registrar's or meter's ML-DSA-87 signature | `Mentari` itself, with `pqcVerify` |
 | Retire now, the failure buttons, `grant`, the daily meter call | Hybrid (secp256k1 + ML-DSA-87), sent from the Native lane with no EVM window | The chain |
 | Any EVM transaction signed with secp256k1 alone | None | The chain refuses it unless the account has an open, scoped EVM window |
+| A bank send, a window, or a new post-quantum key for an account that has one | Hybrid, with the account's registered ML-DSA-87 key | The chain refuses the secp256k1 signature alone (case K) |
 
 `retire` and `transfer` act for `msg.sender`; they take no post-quantum signature of their own. So the contract comment
 "not from `msg.sender`" is true for minting and registration, not for those two. The chain closes the gap: in case I,
@@ -229,10 +230,37 @@ The explorer, switched to Testnet, labels it like this:
 The early EVM lane transactions (cases A to D, the deploys) show "not quantum-safe". Details and the untested case (a
 classical key inside an open window): [`docs/threat-model.md`](docs/threat-model.md#who-may-call-retire-and-transfer-t12).
 
+## Case K: five actions with the classical key alone
+
+Case I tried one action. Case K plays Q-Day for one account: someone has recovered its secp256k1 key, not its
+ML-DSA-87 key, and tries what that key might sign. The holder, `qor196zjpnyv5t8d4rf2t0ngg7ydqckp380fa9vrs3`, is an
+account no recurring job uses, with a registered ML-DSA-87 key, 1.2 QOR and 1,000 Wh of certificates. On 28 November
+2026 `pnpm classic-k` signed each attempt below with its secp256k1 key alone
+([decision 0043](docs/decisions/0043-case-k-classical-key-drill.md)).
+
+| Action | What it asks for | The chain's answer | Code |
+| --- | --- | --- | --- |
+| `bank-send` | `MsgSend` of 1,000 uqor out of the account | "has a registered PQC key and must include the hybrid signature extension" | `pqc` 20 |
+| `evm-retire` | `Mentari.retire(500, "Case K")` as an EVM transaction | "has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key" | refused by the node |
+| `evm-transfer` | `Mentari.transfer` of 100 Wh | the same | refused by the node |
+| `evm-window-open` | `MsgOpenEVMWindow` with no targets, so that the two calls above would pass | "must include the hybrid signature extension" | `pqc` 20 |
+| `pq-key-replace` | A new ML-DSA-87 key over the registered one, with a valid proof of possession for the new key | "PQC key maintenance from a keyed account needs the hybrid signature" | `pqc` 234 |
+
+All five stopped before any block, so no fee was paid. Before and after are the same: sequence 1, EVM nonce 1,
+1,200,000 uqor, the same key, 1,000 Wh, 28 retirements, 74 receipts. `pnpm verify` checks it again with no keys: none
+of the five hashes is in a block, and today the holder still has the key it registered, the same sequence and nonce,
+no window, and no less uqor or certificates. The chain's full words are in [`testnet.json`](evidence/testnet.json).
+
+What it means: once an account has an ML-DSA-87 key, its secp256k1 key alone moves nothing, opens no window and
+cannot put the attacker's own post-quantum key in place. It does not change what the table above says about `retire`
+and `transfer`: an account with an open window can still send them with its classical key until the window ends,
+within its scope. On an account with no key yet, a classical key can register one; every Mentari account has one.
+
 ## Threat model, in short
 
 - **A leaked classical key.** Minting needs the meter's ML-DSA-87 signature, checked on chain. A classical key alone
-  mints nothing, and the chain refuses its EVM transactions while the account has no open window (case I).
+  mints nothing, and the chain refuses its EVM transactions while the account has no open window (case I). With
+  it alone, an account that has an ML-DSA-87 key cannot send uqor, open a window or replace that key (case K).
 - **Receivers without a post-quantum key.** An account with no registered key can be claimed by whoever breaks its
   classical key first. So `transfer` refuses such accounts.
 - **JSON injection through the memo.** The memo is limited to 40 characters from `[A-Za-z0-9 .:/#-]` and the note is

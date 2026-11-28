@@ -238,8 +238,8 @@ curl -s  -A 'TelegramBot (like TwitterBot)' https://mentari.sasateguh.com/ | gre
 
 ## Script tests
 
-`scripts/test/` runs with vitest and no network beyond a local anvil node. `cd scripts && npx vitest run` reported 175
-passed on 2026-11-24.
+`scripts/test/` runs with vitest and no network beyond a local anvil node. `cd scripts && npx vitest run` reported 196
+passed on 2026-11-28.
 
 `scripts/src/meter.ts` makes the simulated meter readings and the bytes a meter or the registrar signs. The meter tests
 use a frozen config, not `config/meter.json`. Two hashes pin the signed bytes from both sides: the vitest suite checks
@@ -315,6 +315,13 @@ counts as refused only with no receipt and nonce and holdings unchanged; that a 
 a live EVM window. `pnpm verify` fails case I when the node has a receipt for the refused hash. Three changes were each
 made once, and each turned a test red: dropping the unchanged-state condition, dropping the case I check in verify, and
 polling for the whole wait after a refused send.
+
+`scripts/src/classic-k-verify.ts` is what `pnpm verify` checks for case K (ADR 0043). Its tests use a fake reader and
+a frozen case K, not `evidence/testnet.json`. They check that the recorded shape passes with 12 checks; that a refused
+attempt found in a block fails, and an accepted one must be in a block; that a moved key, sequence or nonce, less uqor
+or fewer certificates, or a live window fail, while more uqor or certificates pass; that a record whose before and
+after differ fails when all five were refused; and that a node that cannot answer gives "unavailable", not a pass.
+Two changes were each made once, and each turned a test red: accepting any key, and ignoring where a hash was found.
 
 `scripts/src/bank-fee.ts` runs cases J and J2 (ADR 0041). Its tests use a fake node. They check that the fee
 `MsgSend` and the `retire` call are signed hybrid into one transaction, the transfer first; that the recipient's

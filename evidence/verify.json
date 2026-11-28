@@ -1,10 +1,10 @@
 {
-  "readAt": "2026-11-24T12:08:24.530Z",
+  "readAt": "2026-11-28T18:05:12.038Z",
   "evmRpc": "https://evm-testnet.qore.host",
   "rest": "https://api-testnet.qore.host",
-  "evmBlock": 10666344,
-  "checks": 107,
-  "passed": 107,
+  "evmBlock": 10923636,
+  "checks": 123,
+  "passed": 123,
   "failed": 0,
   "unavailable": 0,
   "checkList": [
@@ -145,17 +145,37 @@
     },
     {
       "group": "retirements",
-      "name": "receipt ids rise with the retirement number (24 retirements)",
+      "name": "retirement 25 matches receipt 34",
+      "outcome": "pass"
+    },
+    {
+      "group": "retirements",
+      "name": "retirement 26 matches receipt 35",
+      "outcome": "pass"
+    },
+    {
+      "group": "retirements",
+      "name": "retirement 27 matches receipt 37",
+      "outcome": "pass"
+    },
+    {
+      "group": "retirements",
+      "name": "retirement 28 matches receipt 74",
+      "outcome": "pass"
+    },
+    {
+      "group": "retirements",
+      "name": "receipt ids rise with the retirement number (28 retirements)",
       "outcome": "pass"
     },
     {
       "group": "totals",
-      "name": "minted 449963 - retired 12000 = supply 437963",
+      "name": "minted 927016 - retired 14000 = supply 913016",
       "outcome": "pass"
     },
     {
       "group": "totals",
-      "name": "the 24 retirements add up to retired 12000 Wh",
+      "name": "the 28 retirements add up to retired 14000 Wh",
       "outcome": "pass"
     },
     {
@@ -380,6 +400,77 @@
       "name": "case J2 registrar balance unchanged at block 10666332",
       "outcome": "pass",
       "detail": "6100000 -> 6100000"
+    },
+    {
+      "group": "cases",
+      "name": "case K bank-send (secp256k1 only) is in no block",
+      "outcome": "pass",
+      "detail": "AC485465AB58A3BD3A68F35318EA5F170367BF6F22D055205891558DA145A8FA"
+    },
+    {
+      "group": "cases",
+      "name": "case K evm-retire (secp256k1 only) is in no block",
+      "outcome": "pass",
+      "detail": "0xdd2de72c2707ff123b654ab524857d8e4413eaa8411219a8548d010e6f2ff523"
+    },
+    {
+      "group": "cases",
+      "name": "case K evm-transfer (secp256k1 only) is in no block",
+      "outcome": "pass",
+      "detail": "0xc2adfa181363d0931803e60224431e461542ecc9a959ba5caf058ee79bc57fbe"
+    },
+    {
+      "group": "cases",
+      "name": "case K evm-window-open (secp256k1 only) is in no block",
+      "outcome": "pass",
+      "detail": "D765A45751D63F337BC48DA3FDD15D6A6C78223BB88C14F218A49C57C77B0943"
+    },
+    {
+      "group": "cases",
+      "name": "case K pq-key-replace (secp256k1 only) is in no block",
+      "outcome": "pass",
+      "detail": "1A3AEC77F96883A448A58C58F65BFBC8228E32404617C4346A989B62E8C388E5"
+    },
+    {
+      "group": "cases",
+      "name": "case K record: before and after are equal, as five refusals require",
+      "outcome": "pass"
+    },
+    {
+      "group": "cases",
+      "name": "case K holder still has the ML-DSA-87 key it registered",
+      "outcome": "pass",
+      "detail": "2e420a07d56b20c8fe9e966e9dd81152f1b32c9bf8fd149b33a43dd0d9df6ef5"
+    },
+    {
+      "group": "cases",
+      "name": "case K holder sequence still 1",
+      "outcome": "pass",
+      "detail": "1"
+    },
+    {
+      "group": "cases",
+      "name": "case K holder EVM nonce still 1",
+      "outcome": "pass",
+      "detail": "1"
+    },
+    {
+      "group": "cases",
+      "name": "case K holder uqor not below 1200000",
+      "outcome": "pass",
+      "detail": "1200000"
+    },
+    {
+      "group": "cases",
+      "name": "case K holder certificates not below 1000 Wh",
+      "outcome": "pass",
+      "detail": "1000"
+    },
+    {
+      "group": "cases",
+      "name": "case K holder has no live EVM window",
+      "outcome": "pass",
+      "detail": "false"
     },
     {
       "group": "live",

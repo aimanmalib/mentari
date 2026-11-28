@@ -27,8 +27,8 @@ pertama ialah [`6012d2b`](https://github.com/aimanmalib/mentari/commit/6012d2b) 
 > **Keadaan hari ini** (dibaca dari [`evidence/`](evidence/)):
 > - 449,963 Wh dicetak daripada bacaan meter, setiap tandatangan ML-DSA-87 disemak di rantai ([`deploy.json`](evidence/deploy.json), [keputusan 0031](docs/decisions/0031-daily-meter-attest-gas.md), dalam bahasa Inggeris).
 > - 24 persaraan dan 12,000 Wh dibersarakan, setiap satu sepadan dengan resit Native-nya.
-> - `pnpm verify` lulus 107 daripada 107 semakan ([`verify.json`](evidence/verify.json)).
-> - Kes A hingga J2 direkod di testnet bersama transaksinya ([`testnet.json`](evidence/testnet.json)).
+> - `pnpm verify` lulus 123 daripada 123 semakan ([`verify.json`](evidence/verify.json)).
+> - Kes A hingga K direkod di testnet bersama transaksinya ([`testnet.json`](evidence/testnet.json)).
 > - 13 tekanan direkod di laman awam, 7 daripadanya "Retire now" berturut-turut, setiap satu menaikkan kedua-dua lejar satu ([`live.json`](evidence/live.json)).
 
 ## Semak dalam 3 langkah
@@ -85,7 +85,7 @@ panggilan kontrak selepasnya berbalik ([keputusan 0041](docs/decisions/0041-bank
 | --- | --- | --- |
 | Works as described | 25 % | [Try it](https://mentari.sasateguh.com/try) di laman hidup; [`pnpm demo`](#semak-dalam-3-langkah) dan [`verify.json`](evidence/verify.json) (107 daripada 107); tekanan dalam [`live.json`](evidence/live.json); [jadual bukti](#bukti-di-testnet) |
 | QoreChain tech usage, verified in the repo and on chain | 25 % | [Kit dan ciri rangkaian](README.md#kits-and-network-features) (dalam bahasa Inggeris): jambatan, `pqcVerify`, `pqcKeyStatus`, `MsgCrossVMCall`, `@qorechain/sdk`, QoreX; pindahan bank dan panggilan kontrak dalam satu transaksi (kes J); alamat qor1 dalam [jadual trek](#keperluan-trek-cross-vm-dan-di-mana-ia-dipenuhi) |
-| Post-quantum correctness and security | 20 % | [Apa ditandatangani, dan di mana](#pasca-kuantum-apa-ditandatangani-dan-di-mana); kes I; [Verify](https://mentari.sasateguh.com/verify) menyemak semula ML-DSA-87 dalam pelayar anda; [`docs/threat-model.md`](docs/threat-model.md) |
+| Post-quantum correctness and security | 20 % | [Apa ditandatangani, dan di mana](#pasca-kuantum-apa-ditandatangani-dan-di-mana); kes I dan [K](#kes-k-lima-tindakan-dengan-kunci-klasik-sahaja); [Verify](https://mentari.sasateguh.com/verify) menyemak semula ML-DSA-87 dalam pelayar anda; [`docs/threat-model.md`](docs/threat-model.md) |
 | Originality | 15 % | [Apa yang saya temui](#apa-yang-saya-temui-akaun-native-boleh-menjalankan-kontrak-evm); [`docs/findings.md`](docs/findings.md) |
 | Clarity, UX and documentation | 15 % | Fail ini dan [README.md](README.md); laman dalam bahasa Inggeris dan Melayu; [`docs/architecture.md`](docs/architecture.md); 43 [rekod keputusan](docs/decisions/), setiap satu dengan cara mengundurnya; [`AI_USAGE.md`](AI_USAGE.md) |
 
@@ -146,14 +146,14 @@ pnpm build && pnpm start        # laman di http://localhost:8080, membaca testne
 
 ## Ujian
 
-Dikira pada 24 November 2026: Foundry dan server daripada larian CI pada komit `1577e46` (suite Foundry kali terakhir berubah pada 22 November), web, scripts dan Playwright daripada larian tempatan komit yang menambah laluan dompet Native. CI menjalankan langkah yang sama pada setiap tolakan; `bash scripts/gerbang-ujian.sh` menjalankannya secara tempatan.
+Dikira pada 24 November 2026: Foundry dan server daripada larian CI pada komit `1577e46` (suite Foundry kali terakhir berubah pada 22 November), web, scripts dan Playwright daripada larian tempatan komit yang menambah laluan dompet Native; scripts sekali lagi pada 28 November, selepas kes K. CI menjalankan langkah yang sama pada setiap tolakan; `bash scripts/gerbang-ujian.sh` menjalankannya secara tempatan.
 
 | Suite | Hasil |
 | --- | --- |
 | Foundry, `contracts/test/` | 115 lulus: 98 ujian unit, 16 ujian fuzz (512 larian setiap satu) dan satu suite invarian yang memegang 4 invarian (forge mengira suite itu sekali, jadi 98 + 16 + 1 = 115); liputan baris `contracts/src` 99 % |
 | vitest, `server/test/` | 223 lulus |
 | vitest, `web/test/` | 249 lulus |
-| vitest, `scripts/test/` | 175 lulus |
+| vitest, `scripts/test/` | 196 lulus |
 | Playwright, `web/e2e/` | 16 lulus: halaman utama dan tindakan Retire now, serta laluan dompet dengan dompet tiruan QoreX (persaraan lorong Native, pendaftaran kunci, tiada dana, sandaran EVM, permintaan ditolak, bahasa Melayu), 8 kes dalam Chromium dan WebKit sebagai iPhone 13 |
 
 Empat invarian: dicetak tolak dibersara sama dengan bekalan; bilangan persaraan sama dengan bilangan resit yang jambatan
@@ -166,6 +166,7 @@ terima daripada kontrak; id resit setiap persaraan unik dan menaik; tiada baki p
 | Daftar sistem, cetak bacaan harian | Tandatangan ML-DSA-87 pendaftar atau meter | `Mentari` sendiri, dengan `pqcVerify` |
 | Retire now, butang gagal, `grant`, panggilan meter harian | Hibrid (secp256k1 + ML-DSA-87), dihantar dari lorong Native tanpa tetingkap EVM | Rantai |
 | Mana-mana transaksi EVM bertandatangan secp256k1 sahaja | Tiada | Rantai menolaknya kecuali akaun ada tetingkap EVM berskop yang terbuka |
+| Hantar bank, tetingkap, atau kunci pasca-kuantum baharu bagi akaun yang sudah ada kunci | Hibrid, dengan kunci ML-DSA-87 berdaftar akaun itu | Rantai menolak tandatangan secp256k1 sahaja (kes K) |
 
 `retire` dan `transfer` bertindak untuk `msg.sender`; kedua-duanya tidak mengambil tandatangan pasca-kuantum sendiri.
 Jadi komen kontrak "not from `msg.sender`" benar untuk pencetakan dan pendaftaran, bukan untuk dua fungsi itu. Rantai
@@ -180,10 +181,41 @@ Transaksi lorong EVM yang awal (kes A hingga D, deploy) dilabel "not quantum-saf
 (kunci klasik dalam tetingkap yang terbuka, dalam bahasa Inggeris):
 [`docs/threat-model.md`](docs/threat-model.md#who-may-call-retire-and-transfer-t12).
 
+## Kes K: lima tindakan dengan kunci klasik sahaja
+
+Kes I mencuba satu tindakan. Kes K melakonkan Q-Day bagi satu akaun: seseorang sudah mendapatkan kunci secp256k1nya,
+bukan kunci ML-DSA-87nya, lalu mencuba apa yang boleh ditandatangani dengan kunci itu. Pemegangnya,
+`qor196zjpnyv5t8d4rf2t0ngg7ydqckp380fa9vrs3`, ialah akaun yang tidak dipakai mana-mana kerja berulang, dengan kunci
+ML-DSA-87 berdaftar, 1.2 QOR dan 1,000 Wh sijil. Pada 28 November 2026 `pnpm classic-k` menandatangani setiap cubaan di
+bawah dengan kunci secp256k1nya sahaja
+([keputusan 0043](docs/decisions/0043-case-k-classical-key-drill.md), dalam bahasa Inggeris).
+
+| Tindakan | Apa yang diminta | Jawapan rantai | Kod |
+| --- | --- | --- | --- |
+| `bank-send` | `MsgSend` 1,000 uqor keluar dari akaun | "has a registered PQC key and must include the hybrid signature extension" | `pqc` 20 |
+| `evm-retire` | `Mentari.retire(500, "Case K")` sebagai transaksi EVM | "has no open EVM authorisation window; open one with MsgOpenEVMWindow, signed on the Cosmos lane with the account's post-quantum key" | ditolak nod |
+| `evm-transfer` | `Mentari.transfer` 100 Wh | sama | ditolak nod |
+| `evm-window-open` | `MsgOpenEVMWindow` tanpa sasaran, supaya dua panggilan di atas lepas | "must include the hybrid signature extension" | `pqc` 20 |
+| `pq-key-replace` | Kunci ML-DSA-87 baharu menggantikan kunci berdaftar, dengan bukti pemilikan yang sah bagi kunci baharu itu | "PQC key maintenance from a keyed account needs the hybrid signature" | `pqc` 234 |
+
+Kelima-limanya berhenti sebelum sebarang blok, jadi tiada yuran dibayar. Sebelum dan selepas sama: urutan 1, nonce EVM
+1, 1,200,000 uqor, kunci yang sama, 1,000 Wh, 28 persaraan, 74 resit. `pnpm verify` menyemaknya semula tanpa kunci:
+tiada satu pun daripada lima hash itu dalam blok, dan hari ini pemegang masih memegang kunci yang didaftarkannya,
+urutan dan nonce yang sama, tiada tetingkap, dan uqor atau sijil tidak berkurang. Kata-kata penuh rantai ada dalam
+[`testnet.json`](evidence/testnet.json).
+
+Ertinya: sebaik akaun ada kunci ML-DSA-87, kunci secp256k1nya sahaja tidak memindahkan apa-apa, tidak membuka
+tetingkap dan tidak boleh memasang kunci pasca-kuantum penyerang sendiri. Ia tidak mengubah apa yang jadual di atas
+katakan tentang `retire` dan `transfer`: akaun dengan tetingkap terbuka masih boleh menghantarnya dengan kunci klasik
+sehingga tetingkap tamat, dalam skopnya. Pada akaun yang belum ada kunci, kunci klasik boleh mendaftarkan satu; setiap
+akaun Mentari sudah ada kunci.
+
 ## Model ancaman, ringkas
 
 - **Kunci klasik yang bocor.** Cetakan perlu tandatangan ML-DSA-87 meter, disemak dalam rantai. Kunci klasik sahaja
-  tidak mencetak apa-apa, dan rantai menolak transaksi EVMnya selagi akaun tiada tetingkap terbuka (kes I).
+  tidak mencetak apa-apa, dan rantai menolak transaksi EVMnya selagi akaun tiada tetingkap terbuka (kes I). Dengan
+  kunci itu sahaja, akaun yang ada kunci ML-DSA-87 tidak boleh menghantar uqor, membuka tetingkap atau menggantikan
+  kunci itu (kes K).
 - **Penerima tanpa kunci pasca-kuantum.** Akaun tanpa kunci berdaftar boleh dituntut oleh sesiapa yang memecahkan kunci
   klasiknya dahulu. Jadi `transfer` menolak akaun begitu.
 - **Suntikan JSON melalui memo.** Memo dihadkan kepada 40 aksara daripada `[A-Za-z0-9 .:/#-]` dan nota dibina daripada

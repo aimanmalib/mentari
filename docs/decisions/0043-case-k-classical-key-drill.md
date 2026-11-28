@@ -53,6 +53,16 @@ asks for 0.5 QOR. Its attempts 1 to 3 had been refused at broadcast, so nothing 
 sent the same three transactions again (the same hashes). The first run's preparation stands and is listed in the
 record's `setup`.
 
+## Checked by `pnpm verify`
+
+`scripts/src/classic-k-verify.ts` re-reads case K from public endpoints, with no keys. Each attempt's hash must be in
+a block when the record says accepted and in no block when it says refused (REST `/cosmos/tx/v1beta1/txs` 404 for
+the Native ones, `eth_getTransactionByHash` null for the EVM ones). When all five were refused, the record's before
+and after must be equal. The holder today must show the registered key the record names, the same sequence and EVM
+nonce, no live window, and no less uqor or certificates than after the run. Equality is not asked of the balances:
+anyone can send the holder uqor or certificates, but only the holder's own signature can take any out or move its
+sequence and nonce. On 28 November `pnpm verify` passed 123 of 123 checks, 12 of them for case K.
+
 ## Limits
 
 - One account, one run, on the Diana testnet. Not mainnet.

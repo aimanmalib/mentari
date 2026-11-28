@@ -73,7 +73,7 @@ main,
 
 .lang button {
   min-width: 44px;
-  min-height: 38px;
+  min-height: 44px;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -174,8 +174,14 @@ main {
 }
 
 .footer-links a {
-  display: inline-block;
-  padding-block: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.footer-links .footer-check {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 @media (max-width: 40rem) {
@@ -187,10 +193,25 @@ main {
     margin-right: auto;
   }
 
+  /* One line on a phone: the links scroll sideways instead of wrapping to a second row. */
   .nav {
     order: 3;
     width: 100%;
     margin-right: 0;
+    flex-wrap: nowrap;
+    gap: var(--space-4);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav a {
+    flex: none;
+    white-space: nowrap;
   }
 
   .lede {

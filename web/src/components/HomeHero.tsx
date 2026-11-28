@@ -1,8 +1,10 @@
 import poster from "../assets/mentari-cover.png";
 import { siteConfig, type SiteConfig } from "../config.js";
 import { pressRequest } from "../data/pressOnOpen.js";
+import type { RegistryState } from "../data/useRegistry.js";
 import { useI18n } from "../i18n/I18n.js";
 import { Link, navigate, routes } from "../router.js";
+import { HeroLedger, HeroStrip } from "./HeroLedger.js";
 
 /**
  * The cover art in a panel frame. With a video link in config it opens the video; without one it is a still. With a
@@ -40,26 +42,42 @@ export function Poster({ video = siteConfig.links.video, copy = siteConfig.video
   );
 }
 
-/** First screen: what Mentari is, one action that proves it, and the product in a frame. */
-export function HomeHero() {
+/**
+ * First screen: what Mentari is and who it is for, one action that proves it, and the two ledgers read live (a browser
+ * frame on wide screens, one line under the action on a phone). The poster follows the hero on the page.
+ */
+export function HomeHero({ state = { status: "loading" } }: { state?: RegistryState }) {
   const { t, num } = useI18n();
   const retire = () => navigate(routes.try, { state: pressRequest("retire") });
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-text">
         <h1 id="hero-title">{t("registry.title")}</h1>
+        <p className="hero-for">{t("home.forWho")}</p>
         <p className="lede">{t("registry.lede")}</p>
         <div className="hero-actions">
           <button type="button" className="hero-cta" onClick={retire}>
             {t("home.cta", { wh: num(siteConfig.demoRetireWh) })}
           </button>
+          <HeroStrip state={state} />
           <p className="hero-cta-sub">{t("home.ctaSub")}</p>
           <Link className="hero-how" href={routes.how}>
             {t("home.howLink")}
           </Link>
         </div>
       </div>
-      <Poster />
+      <HeroLedger state={state} />
+    </section>
+  );
+}
+
+/** Why the page exists, in two sentences, before the live numbers. */
+export function HomeProblem() {
+  const { t } = useI18n();
+  return (
+    <section className="problem" aria-labelledby="problem-title">
+      <h2 id="problem-title">{t("home.problemTitle")}</h2>
+      <p>{t("home.problem")}</p>
     </section>
   );
 }

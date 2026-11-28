@@ -102,7 +102,13 @@
         "q": "Apa berlaku jika satu bahagian gagal?",
         "a": "Kedua-dua lejar tidak berubah. Cuba ada tiga butang yang dibina untuk gagal. Setiap satu sampai ke bahagian Native, berbalik, dan halaman menunjukkan kedua-dua kiraan sebelum dan selepas."
       }
-    }
+    },
+    "forWho": "Untuk sesiapa yang perlu membuktikan sijil solar digunakan sekali sahaja.",
+    "stripAgree": "{n} persaraan · kedua-dua lejar sepakat",
+    "frameLabel": "Dua lejar, dibaca dari testnet sekarang",
+    "frameCaption": "Dibaca dari testnet setiap kali halaman dimuatkan.",
+    "problemTitle": "Masalahnya",
+    "problem": "Sijil solar hanya bernilai jika digunakan sekali. Apabila sijil berada pada satu lejar dan bukti penggunaannya pada lejar lain, pembeli tidak dapat melihat sama ada kedua-duanya masih sepakat."
   },
   "systems": {
     "title": "Sistem solar",
@@ -389,7 +395,8 @@
     "entry": "Mentari ialah entri untuk QoreChain Developer Fest: Build Before Q-Day.",
     "testnet": "Testnet sahaja. Apache-2.0.",
     "source": "Kod sumber",
-    "slides": "Slaid (PDF)"
+    "slides": "Slaid (PDF)",
+    "check": "Semak dalam 3 langkah"
   },
   "notFound": {
     "title": "Halaman ini tidak wujud",

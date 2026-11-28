@@ -29,6 +29,12 @@ describe("committed preview images", () => {
     expect(pngSize(publicFile(share.appleTouchIcon))).toEqual({ width: size, height: size });
   });
 
+  it("serves /favicon.ico as a real icon file, for browsers and crawlers that ask for it by name", () => {
+    const head = readFileSync(publicFile("/favicon.ico")).subarray(0, 6);
+    expect([...head.subarray(0, 4)]).toEqual([0, 0, 1, 0]);
+    expect(head.readUInt16LE(4)).toBeGreaterThanOrEqual(1);
+  });
+
   it("the cover image has the size web.cover names and stays under the byte limit", () => {
     const cover = app.web.cover;
     const file = new URL(`../../${cover.image}`, import.meta.url);

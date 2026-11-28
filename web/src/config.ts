@@ -44,9 +44,11 @@ export interface SiteConfig {
    * tested, case H's retire sent that way, and one "Retire now" press. Both hashes are Cosmos hashes.
    */
   nativeFinding: { docsUrl: string; caseTx: string; retireTx: string };
-  /** Footer links (the public repository and the slides PDF) and the demo video page; an empty video means none yet. */
+  /** Footer links (the public repository, the slides PDF and the README's 3-step check) and the demo video page; an empty video means none yet. */
   /** videoCopy: route of the full-size MP4 on this site (decision 0032); empty = no download link. */
-  links: { source: string; slides: string; video: string; videoCopy: string };
+  links: { source: string; slides: string; video: string; videoCopy: string; check: string };
+  /** The site's host name, shown in the browser frame around the live ledgers on the home page. */
+  siteHost: string;
   /** The demo video copy on this site: its route and size (for the link text). */
   videoCopy: { path: string; bytes: number };
   /** The home page: the FAQ question ids, in order (text in web/locales `home.faq.<id>`). */
@@ -83,6 +85,7 @@ export const siteConfig: SiteConfig = {
   explorer: app.web.explorer,
   nativeFinding: app.web.nativeFinding,
   links: app.web.links,
+  siteHost: new URL(app.web.share.siteUrl).host,
   videoCopy: { path: app.web.links.videoCopy, bytes: app.web.videoCopyFile.bytes },
   home: app.web.home,
   defaultLocale: app.web.defaultLocale,

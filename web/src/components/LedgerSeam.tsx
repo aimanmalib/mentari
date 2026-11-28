@@ -4,9 +4,9 @@ import type { Agreement, RegistrySnapshot } from "../data/types.js";
 import { siteConfig } from "../config.js";
 import { useI18n } from "../i18n/I18n.js";
 
-type Verdict = "agree" | "disagree" | "empty" | "checking" | "error";
+export type Verdict = "agree" | "disagree" | "empty" | "checking" | "error";
 
-function verdictOf(state: RegistryState): Verdict {
+export function verdictOf(state: RegistryState): Verdict {
   if (state.status === "loading") return "checking";
   if (state.status === "error") return "error";
   return state.snapshot.agreement.state;

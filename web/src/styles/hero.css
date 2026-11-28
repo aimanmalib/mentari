@@ -1,0 +1,201 @@
+/* The hero's live ledgers: a browser frame on wide screens, one line under the action on a phone. */
+.hero-for {
+  font: 600 var(--step-1) / 1.3 var(--font-body);
+  color: var(--ink);
+  max-width: 40ch;
+  text-wrap: balance;
+}
+
+.browser {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  min-width: 0;
+  isolation: isolate;
+}
+
+/* The noon sun rising behind the frame's top edge, as on the poster. */
+.browser::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 12%;
+  top: calc(-1 * var(--space-6));
+  width: 24%;
+  aspect-ratio: 2 / 1;
+  border-radius: 999px 999px 0 0;
+  background: var(--noon);
+}
+
+.browser-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: var(--rule);
+  border-bottom: 0;
+  border-radius: var(--radius-lane) var(--radius-lane) 0 0;
+  background: var(--paper);
+}
+
+.browser-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.browser-dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--busbar);
+}
+
+.browser-url {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: var(--daylight);
+  color: var(--muted);
+  font: 400 var(--step--1) var(--font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero-ledger {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(7rem, 8.5rem) minmax(0, 1fr);
+  border: var(--rule);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-lane) var(--radius-lane);
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.hl-lane {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  padding: var(--space-5) var(--space-4);
+}
+
+.hl-name {
+  margin-bottom: var(--space-4);
+  font: 700 var(--step-0) / 1.2 var(--font-display);
+  font-stretch: 86%;
+}
+
+.hl-value {
+  font: 700 var(--step-2) / 1.05 var(--font-display);
+  font-stretch: 80%;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.hl-small {
+  margin-top: var(--space-4);
+  font-size: var(--step-1);
+}
+
+.hl-label {
+  font-size: var(--step--1);
+  font-weight: 500;
+}
+
+.hl-native .hl-label {
+  color: var(--noon-ink);
+}
+
+.hl-verdict {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-2);
+  text-align: center;
+  font: 700 var(--step--1) / 1.2 var(--font-display);
+}
+
+.hl-verdict .seal {
+  width: 3.5rem;
+  height: 3.5rem;
+  box-shadow: none;
+}
+
+.hl-verdict.verdict-agree {
+  color: var(--agree);
+}
+
+.hl-verdict.verdict-disagree,
+.hl-verdict.verdict-error {
+  color: var(--alarm);
+}
+
+.browser figcaption {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+/* The phone line: hidden while the frame is beside the headline. */
+.hero-strip {
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.hero-strip .seal {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  box-shadow: none;
+}
+
+.hero-strip-agree {
+  color: var(--agree);
+}
+
+.hero-strip-disagree,
+.hero-strip-error {
+  color: var(--alarm);
+}
+
+/* Why the page exists: the heading beside two sentences, ruled off from the hero and the proof. */
+.problem {
+  display: grid;
+  grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr);
+  gap: var(--space-3) var(--space-6);
+  padding-block: var(--space-6);
+  border-block: var(--rule);
+}
+
+.problem h2 {
+  font-size: var(--step-2);
+  font-stretch: 86%;
+}
+
+.problem p {
+  max-width: 60ch;
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+@media (max-width: 56rem) {
+  .browser {
+    display: none;
+  }
+
+  .hero-strip {
+    display: inline-flex;
+  }
+
+  .problem {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .problem p {
+    font-size: 1.125rem;
+  }
+}

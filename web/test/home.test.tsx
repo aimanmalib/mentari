@@ -3,7 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import en from "../locales/en.json";
 import ms from "../locales/ms.json";
-import { HomeHero, Poster } from "../src/components/HomeHero.js";
+import { HomeHero, HomeProblem, Poster } from "../src/components/HomeHero.js";
+import { Footer } from "../src/components/Chrome.js";
 import { HomeFaq, HomeSteps, LatestProof } from "../src/components/HomeStory.js";
 import { siteConfig } from "../src/config.js";
 import { pressRequest, takePressRequest } from "../src/data/pressOnOpen.js";
@@ -36,9 +37,58 @@ describe("Home hero", () => {
 
   it("shows the cover in a frame, with alt text in both languages", () => {
     for (const [locale, text] of [["en", en], ["ms", ms]] as const) {
-      const html = render(<HomeHero />, locale);
+      const html = render(<Poster />, locale);
       expect(count(html, /<img /g)).toBe(1);
       expect(html).toContain(`alt="${text.home.posterAlt}"`);
+    }
+  });
+
+  it("names who it is for in one line under the headline, in both languages", () => {
+    for (const [locale, text] of [["en", en], ["ms", ms]] as const) {
+      const html = render(<HomeHero />, locale);
+      expect(html).toMatch(new RegExp(`</h1><p class="hero-for">${text.home.forWho}</p>`));
+    }
+  });
+
+  it("frames the two ledgers read from the chain beside the headline, with no number until a snapshot arrives", () => {
+    const loading = render(<HomeHero />);
+    expect(loading).toContain('class="browser"');
+    expect(loading).toContain(siteConfig.siteHost);
+    expect(loading).toContain(en.registry.checking);
+    expect(loading).not.toMatch(/hl-value">\d/);
+    const ready = render(<HomeHero state={{ status: "ready", snapshot: SNAPSHOT, refreshing: false }} />);
+    expect(ready).toContain(`${en.registry.evm}`);
+    expect(ready).toContain(`${en.registry.native}`);
+    expect(ready).toContain('<p class="hl-value">1 / 1</p>');
+    expect(ready).toContain('<p class="hl-value hl-small">#40</p>');
+    expect(ready).toContain("seal-agree");
+  });
+
+  it("puts the retirement count and the verdict from the snapshot in the phone line, in both languages", () => {
+    const state = { status: "ready", snapshot: SNAPSHOT, refreshing: false } as const;
+    for (const [locale, text] of [["en", en], ["ms", ms]] as const) {
+      const html = render(<HomeHero state={state} />, locale);
+      expect(html).toContain(`<span>${text.home.stripAgree.replace("{n}", "2")}</span>`);
+    }
+    const bad = { ...SNAPSHOT, agreement: { state: "disagree", failed: [], checked: 1 } } as unknown as RegistrySnapshot;
+    const html = render(<HomeHero state={{ status: "ready", snapshot: bad, refreshing: false }} />);
+    expect(html).toMatch(new RegExp(`hero-strip-disagree.*<span>${en.registry.disagree}</span>`));
+    expect(render(<HomeHero state={{ status: "error", snapshot: null }} />)).toContain(`<span>${en.registry.error}</span>`);
+  });
+
+  it("states the problem in two sentences, in both languages", () => {
+    for (const [locale, text] of [["en", en], ["ms", ms]] as const) {
+      const html = render(<HomeProblem />, locale);
+      expect(html).toContain(text.home.problemTitle);
+      expect(text.home.problem.split(/(?<=\.)\s+/).length).toBe(2);
+      expect(html).toContain(text.home.problem);
+    }
+  });
+
+  it("offers the 3-step check from config first among the footer links, in both languages", () => {
+    for (const [locale, text] of [["en", en], ["ms", ms]] as const) {
+      const html = render(<Footer />, locale);
+      expect(html).toMatch(new RegExp(`<p class="footer-links"><a class="footer-check" href="${siteConfig.links.check}">${text.footer.check}</a>`));
     }
   });
 

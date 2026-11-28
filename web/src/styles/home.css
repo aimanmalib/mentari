@@ -52,7 +52,9 @@
 .poster {
   display: grid;
   gap: var(--space-3);
+  width: min(100%, 52rem);
   margin: 0;
+  justify-self: center;
   min-width: 0;
 }
 

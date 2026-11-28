@@ -102,7 +102,13 @@
         "q": "What happens if one side fails?",
         "a": "Neither ledger changes. Try it has three buttons built to fail. Each one reaches the Native side, reverts, and the page shows both counts before and after."
       }
-    }
+    },
+    "forWho": "For anyone who has to prove a solar certificate was used once.",
+    "stripAgree": "{n} retirements · both ledgers agree",
+    "frameLabel": "The two ledgers, read from the testnet now",
+    "frameCaption": "Read from the testnet when the page loads.",
+    "problemTitle": "The problem",
+    "problem": "A solar certificate is worth something only if it is used once. When the certificate sits on one ledger and the proof that it was used sits on another, a buyer cannot see whether the two still agree."
   },
   "systems": {
     "title": "Solar systems",
@@ -389,7 +395,8 @@
     "entry": "Mentari is an entry for QoreChain Developer Fest: Build Before Q-Day.",
     "testnet": "Testnet only. Apache-2.0.",
     "source": "Source code",
-    "slides": "Slides (PDF)"
+    "slides": "Slides (PDF)",
+    "check": "Check it in 3 steps"
   },
   "notFound": {
     "title": "This page does not exist",

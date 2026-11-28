@@ -54,7 +54,8 @@
 }
 
 /* Silicon cell: blue with thin busbars and fingers, the way a panel looks up close. */
-.lane-evm {
+.lane-evm,
+.hl-evm {
   border-radius: var(--radius-lane) 0 0 var(--radius-lane);
   color: var(--silicon-text);
   background-color: var(--silicon);
@@ -64,7 +65,8 @@
 }
 
 /* Receipt paper: warm noon wash with ruled lines. */
-.lane-native {
+.lane-native,
+.hl-native {
   border-radius: 0 var(--radius-lane) var(--radius-lane) 0;
   background-color: var(--noon-wash);
   background-image: repeating-linear-gradient(180deg, transparent 0 calc(1.75rem - 1px), rgb(107 72 0 / 0.12) calc(1.75rem - 1px) 1.75rem);

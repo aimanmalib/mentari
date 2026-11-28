@@ -8,6 +8,8 @@
  * minted - retired = supply, that the retirements add up to the retired total, and that each case recorded in
  * evidence/testnet.json ended the way it says: case A succeeded and added a receipt, the others reverted and left
  * the receipts book unchanged. For cases J and J2 it also reads the fee recipient's bank balance around the block.
+ * For case K it reads the holder as it is today (its ML-DSA-87 key, sequence, EVM nonce, uqor, certificates, window)
+ * and looks up each of the five attempts, which must be in no block.
  * When evidence/live.json exists it also reads back every transaction the public Try it
  * page sent in that record.
  */
@@ -17,6 +19,8 @@ import { fileURLToPath } from "node:url";
 import { evmToQor } from "@qorechain/sdk";
 import { bankChecks, bankReader } from "./src/bank-fee.js";
 import { bookReader } from "./src/book.js";
+import { classicKChecks, classicKReader } from "./src/classic-k-verify.js";
+import { restLane } from "./src/lane.js";
 import { liveChecks, type LiveRecord } from "./src/live.js";
 import { loadAppConfig } from "./src/config.js";
 import { writeEvidence } from "./src/evidence.js";
@@ -28,7 +32,11 @@ const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const CONCURRENCY = 4;
 
 async function main(): Promise<void> {
-  const app = loadAppConfig() as ReturnType<typeof loadAppConfig> & { native: { receiptsBook: string }; nativeRoute: { revertCodespace: string } };
+  const app = loadAppConfig() as ReturnType<typeof loadAppConfig> & {
+    native: { receiptsBook: string };
+    nativeRoute: { revertCodespace: string };
+    nativeLane: { denom: string };
+  };
   const testnet = JSON.parse(readFileSync(join(repoRoot, "evidence", "testnet.json"), "utf8")) as { cases: (RecordedCase | RecordedEntry)[] };
   const pub = publicClient(app.network.evmRpc, app.network.evmChainId);
   const book = bookReader({ rest: app.network.rest, book: app.native.receiptsBook });
@@ -45,6 +53,8 @@ async function main(): Promise<void> {
     concurrency: CONCURRENCY,
   });
   checks.push(...(await bankChecks(bankReader({ rest: app.network.rest }), testnet.cases)));
+  const lane = restLane({ rest: app.network.rest, denom: app.nativeLane.denom, waitMs: 0, pollMs: 0 });
+  checks.push(...(await classicKChecks(classicKReader({ lane, rest: app.network.rest, pub, mentari: app.contracts.mentari }), testnet.cases)));
   const livePath = join(repoRoot, "evidence", "live.json");
   if (existsSync(livePath)) {
     const live = JSON.parse(readFileSync(livePath, "utf8")) as LiveRecord;

@@ -1,5 +1,5 @@
 {
-  "_comment": "Phrases that were true before the contracts were on testnet and are false now, and claims that are not true yet (the fest project page does not exist yet, so nothing may say it declares the kit list). web/test/stale-phrases.test.ts fails when one of them is in a scanned file while evidence/ records a retirement. scan lists the files and folders read (relative to the repository root); skip lists folders and files left out: decision records and the changelog are history, and this file and its test name the phrases on purpose. Matching ignores case.",
+  "_comment": "Phrases that were true before the contracts were on testnet and are false now, and claims that are not true yet (the fest project page does not exist yet, so nothing may say it declares the kit list; and AI disclosure sentences that the records do not support, replaced on 28 November 2026 by the wording in AI_USAGE.md). web/test/stale-phrases.test.ts fails when one of them is in a scanned file while evidence/ records a retirement. scan lists the files and folders read (relative to the repository root); skip lists folders and files left out: decision records and the changelog are history, and this file and its test name the phrases on purpose. Matching ignores case.",
   "phrases": [
     "No retirements yet",
     "after deployment",
@@ -18,7 +18,14 @@
     "belum berada di testnet",
     "jambatan tiruan",
     "28 daripada 28",
-    "atas data sampel"
+    "atas data sampel",
+    "read it and approved it",
+    "I have watched it",
+    "never hold my login",
+    "under my plan and my decisions",
+    "approved the visual direction",
+    "I listen to it before I publish",
+    "di bawah pelan dan keputusan saya"
   ],
   "scan": [
     "README.md",
@@ -44,5 +51,13 @@
     "CHANGELOG.md",
     "config/stale-phrases.json"
   ],
-  "extensions": [".md", ".json", ".html", ".ts", ".tsx", ".css", ""]
+  "extensions": [
+    ".md",
+    ".json",
+    ".html",
+    ".ts",
+    ".tsx",
+    ".css",
+    ""
+  ]
 }

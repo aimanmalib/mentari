@@ -25,8 +25,8 @@ Dibina untuk **Build Before Q-Day: The QoreChain Developer Fest**, trek Cross-VM
 pertama ialah [`6012d2b`](https://github.com/aimanmalib/mentari/commit/6012d2b) pada 21 November 2026.
 
 > **Keadaan hari ini** (dibaca dari [`evidence/`](evidence/)):
-> - 449,963 Wh dicetak daripada bacaan meter, setiap tandatangan ML-DSA-87 disemak di rantai ([`deploy.json`](evidence/deploy.json), [keputusan 0031](docs/decisions/0031-daily-meter-attest-gas.md), dalam bahasa Inggeris).
-> - 24 persaraan dan 12,000 Wh dibersarakan, setiap satu sepadan dengan resit Native-nya.
+> - 927,016 Wh dicetak daripada bacaan meter, setiap tandatangan ML-DSA-87 disemak di rantai ([`deploy.json`](evidence/deploy.json), [keputusan 0031](docs/decisions/0031-daily-meter-attest-gas.md), dalam bahasa Inggeris).
+> - 28 persaraan dan 14,000 Wh dibersarakan, setiap satu sepadan dengan resit Native-nya.
 > - `pnpm verify` lulus 123 daripada 123 semakan ([`verify.json`](evidence/verify.json)).
 > - Kes A hingga K direkod di testnet bersama transaksinya ([`testnet.json`](evidence/testnet.json)).
 > - 13 tekanan direkod di laman awam, 7 daripadanya "Retire now" berturut-turut, setiap satu menaikkan kedua-dua lejar satu ([`live.json`](evidence/live.json)).
@@ -100,7 +100,7 @@ panggilan kontrak selepasnya berbalik ([keputusan 0041](docs/decisions/0041-bank
 
 | Kriteria (kata rasmi) | Berat | Di mana menyemaknya |
 | --- | --- | --- |
-| Works as described | 25 % | [Try it](https://mentari.sasateguh.com/try) di laman hidup; [`pnpm demo`](#semak-dalam-3-langkah) dan [`verify.json`](evidence/verify.json) (107 daripada 107); tekanan dalam [`live.json`](evidence/live.json); [jadual bukti](#bukti-di-testnet) |
+| Works as described | 25 % | [Try it](https://mentari.sasateguh.com/try) di laman hidup; [`pnpm demo`](#semak-dalam-3-langkah) dan [`verify.json`](evidence/verify.json) (123 daripada 123); tekanan dalam [`live.json`](evidence/live.json); [jadual bukti](#bukti-di-testnet) |
 | QoreChain tech usage, verified in the repo and on chain | 25 % | [Kit dan ciri rangkaian](README.md#kits-and-network-features) (dalam bahasa Inggeris): jambatan, `pqcVerify`, `pqcKeyStatus`, `MsgCrossVMCall`, `@qorechain/sdk`, QoreX; pindahan bank dan panggilan kontrak dalam satu transaksi (kes J); alamat qor1 dalam [jadual trek](#keperluan-trek-cross-vm-dan-di-mana-ia-dipenuhi) |
 | Post-quantum correctness and security | 20 % | [Apa ditandatangani, dan di mana](#pasca-kuantum-apa-ditandatangani-dan-di-mana); kes I dan [K](#kes-k-lima-tindakan-dengan-kunci-klasik-sahaja); [Verify](https://mentari.sasateguh.com/verify) menyemak semula ML-DSA-87 dalam pelayar anda; [`docs/threat-model.md`](docs/threat-model.md) |
 | Originality | 15 % | [Apa yang saya temui](#apa-yang-saya-temui-akaun-native-boleh-menjalankan-kontrak-evm); [`docs/findings.md`](docs/findings.md) |
@@ -163,13 +163,13 @@ pnpm build && pnpm start        # laman di http://localhost:8080, membaca testne
 
 ## Ujian
 
-Dikira pada 24 November 2026: Foundry dan server daripada larian CI pada komit `1577e46` (suite Foundry kali terakhir berubah pada 22 November), web, scripts dan Playwright daripada larian tempatan komit yang menambah laluan dompet Native; scripts sekali lagi pada 28 November, selepas kes K. CI menjalankan langkah yang sama pada setiap tolakan; `bash scripts/gerbang-ujian.sh` menjalankannya secara tempatan.
+Dikira pada 24 November 2026: Foundry dan server daripada larian CI pada komit `1577e46` (suite Foundry kali terakhir berubah pada 22 November), web, scripts dan Playwright daripada larian tempatan komit yang menambah laluan dompet Native; ketiga-tiga suite vitest sekali lagi pada 28 November, selepas kes K dan jadual semakan manual. CI menjalankan langkah yang sama pada setiap tolakan; `bash scripts/gerbang-ujian.sh` menjalankannya secara tempatan.
 
 | Suite | Hasil |
 | --- | --- |
 | Foundry, `contracts/test/` | 115 lulus: 98 ujian unit, 16 ujian fuzz (512 larian setiap satu) dan satu suite invarian yang memegang 4 invarian (forge mengira suite itu sekali, jadi 98 + 16 + 1 = 115); liputan baris `contracts/src` 99 % |
-| vitest, `server/test/` | 223 lulus |
-| vitest, `web/test/` | 249 lulus |
+| vitest, `server/test/` | 230 lulus |
+| vitest, `web/test/` | 256 lulus |
 | vitest, `scripts/test/` | 196 lulus |
 | Playwright, `web/e2e/` | 16 lulus: halaman utama dan tindakan Retire now, serta laluan dompet dengan dompet tiruan QoreX (persaraan lorong Native, pendaftaran kunci, tiada dana, sandaran EVM, permintaan ditolak, bahasa Melayu), 8 kes dalam Chromium dan WebKit sebagai iPhone 13 |
 
@@ -263,7 +263,7 @@ Versi penuh dengan sumber (dalam bahasa Inggeris): [`docs/threat-model.md`](docs
 ## Pendedahan AI
 
 Saya membina Mentari dengan ejen pengekodan AI (Claude Code). Hampir semua kod, ujian, dokumen dan imej dalam repo ini
-dijana oleh mereka, di bawah pelan dan keputusan saya, dan disemak oleh gerbang automatik serta ejen penyemak berasingan
+dijana oleh mereka, dalam saluran kerja yang saya bina dan di bawah peraturan yang saya tetapkan, dan disemak oleh gerbang automatik serta ejen penyemak berasingan
 sebelum setiap komit diterima. [`AI_USAGE.md`](AI_USAGE.md) menerangkan aliran kerja, hasil yang dijana dan sumbangan saya.
 
 ## Kredit

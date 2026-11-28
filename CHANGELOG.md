@@ -20,6 +20,15 @@ contract is a new deployment, listed here with its new address.
   its registered ML-DSA-87 key, the same sequence and nonce, no window, and no less uqor or certificates (123 checks).
   A "Case K" section in both READMEs and threat T13 in `docs/threat-model.md`.
 
+### Changed
+
+- The AI disclosure says only what the records show. `AI_USAGE.md` now says the requirements document reached the
+  builder under a standing rule, not after a hand approval; that an agent session in my logged-in browser claimed the
+  test funds and uploaded the video; and that the final cut was checked by transcription, not watched end to end.
+  Decision 0032 and both READMEs follow it, and `config/stale-phrases.json` keeps the old sentences out.
+- The README, the slides and the test table carry the counts of 28 November: 123 of 123 checks, 28 retirements,
+  14,000 Wh retired, 927,016 Wh minted, 682 vitest tests.
+
 ## [1.0.0] - 2026-11-25
 
 The version submitted to Build Before Q-Day.

@@ -24,9 +24,9 @@
       "kriteria": "Works as described · 25 %",
       "lead": "\"Retire now\" sends one hybrid-signed Native transaction that runs the EVM contract. The receipt count on both ledgers goes up by one. Each failure button makes a cross-VM call that must fail, and neither ledger moves.",
       "poin": [
-        "24 retirements and 12,000 Wh retired, each matched to its Native receipt.",
+        "28 retirements and 14,000 Wh retired, each matched to its Native receipt.",
         "13 recorded presses on the public site, 7 of them \"Retire now\" in a row, each moving both ledgers by one.",
-        "pnpm verify passed 107 of 107 checks. It needs no key: pnpm demo in a fresh clone runs the same checks."
+        "pnpm verify passed 123 of 123 checks. It needs no key: pnpm demo in a fresh clone runs the same checks."
       ],
       "gambar": "img/try-it.png",
       "kapsyen": "The Try it page on the public site",
@@ -111,11 +111,11 @@
           "label": "line coverage of contracts/src"
         },
         {
-          "nilai": "223",
+          "nilai": "230",
           "label": "server tests (vitest)"
         },
         {
-          "nilai": "249",
+          "nilai": "256",
           "label": "site tests (vitest)"
         },
         {
@@ -136,7 +136,7 @@
       "poin": [
         "Workflow. Three roles in separate sessions: a planner, a builder that takes one slice at a time, and a reviewer that breaks the code to see a test turn red. A mechanical gate sits between builder and reviewer.",
         "Generated work. Almost everything: the contracts and their tests, the server, the site, the documents. Up to 24 November 2026 the builder ran 45 sessions; 35 were accepted, 8 were not and 2 stopped to wait.",
-        "Human contribution. Mine: entering the fest, choosing the track, approving the requirements and the visual direction, the accounts and the faucet, and everything published in my name."
+        "Human contribution. Mine: the pipeline and its rules, the accounts, the funds, and everything published in my name."
       ],
       "kaki": [
         "AI_USAGE.md"

@@ -19,7 +19,7 @@
   ]
  },
  {
-  "text": "Mentari · Build Before Q-Day · Cross-VM track\nWorks as described · 25 %\nOne press, and both ledgers move\n\n\"Retire now\" sends one hybrid-signed Native transaction that runs the EVM contract. The receipt count on both ledgers goes up by one. Each failure button makes a cross-VM call that must fail, and neither ledger moves.\n\n24 retirements and 12,000 Wh retired, each matched to its Native receipt.\n13 recorded presses on the public site, 7 of them \"Retire now\" in a row, each moving both ledgers by one.\npnpm verify passed 107 of 107 checks. It needs no key: pnpm demo in a fresh clone runs the same checks.\nThe Try it page on the public site\n\nevidence/verify.json · evidence/live.json · README.md: Proof on testnet",
+  "text": "Mentari · Build Before Q-Day · Cross-VM track\nWorks as described · 25 %\nOne press, and both ledgers move\n\n\"Retire now\" sends one hybrid-signed Native transaction that runs the EVM contract. The receipt count on both ledgers goes up by one. Each failure button makes a cross-VM call that must fail, and neither ledger moves.\n\n28 retirements and 14,000 Wh retired, each matched to its Native receipt.\n13 recorded presses on the public site, 7 of them \"Retire now\" in a row, each moving both ledgers by one.\npnpm verify passed 123 of 123 checks. It needs no key: pnpm demo in a fresh clone runs the same checks.\nThe Try it page on the public site\n\nevidence/verify.json · evidence/live.json · README.md: Proof on testnet",
   "links": []
  },
  {
@@ -39,11 +39,11 @@
   "links": []
  },
  {
-  "text": "Mentari · Build Before Q-Day · Cross-VM track\nClarity, UX and documentation · 15 %\nTested, then broken on purpose\n115\nFoundry tests, including fuzz and invariants\n99 %\nline coverage of contracts/src\n223\nserver tests (vitest)\n249\nsite tests (vitest)\n16\nbrowser tests, Chromium and WebKit\n\nFour invariants hold after every random call, and I broke Mentari.sol on purpose for each one: each break turned its invariant red.\n\nThe site and the README are in English and Bahasa Melayu. 43 decision records, each with how to undo it. README.md: Tests",
+  "text": "Mentari · Build Before Q-Day · Cross-VM track\nClarity, UX and documentation · 15 %\nTested, then broken on purpose\n115\nFoundry tests, including fuzz and invariants\n99 %\nline coverage of contracts/src\n230\nserver tests (vitest)\n256\nsite tests (vitest)\n16\nbrowser tests, Chromium and WebKit\n\nFour invariants hold after every random call, and I broke Mentari.sol on purpose for each one: each break turned its invariant red.\n\nThe site and the README are in English and Bahasa Melayu. 43 decision records, each with how to undo it. README.md: Tests",
   "links": []
  },
  {
-  "text": "Mentari · Build Before Q-Day · Cross-VM track\nAI disclosure: AI_USAGE.md\nAI usage\n\nI built Mentari with AI coding agents (Claude Code). AI_USAGE.md has the full account.\n\nWorkflow. Three roles in separate sessions: a planner, a builder that takes one slice at a time, and a reviewer that breaks the code to see a test turn red. A mechanical gate sits between builder and reviewer.\nGenerated work. Almost everything: the contracts and their tests, the server, the site, the documents. Up to 24 November 2026 the builder ran 45 sessions; 35 were accepted, 8 were not and 2 stopped to wait.\nHuman contribution. Mine: entering the fest, choosing the track, approving the requirements and the visual direction, the accounts and the faucet, and everything published in my name.\n\nAI_USAGE.md",
+  "text": "Mentari · Build Before Q-Day · Cross-VM track\nAI disclosure: AI_USAGE.md\nAI usage\n\nI built Mentari with AI coding agents (Claude Code). AI_USAGE.md has the full account.\n\nWorkflow. Three roles in separate sessions: a planner, a builder that takes one slice at a time, and a reviewer that breaks the code to see a test turn red. A mechanical gate sits between builder and reviewer.\nGenerated work. Almost everything: the contracts and their tests, the server, the site, the documents. Up to 24 November 2026 the builder ran 45 sessions; 35 were accepted, 8 were not and 2 stopped to wait.\nHuman contribution. Mine: the pipeline and its rules, the accounts, the funds, and everything published in my name.\n\nAI_USAGE.md",
   "links": []
  },
  {

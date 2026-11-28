@@ -24,7 +24,7 @@ and the history cannot be rewritten after it is pushed.
   Ende, ende.app, under CC BY 4.0, credited on the end card and in the README.
 - The film is about 103 seconds, 1920x1080, normalised to between -16 and -17 LUFS with true peaks at or under
   -1.5 dBTP.
-- The MP4 is published as an unlisted YouTube video by me. A copy goes on the demo site only after I have watched it.
+- The MP4 is published as an unlisted YouTube video from my account. A copy was to go on the demo site only once I had watched the film; the addendum below says what happened instead.
 
 ## Consequences
 
@@ -44,7 +44,7 @@ a plain screen recording of the same steps.
 
 The demo video is an unlisted YouTube video. A judge on a network that blocks YouTube, or a judge who wants the file,
 has only the smaller 1600 px copy in the repository (decision 0039). The decision above put a full-size copy on the demo
-site once I had watched the film. I have watched it and published it, so the copy can go up now.
+site once I had watched the film. An agent checked the audio against the script by transcription before the upload. I have not watched the final cut from start to end. The copy went up on that check.
 
 The film is 20 MB. Baking it into the image would add 20 MB to every image and to the rollback image held next to it,
 on a host disk shared with other projects. The static file handler reads a whole file into memory and has no byte

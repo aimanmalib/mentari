@@ -24,8 +24,8 @@ Built for **Build Before Q-Day: The QoreChain Developer Fest**, Cross-VM track. 
 commit is [`6012d2b`](https://github.com/aimanmalib/mentari/commit/6012d2b) on 21 November 2026.
 
 > **Where it stands today** (read from [`evidence/`](evidence/)):
-> - 449,963 Wh minted from meter readings, each ML-DSA-87 signature checked on chain ([`deploy.json`](evidence/deploy.json), [decision 0031](docs/decisions/0031-daily-meter-attest-gas.md)).
-> - 24 retirements and 12,000 Wh retired, each matched to its Native receipt.
+> - 927,016 Wh minted from meter readings, each ML-DSA-87 signature checked on chain ([`deploy.json`](evidence/deploy.json), [decision 0031](docs/decisions/0031-daily-meter-attest-gas.md)).
+> - 28 retirements and 14,000 Wh retired, each matched to its Native receipt.
 > - `pnpm verify` passed 123 of 123 checks ([`verify.json`](evidence/verify.json)).
 > - Cases A to K recorded on testnet with their transactions ([`testnet.json`](evidence/testnet.json)).
 > - 13 recorded presses on the public site, 7 of them "Retire now" in a row, each moving both ledgers by one ([`live.json`](evidence/live.json)).
@@ -96,7 +96,7 @@ ran being undone when the contract call after it reverts ([decision 0041](docs/d
 
 | Criterion (official wording) | Weight | Where to check it |
 | --- | --- | --- |
-| Works as described | 25 % | [Try it](https://mentari.sasateguh.com/try) on the live site; [`pnpm demo`](#check-it-in-3-steps) and [`verify.json`](evidence/verify.json) (107 of 107); the presses in [`live.json`](evidence/live.json); the [proof table](#proof-on-testnet) |
+| Works as described | 25 % | [Try it](https://mentari.sasateguh.com/try) on the live site; [`pnpm demo`](#check-it-in-3-steps) and [`verify.json`](evidence/verify.json) (123 of 123); the presses in [`live.json`](evidence/live.json); the [proof table](#proof-on-testnet) |
 | QoreChain tech usage, verified in the repo and on chain | 25 % | [Kits and network features](#kits-and-network-features): the bridge, `pqcVerify`, `pqcKeyStatus`, `MsgCrossVMCall`, `@qorechain/sdk`, QoreX; a bank transfer and a contract call in one transaction (case J); the qor1 addresses in the [track table](#cross-vm-track-requirements-and-where-they-are-met) |
 | Post-quantum correctness and security | 20 % | [What is signed, and where](#post-quantum-what-is-signed-and-where); cases I and [K](#case-k-five-actions-with-the-classical-key-alone); [Verify](https://mentari.sasateguh.com/verify) re-checks ML-DSA-87 in your browser; [`docs/threat-model.md`](docs/threat-model.md) |
 | Originality | 15 % | [What I found](#what-i-found-a-native-account-can-run-the-evm-contract); [`docs/findings.md`](docs/findings.md) |
@@ -205,13 +205,13 @@ cd contracts && forge test
 
 ## Tests
 
-Counted on 24 November 2026: Foundry and server from the CI run on commit `1577e46` (the Foundry suite was last changed on 22 November), web, scripts and Playwright from local runs of the commit that added the Native wallet path; scripts again on 28 November, after case K. CI runs the same steps on every push; `bash scripts/gerbang-ujian.sh` runs them locally.
+Counted on 24 November 2026: Foundry and server from the CI run on commit `1577e46` (the Foundry suite was last changed on 22 November), web, scripts and Playwright from local runs of the commit that added the Native wallet path; all three vitest suites again on 28 November, after case K and the manual-check table. CI runs the same steps on every push; `bash scripts/gerbang-ujian.sh` runs them locally.
 
 | Suite | Result | What it covers |
 | --- | --- | --- |
 | Foundry, `contracts/test/` | 115 passed, 0 failed | 98 unit tests, 16 fuzz tests (512 runs each) and one invariant suite holding 4 invariants (128 sequences of 64 calls; forge counts the suite once, so 98 + 16 + 1 = 115); line coverage of `contracts/src` 99 % |
-| vitest, `server/test/` | 223 passed | the `/lcd` allowlist, client IP behind Cloudflare, demo rate limits, the off switch, fallbacks, the wallet grant, the live demo sender on a local node, the hybrid-signed Native route for "Retire now", the daily meter run and its chain job, the `/go/tx` and `/go/receipt` explorer redirects, the failure buttons sent on the Native lane and the honest demo status |
-| vitest, `web/test/` | 249 passed | the "both ledgers agree" check, the ML-DSA-87 re-check in the browser against real testnet signatures and a one-byte change, the home page story, the Native-lane finding, the link preview tags, preview and cover image sizes, the slide counts match this table, each of the five judging criteria heads a slide, the session counts in AI_USAGE.md add up and match the slides, its test counts match this table, the slide PDF is the one printed from the slide source, address encoding, the receipts reader, both languages have the same keys, wallet errors, the event search split into ranges the public node accepts, the stale phrases guard, the README numbers and links |
+| vitest, `server/test/` | 230 passed | the `/lcd` allowlist, client IP behind Cloudflare, demo rate limits, the off switch, fallbacks, the wallet grant, the live demo sender on a local node, the hybrid-signed Native route for "Retire now", the daily meter run and its chain job, the `/go/tx` and `/go/receipt` explorer redirects, the failure buttons sent on the Native lane and the honest demo status |
+| vitest, `web/test/` | 256 passed | the "both ledgers agree" check, the ML-DSA-87 re-check in the browser against real testnet signatures and a one-byte change, the home page story, the Native-lane finding, the link preview tags, preview and cover image sizes, the slide counts match this table, each of the five judging criteria heads a slide, the session counts in AI_USAGE.md add up and match the slides, its test counts match this table, the slide PDF is the one printed from the slide source, address encoding, the receipts reader, both languages have the same keys, wallet errors, the event search split into ranges the public node accepts, the stale phrases guard, the README numbers and links |
 | vitest, `scripts/test/` | 196 passed | account derivation, the wallet messages the site encodes against the SDK, balances, funding, key registration and EVM windows on the Native lane, the Native-entry experiment (case H), simulated meter readings and the bytes a meter signs, deploy, registration and attestation on a local node, the one-command testnet setup, the health watch, the low-funds watch, the account evidence file, the live Try it record, the test counter, the classic-key refusal (case I), the five classical-key attempts and their re-check (case K), the bank transfer and retire in one transaction (cases J and J2), the live self-test, the deploy freeze |
 | Playwright, `web/e2e/` | 16 passed | the home page and its Retire now action, and the wallet path with the QoreX wallet mock (Native lane retire, key registration, no funds, EVM fallback, a declined request, Malay): 8 cases in Chromium and in WebKit as an iPhone 13 |
 
@@ -307,7 +307,7 @@ Full version with sources: [`docs/threat-model.md`](docs/threat-model.md).
 ## AI disclosure
 
 I built Mentari with AI coding agents (Claude Code). Almost all of the code, tests, documents and images in this
-repository were generated by them, under my plan and my decisions, and checked by automated gates and a separate
+repository were generated by them, inside a pipeline I built and under rules I set, and checked by automated gates and a separate
 reviewer agent before each commit was accepted. [`AI_USAGE.md`](AI_USAGE.md) describes the workflow, the generated work
 and my contribution.
 

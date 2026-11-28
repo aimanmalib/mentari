@@ -10,7 +10,7 @@ Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a h
 
 <p align="center"><a href="https://youtu.be/ziTuy14lV1g"><img src="docs/images/video-poster.jpg" width="640" alt="Satu bingkai dari video demo: satu transaksi di penjelajah testnet, dan kedua-dua lejar naik satu"></a><br><a href="https://youtu.be/ziTuy14lV1g"><b>Tonton video demo</b></a> di YouTube (bersuara, sari kata Inggeris, kurang tiga minit) · <a href="https://mentari.sasateguh.com/video/mentari.mp4">MP4 saiz penuh di laman demo</a> · <a href="docs/video/mentari-demo.mp4">MP4 lebih kecil dalam repo ini</a></p>
 
-<p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Halaman daftar Mentari di desktop: lejar EVM di kiri, buku resit Native di kanan, dan lencana di tengah yang menyatakan kedua-dua lejar sepakat"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Halaman daftar yang sama di iPhone, dengan label meter simulasi"></p>
+<p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="Halaman utama Mentari di desktop: tajuk, butang Persarakan 500 Wh, dan panel yang dibaca terus dari testnet dengan lejar EVM di kiri, lejar Native di kanan, dan lencana di tengah yang menyatakan kedua-dua lejar sepakat"> <img src="docs/images/screenshot-mobile.png" width="180" alt="Halaman yang sama di iPhone: tajuk, butang, dan satu baris di bawahnya dengan bilangan persaraan yang dipersetujui kedua-dua lejar"></p>
 
 Sijil tenaga hanya bernilai jika ia boleh dibersarakan sekali. Kebanyakan daftar menyimpan pembakaran dalam satu sistem
 dan rekod awam dalam sistem lain, dan kedua-duanya boleh tersasar.

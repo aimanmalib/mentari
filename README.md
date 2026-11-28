@@ -10,7 +10,7 @@ Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href
 
 <p align="center"><a href="https://youtu.be/ziTuy14lV1g"><img src="docs/images/video-poster.jpg" width="640" alt="A frame from the demo video: one transaction on the testnet explorer, and both ledgers go up by one"></a><br><a href="https://youtu.be/ziTuy14lV1g"><b>Watch the demo video</b></a> on YouTube (narrated, English subtitles, under three minutes) · <a href="https://mentari.sasateguh.com/video/mentari.mp4">full-size MP4 on the demo site</a> · <a href="docs/video/mentari-demo.mp4">smaller MP4 in this repo</a></p>
 
-<p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="The Mentari registry page on desktop: the EVM ledger on the left, the Native receipts book on the right, and a badge in the middle that says both ledgers agree"> <img src="docs/images/screenshot-mobile.png" width="180" alt="The same registry page on an iPhone, with the simulated meter label"></p>
+<p align="center"><img src="docs/images/screenshot-desktop.png" width="640" alt="The Mentari home page on desktop: the headline, the Retire 500 Wh button, and a panel read live from the testnet with the EVM ledger on the left, the Native ledger on the right, and a badge in the middle that says both ledgers agree"> <img src="docs/images/screenshot-mobile.png" width="180" alt="The same page on an iPhone: the headline, the button, and a line under it with the number of retirements both ledgers agree on"></p>
 
 An energy certificate is only worth something if it can be retired once. Most registries keep the burn in one system and
 the public record in another, and the two can drift apart.

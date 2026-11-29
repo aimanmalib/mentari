@@ -178,6 +178,19 @@ This is what the code uses, and where.
 | `@qorechain/qorex-types` | 0.1.0 (pinned) | [`web/src/wallet/useWalletActions.ts`](web/src/wallet/useWalletActions.ts): `qorexSignAndBroadcast`, so the wallet path retires through the Native lane |
 | `@qorechain/qorex-wallet-mock` | 0.1.0 (pinned, tests and `pnpm wallet-run`) | [`web/e2e/wallet.e2e.ts`](web/e2e/wallet.e2e.ts): QoreX in the browser tests; [`scripts/wallet-run.ts`](scripts/wallet-run.ts): the same path on the testnet |
 
+### The two Solidity PQC features, for a check by hand
+
+On the project page these two features show as Declared. The fest FAQ says they cannot be verified automatically, so
+jurors check them in the repo. This is where to look:
+
+| Feature | Precompile | The call | What depends on it |
+| --- | --- | --- | --- |
+| Solidity PQC signature check | `pqcVerify`, `0x…0a01` | [`Pqc.requireSignature`](contracts/src/lib/Pqc.sol#L61-L68) | [`registerSystem`](contracts/src/Mentari.sol#L104-L116) and [`attest`](contracts/src/Mentari.sol#L124-L133): a reading without a valid ML-DSA-87 signature mints nothing |
+| Solidity PQC key status | `pqcKeyStatus`, `0x…0a02` | [`Pqc._status`](contracts/src/lib/Pqc.sol#L70-L75) | [`_requireQuantumReady`](contracts/src/Mentari.sol#L243-L245): certificates move only to accounts with a registered, proven ML-DSA-87 key |
+
+The deployed contract holds both addresses: `eth_getCode` for `0xf5cb2c6048a7ce8c5a7accc66eb8efc33942a448` contains
+`PUSH2 0x0a01` and `PUSH2 0x0a02`.
+
 ## Run it
 
 You need Node.js 22, pnpm 12.9.1 and git. The test script installs a pinned Foundry if `forge` is missing.

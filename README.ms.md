@@ -198,6 +198,13 @@ Transaksi lorong EVM yang awal (kes A hingga D, deploy) dilabel "not quantum-saf
 (kunci klasik dalam tetingkap yang terbuka, dalam bahasa Inggeris):
 [`docs/threat-model.md`](docs/threat-model.md#who-may-call-retire-and-transfer-t12).
 
+Di halaman projek, dua ciri Solidity PQC tertulis Declared. FAQ acara menyatakan kedua-duanya tidak dapat disahkan
+secara automatik, jadi juri menyemaknya dalam repo: `pqcVerify` (`0x…0a01`) dalam
+[`Pqc.requireSignature`](contracts/src/lib/Pqc.sol#L61-L68), dipanggil oleh [`registerSystem`](contracts/src/Mentari.sol#L104-L116)
+dan [`attest`](contracts/src/Mentari.sol#L124-L133); `pqcKeyStatus` (`0x…0a02`) dalam [`Pqc._status`](contracts/src/lib/Pqc.sol#L70-L75),
+dipanggil oleh [`_requireQuantumReady`](contracts/src/Mentari.sol#L243-L245). Jadual penuh:
+[The two Solidity PQC features](README.md#the-two-solidity-pqc-features-for-a-check-by-hand) (dalam bahasa Inggeris).
+
 ## Kes K: lima tindakan dengan kunci klasik sahaja
 
 Kes I mencuba satu tindakan. Kes K melakonkan Q-Day bagi satu akaun: seseorang sudah mendapatkan kunci secp256k1nya,

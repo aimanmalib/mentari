@@ -6,9 +6,22 @@ contract is a new deployment, listed here with its new address.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-01
+
+The version on `main` when submissions close. Documentation and counts only: the contracts, server and site are the
+same as in 1.1.0.
+
+### Changed
+
+- The README, `docs/TESTING.md`, `AI_USAGE.md` and the slides carry the test counts of public CI run 46578519682:
+  115 Foundry, 694 vitest (230 server, 268 site, 196 scripts) and 16 browser tests.
+- `AI_USAGE.md` and the AI usage slide count the builder sessions up to 1 December 2026 (52: 37 accepted, 11 not
+  accepted, 4 waited), and the table lists the three newer sessions that were not accepted. The slide PDF is printed
+  again.
+
 ## [1.1.0] - 2026-12-01
 
-The version on `main` when submissions close. The contracts and their addresses are the same as in 1.0.0. This release
+The contracts and their addresses are the same as in 1.0.0. This release
 adds case K, a table of cross-VM evidence for a manual check, the full-size video and a home page that shows both
 ledgers in the first screen.
 
@@ -177,6 +190,7 @@ The version submitted to Build Before Q-Day.
 
 - A failed or timed-out demo send answers 503 so Cloudflare keeps the reason and hash in the body (decision 0022).
 
-[Unreleased]: https://github.com/aimanmalib/mentari/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/aimanmalib/mentari/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/aimanmalib/mentari/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/aimanmalib/mentari/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/aimanmalib/mentari/releases/tag/v1.0.0

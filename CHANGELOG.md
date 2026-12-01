@@ -6,6 +6,12 @@ contract is a new deployment, listed here with its new address.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-01
+
+The version on `main` when submissions close. The contracts and their addresses are the same as in 1.0.0. This release
+adds case K, a table of cross-VM evidence for a manual check, the full-size video and a home page that shows both
+ledgers in the first screen.
+
 ### Added
 
 - A full-size copy of the demo video on the demo site, linked under the home page poster and from both READMEs
@@ -22,6 +28,10 @@ contract is a new deployment, listed here with its new address.
 
 ### Changed
 
+- The home page names who the site is for and reads both ledgers from the chain in the first screen; on a phone
+  one line under the action gives the retirement count and the verdict. The video poster follows, then a short "The
+  problem" band. The nav stays on one line on a phone, and the site has a `/favicon.ico`. The README screenshots were
+  taken again from the deployed page.
 - The AI disclosure says only what the records show. `AI_USAGE.md` now says the requirements document reached the
   builder under a standing rule, not after a hand approval; that an agent session in my logged-in browser claimed the
   test funds and uploaded the video; and that the final cut was checked by transcription, not watched end to end.
@@ -66,10 +76,11 @@ The version submitted to Build Before Q-Day.
   20 QOR, and the full public `verify`. `deploy/deploy.sh` refuses a new deploy after `deploy.freezeAfter` unless the
   judges ask for a change (decision 0040).
 
-- A demo video of about 103 seconds, built from full-page captures of the live site with real clicks (one "Retire
+- A demo video, built from full-page captures of the live site with real clicks (one "Retire
   now" and the three failure buttons), excerpts of `evidence/testnet.json` and one real `pnpm verify` run. The narration
   is an AI clone of my own voice; the music is by Sascha Ende (CC BY 4.0). The workspace `video/` is not in git
-  (decision 0032).
+  (decision 0032). The first cut was about 103 seconds; the film linked from both READMEs and on YouTube is 158.5
+  seconds, timed from the narration (decision 0039).
 - Cases E (a reading signed with another account's key, `BadSignature`) and F (one watt-hour over the capacity,
   `WhOutOfRange`) are recorded in `evidence/testnet.json`; both reverted with the receipt count unchanged, so all of A
   to H are on the testnet. Case H step 1 was sent again for a day without a reading and was accepted: `attest` from
@@ -166,5 +177,6 @@ The version submitted to Build Before Q-Day.
 
 - A failed or timed-out demo send answers 503 so Cloudflare keeps the reason and hash in the body (decision 0022).
 
-[Unreleased]: https://github.com/aimanmalib/mentari/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/aimanmalib/mentari/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/aimanmalib/mentari/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/aimanmalib/mentari/releases/tag/v1.0.0

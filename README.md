@@ -32,7 +32,7 @@ commit is [`6012d2b`](https://github.com/aimanmalib/mentari/commit/6012d2b) on 2
 
 ## Check it in 3 steps
 
-It takes about 3 minutes.
+Judge it in 3 minutes, with no wallet and no keys.
 
 1. **Press.** Open <https://mentari.sasateguh.com/try> and press "Retire now". One hybrid-signed Native transaction runs
    the EVM contract, and the receipt count on both ledgers goes up by one. Then press a failure button: neither ledger

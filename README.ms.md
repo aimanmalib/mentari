@@ -33,7 +33,7 @@ pertama ialah [`6012d2b`](https://github.com/aimanmalib/mentari/commit/6012d2b) 
 
 ## Semak dalam 3 langkah
 
-Ia mengambil kira-kira 3 minit.
+Nilai dalam 3 minit, tanpa dompet dan tanpa kunci.
 
 1. **Tekan.** Buka <https://mentari.sasateguh.com/try> dan tekan "Retire now". Satu transaksi Native bertandatangan
    hibrid menjalankan kontrak EVM, dan kiraan resit di kedua-dua lejar naik satu. Kemudian tekan butang kegagalan:

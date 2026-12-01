@@ -163,13 +163,13 @@ pnpm build && pnpm start        # laman di http://localhost:8080, membaca testne
 
 ## Ujian
 
-Dikira pada 24 November 2026: Foundry dan server daripada larian CI pada komit `1577e46` (suite Foundry kali terakhir berubah pada 22 November), web, scripts dan Playwright daripada larian tempatan komit yang menambah laluan dompet Native; ketiga-tiga suite vitest sekali lagi pada 28 November, selepas kes K dan jadual semakan manual. CI menjalankan langkah yang sama pada setiap tolakan; `bash scripts/gerbang-ujian.sh` menjalankannya secara tempatan.
+Dikira pada 1 Disember 2026 daripada larian CI awam [46578519682](https://github.com/aimanmalib/mentari/actions/runs/46578519682) pada komit `2e9a57f`: 115 ujian Foundry, 694 ujian vitest dan 16 ujian Playwright. Log CI mencetak satu jumlah vitest, jadi pecahan ikut folder di bawah datang daripada larian tempatan komit yang sama; ketiga-tiga suite menjumlahkan angka itu. CI menjalankan langkah yang sama pada setiap tolakan; `bash scripts/gerbang-ujian.sh` menjalankannya secara tempatan.
 
 | Suite | Hasil |
 | --- | --- |
 | Foundry, `contracts/test/` | 115 lulus: 98 ujian unit, 16 ujian fuzz (512 larian setiap satu) dan satu suite invarian yang memegang 4 invarian (forge mengira suite itu sekali, jadi 98 + 16 + 1 = 115); liputan baris `contracts/src` 99 % |
 | vitest, `server/test/` | 230 lulus |
-| vitest, `web/test/` | 256 lulus |
+| vitest, `web/test/` | 268 lulus |
 | vitest, `scripts/test/` | 196 lulus |
 | Playwright, `web/e2e/` | 16 lulus: halaman utama dan tindakan Retire now, serta laluan dompet dengan dompet tiruan QoreX (persaraan lorong Native, pendaftaran kunci, tiada dana, sandaran EVM, permintaan ditolak, bahasa Melayu), 8 kes dalam Chromium dan WebKit sebagai iPhone 13 |
 

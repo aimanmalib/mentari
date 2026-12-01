@@ -88,7 +88,7 @@ Foundry saves a failing sequence under `contracts/cache/` and replays it first o
 
 `server/test/` runs with vitest and no internet: the upstream `fetch` is a fake, the config is a frozen fixture, so
 changing `config/` never breaks a test, and the live meter job talks only to a local anvil node (as in the chain driver
-tests). `cd server && npx vitest run` reported 223 passed on 2026-11-24.
+tests). `cd server && npx vitest run` reported 230 passed on 2026-12-01.
 
 They cover the `/lcd` allowlist (other paths, other contracts, `//host`, `@host`, dot segments and `%2e` are refused
 without an upstream call), methods other than `GET` (405), the 5 second cache, joined concurrent requests, 502 on
@@ -170,7 +170,7 @@ Each guard was removed from a copy of the code to check that a test notices:
 
 ## Web tests
 
-`web/test/` runs with vitest in Node and no network. `cd web && npx vitest run` reported 249 passed on 2026-11-24.
+`web/test/` runs with vitest in Node and no network. `cd web && npx vitest run` reported 268 passed on 2026-12-01.
 
 They cover the check behind the "both ledgers agree" badge (sender, note, receipt id, nothing checked), the EVM to
 Native address encoding, the receipts book reader (a missing receipt is `null`, any other failure throws so the page
@@ -239,7 +239,7 @@ curl -s  -A 'TelegramBot (like TwitterBot)' https://mentari.sasateguh.com/ | gre
 ## Script tests
 
 `scripts/test/` runs with vitest and no network beyond a local anvil node. `cd scripts && npx vitest run` reported 196
-passed on 2026-11-28.
+passed on 2026-12-01.
 
 `scripts/src/meter.ts` makes the simulated meter readings and the bytes a meter or the registrar signs. The meter tests
 use a frozen config, not `config/meter.json`. Two hashes pin the signed bytes from both sides: the vitest suite checks
@@ -364,7 +364,7 @@ with `vite build --mode e2e`, which only sets a test contract address, and serve
 `@qorechain/qorex-wallet-mock` 0.1.0 is injected into the page. A fake EVM node (`web/e2e/fake-chain.ts`) and a fake
 Native REST endpoint (`web/e2e/fake-native.ts`, which decodes each broadcast and runs it against the fake node) answer
 the chain calls; nothing reaches the testnet. `pnpm exec playwright test` reported 16 passed (8 cases in 2 browsers) on
-2026-11-24.
+2026-12-01, in CI run 46578519682.
 
 | Case | What it checks |
 |---|---|

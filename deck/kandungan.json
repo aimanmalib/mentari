@@ -115,7 +115,7 @@
           "label": "server tests (vitest)"
         },
         {
-          "nilai": "256",
+          "nilai": "268",
           "label": "site tests (vitest)"
         },
         {
@@ -135,7 +135,7 @@
       "lead": "I built Mentari with AI coding agents (Claude Code). AI_USAGE.md has the full account.",
       "poin": [
         "Workflow. Three roles in separate sessions: a planner, a builder that takes one slice at a time, and a reviewer that breaks the code to see a test turn red. A mechanical gate sits between builder and reviewer.",
-        "Generated work. Almost everything: the contracts and their tests, the server, the site, the documents. Up to 24 November 2026 the builder ran 45 sessions; 35 were accepted, 8 were not and 2 stopped to wait.",
+        "Generated work. Almost everything: the contracts and their tests, the server, the site, the documents. Up to 1 December 2026 the builder ran 52 sessions; 37 were accepted, 11 were not and 4 stopped to wait.",
         "Human contribution. Mine: the pipeline and its rules, the accounts, the funds, and everything published in my name."
       ],
       "kaki": [

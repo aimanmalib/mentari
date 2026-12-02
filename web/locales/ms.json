@@ -93,7 +93,7 @@
       },
       "audit": {
         "q": "Adakah kod ini sudah diaudit?",
-        "a": "Tidak. Repositori ada ujian dan model ancaman, tetapi tiada audit profesional."
+        "a": "Bukan oleh firma manusia. Pengaudit QCAI QoreChain dijalankan dua kali atas sumber yang dideploy (skor 82 dan 78), dan docs/AUDIT.md menjawab setiap dapatan dengan kod dan ujiannya. Repositori juga ada ujian fuzz dan invarian serta model ancaman."
       },
       "quantum": {
         "q": "Di mana tandatangan pasca-kuantum digunakan?",
@@ -194,7 +194,7 @@
     "holder": "Dipersarakan oleh",
     "time": "Masa",
     "evmTx": "Transaksi EVM",
-    "txUnknown": "Tiada: ia dihantar dari lejar Native. Transaksinya dipaut di bawah resit.",
+    "txUnknown": "Tiada log EVM ditemui dalam blok yang dicari halaman ini. Persaraan yang dihantar dari lejar Native tiada log; transaksinya dipaut di bawah resit.",
     "openAddress": "Buka {address} dalam penjelajah",
     "openTx": "Buka transaksi {hash} dalam penjelajah",
     "openBlock": "Buka blok {height} dalam penjelajah",

@@ -21,6 +21,10 @@ export interface SiteConfig {
   /** `Retired` log search: blocks per `eth_getLogs` call and the most calls per lookup (config/limits.json `evm`). */
   logWindowBlocks: number;
   logMaxWindows: number;
+  /** `Retired` log windows asked at once (decision 0053). */
+  logConcurrency: number;
+  /** How long the `Retired` log search may run before the page shows what it has (decision 0053). */
+  logBudgetMs: number;
   refreshSeconds: number;
   agreeCheckLatest: number;
   retirementsPageSize: number;
@@ -85,6 +89,8 @@ export const siteConfig: SiteConfig = {
   deployBlock: app.contracts.mentariDeployBlock,
   logWindowBlocks: limits.evm.logWindowBlocks,
   logMaxWindows: limits.evm.logMaxWindows,
+  logConcurrency: limits.evm.logConcurrency,
+  logBudgetMs: limits.evm.logBudgetMs,
   refreshSeconds: app.web.refreshSeconds,
   agreeCheckLatest: app.web.agreeCheckLatest,
   retirementsPageSize: app.web.retirementsPageSize,

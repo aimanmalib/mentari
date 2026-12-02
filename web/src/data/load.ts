@@ -41,6 +41,8 @@ export async function readers(cfg: SiteConfig, mode: DataMode): Promise<Readers>
       deployBlock: cfg.deployBlock,
       windowBlocks: cfg.logWindowBlocks,
       maxWindows: cfg.logMaxWindows,
+      concurrency: cfg.logConcurrency,
+      budgetMs: cfg.logBudgetMs,
     }),
     book: new ReceiptsBook(cfg.lcdBase, cfg.receiptsBook, (url, init) => fetch(url, init)),
     txStatus: txStatusReader(cfg.evmRpc),

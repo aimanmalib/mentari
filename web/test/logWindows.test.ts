@@ -32,6 +32,43 @@ describe("findInWindows", () => {
     expect(node.calls[node.calls.length - 1]![0]).toBe(deploy);
   });
 
+  it("asks logConcurrency windows at once, newest first, and still covers every block once (decision 0053)", async () => {
+    const node = fakeNode(logs, 10_000n);
+    let inFlight = 0;
+    let most = 0;
+    const getLogs = async (from: bigint, to: bigint) => {
+      inFlight++;
+      most = Math.max(most, inFlight);
+      await new Promise((r) => setTimeout(r, 1));
+      inFlight--;
+      return node.getLogs(from, to);
+    };
+    const found = await findInWindows([1, 99], latest, getLogs, { ...opts, concurrency: limits.evm.logConcurrency });
+    expect(found).toEqual(new Map([[1, "0x01"]]));
+    expect(most).toBe(Math.min(limits.evm.logConcurrency, node.calls.length));
+    const covered = node.calls.reduce((a, [f, t]) => a + (t - f + 1n), 0n);
+    expect(covered).toBe(latest - deploy + 1n);
+    expect(node.calls[0]).toEqual([latest - 9_999n, latest]);
+  });
+
+  it("returns what it found once logBudgetMs has passed, instead of walking back to the deploy block", async () => {
+    const node = fakeNode(logs, 10_000n);
+    let t = 0;
+    const getLogs = async (from: bigint, to: bigint) => {
+      t += 5_000;
+      return node.getLogs(from, to);
+    };
+    const found = await findInWindows([3, 99], latest, getLogs, { ...opts, concurrency: 1, budgetMs: limits.evm.logBudgetMs, now: () => t });
+    expect(found).toEqual(new Map([[3, "0x03"]]));
+    expect(node.calls).toHaveLength(2);
+  });
+
+  it("stops after the batch in which everything wanted was found", async () => {
+    const node = fakeNode(logs, 10_000n);
+    expect(await findInWindows([3], latest, node.getLogs, { ...opts, concurrency: 2 })).toEqual(new Map([[3, "0x03"]]));
+    expect(node.calls).toHaveLength(2);
+  });
+
   it("stops after the newest window when everything wanted is there", async () => {
     const node = fakeNode(logs, 10_000n);
     expect(await findInWindows([3], latest, node.getLogs, opts)).toEqual(new Map([[3, "0x03"]]));

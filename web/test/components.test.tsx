@@ -58,7 +58,7 @@ describe("RecordPair", () => {
         />,
       ),
     );
-    expect(html).toContain("None: it was sent from the Native ledger. Its transaction is linked under the receipt.");
+    expect(html).toContain("A retirement sent from the Native ledger has none; its transaction is linked under the receipt.");
     expect(html).toContain("The Native ledger has no receipt with this id.");
     expect(html).toContain("no receipt");
     expect(html).not.toContain("Check this one");
@@ -68,7 +68,7 @@ describe("RecordPair", () => {
     const html = render(<RecordPair record={{ ...RECORD, evmTx: null }} />);
     expect(html).toContain(`href="${siteConfig.explorer.receiptTx.replace("{id}", "42")}"`);
     expect(html).not.toContain(siteConfig.explorer.evmTx.replace("{hash}", HASH));
-    expect(text(render(<RecordPair record={{ ...RECORD, evmTx: null }} />, "ms"))).toContain("Transaksinya dipaut di bawah resit");
+    expect(text(render(<RecordPair record={{ ...RECORD, evmTx: null }} />, "ms"))).toContain("transaksinya dipaut di bawah resit");
   });
 
   it("renders in Bahasa Melayu", () => {

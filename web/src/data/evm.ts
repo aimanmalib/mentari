@@ -51,6 +51,8 @@ export function mentariReader(rpcUrl: string, contract: string, search: LogSearc
         windowBlocks: search.windowBlocks,
         maxWindows: search.maxWindows,
         fromBlock: BigInt(search.deployBlock),
+        concurrency: search.concurrency,
+        budgetMs: search.budgetMs,
       });
     },
     async system(id, label) {

@@ -1,7 +1,9 @@
 # Audit: QCAI stages 1 and 2, and the post-quantum checks
 
 The deployed `Mentari` contract (`0xF5cb2c6048a7CE8c5A7ACcc66eB8efc33942a448`) has not changed since commit `f6c1c20`
-(21 November 2026): `git log f6c1c20..HEAD -- contracts/src` is empty. Every finding below is answered with the code,
+(21 November 2026): `git log f6c1c20..HEAD -- contracts/src/Mentari.sol contracts/src/lib/Pqc.sol
+contracts/src/lib/CrossVm.sol contracts/src/lib/ReceiptNote.sol contracts/src/lib/ReceiptReply.sol` is empty (the v2
+contracts added later live in other files; decision 0047). Every finding below is answered with the code,
 the tests that cover it, and a conclusion. QCAI ran twice on the same flattened source. No finding needed a contract
 change; six new regression tests pin the behaviour this page relies on where no earlier test named it directly
 ([`QcaiStage1.t.sol`](../contracts/test/audit/QcaiStage1.t.sol), [`QcaiStage2.t.sol`](../contracts/test/audit/QcaiStage2.t.sol)).

@@ -93,7 +93,7 @@
       },
       "audit": {
         "q": "Has the code been audited?",
-        "a": "No. The repository has tests and a threat model, but no professional audit."
+        "a": "Not by a human firm. QoreChain's QCAI auditor ran twice on the deployed source (scores 82 and 78), and docs/AUDIT.md answers every finding with its code and tests. The repository also has fuzz and invariant tests and a threat model."
       },
       "quantum": {
         "q": "Where does post-quantum signing come in?",
@@ -194,7 +194,7 @@
     "holder": "Retired by",
     "time": "Time",
     "evmTx": "EVM transaction",
-    "txUnknown": "None: it was sent from the Native ledger. Its transaction is linked under the receipt.",
+    "txUnknown": "No EVM log found in the blocks this page searched. A retirement sent from the Native ledger has none; its transaction is linked under the receipt.",
     "openAddress": "Open {address} in the explorer",
     "openTx": "Open transaction {hash} in the explorer",
     "openBlock": "Open block {height} in the explorer",

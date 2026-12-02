@@ -13,6 +13,7 @@
  * When evidence/live.json exists it also reads back every transaction the public Try it
  * page sent in that record. When evidence/seal.json exists it checks the sealed site details (decision 0046).
  * Last, every Mentari account in config/app.json `evmWindows` must have no live EVM window today (decision 0050).
+ * When evidence/v2.json exists it checks Mentari v2 and its Native registry (decision 0047).
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -29,6 +30,8 @@ import { mentariReader } from "./src/mentari-reader.js";
 import { publicClient } from "./src/rpc.js";
 import { sealChecks, sealReader, type SealRecord } from "./src/seal-verify.js";
 import { windowChecks, windowReader } from "./src/windows-verify.js";
+import { v2Reader } from "./src/v2-reader.js";
+import { v2Checks, type V2Evidence } from "./src/v2-verify.js";
 import { formatReport, runVerify, summarise, type RecordedCase, type RecordedEntry } from "./src/verify.js";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -72,6 +75,12 @@ async function main(): Promise<void> {
     checks.push(...(await sealChecks(sealReader(app.network.rest, repoRoot), rec, memoPrefix)));
   }
   checks.push(...(await windowChecks(windowReader(app.network.rest), app.evmWindows.accounts)));
+  // Mentari v2 (decision 0047): checked once its proofs are recorded in evidence/v2.json.
+  const v2Path = join(repoRoot, "evidence", "v2.json");
+  if (existsSync(v2Path)) {
+    const ev = JSON.parse(readFileSync(v2Path, "utf8")) as V2Evidence;
+    checks.push(...(await v2Checks(v2Reader({ rest: app.network.rest, pub, mentariV2: ev.mentariV2, registry: ev.registry }), ev)));
+  }
   console.log(formatReport(checks));
 
   const summary = summarise(checks);

@@ -299,6 +299,28 @@
         "demoSender": "Pengirim demo (Retire now)",
         "classicK": "Pemegang kes K (Steal it)"
       }
+    },
+    "v2": {
+      "title": "Mentari v2: lajur Native menguatkuasa vintaj",
+      "lede": "MentariV2 menulis setiap cetakan dan setiap persaraan ke kontrak Native milik Mentari sendiri, mentari-registry, dalam transaksi yang sama. Satu vintaj ialah keluaran satu sistem pada satu hari UTC. Daftar itu menolak sebarang persaraan yang akan melebihi apa yang meter vintaj itu tandatangani, dan ketika itu tiada apa-apa berlaku di lajur EVM juga. Persaraan memerlukan tandatangan ML-DSA-87 pemegang; kunci klasik akaun penghantar sahaja tidak menggerakkan apa-apa.",
+      "loading": "Membaca kedua-dua lajur",
+      "error": "Tidak dapat membaca kedua-dua lajur sekarang. Transaksi yang direkod di bawah masih ada di rantaian.",
+      "agree": "Kedua-dua lajur sepadan sekarang",
+      "disagree": "Kedua-dua lajur tidak sepadan sekarang",
+      "totals": "{minted} Wh dicetak, {retired} Wh dipersarakan, {n} persaraan, dalam MentariV2 dan dalam daftar Native.",
+      "listLabel": "Transaksi v2 yang direkod",
+      "step": {
+        "transfer": "Pengeluar menandatangani pemindahan kepada pembeli",
+        "retire": "Pembeli mempersarakan daripada satu vintaj",
+        "over-retire": "Pembeli meminta lebih daripada baki vintaj",
+        "over-spend": "Pembeli meminta lebih daripada pegangannya"
+      },
+      "accepted": "Diterima",
+      "refusedNative": "Ditolak oleh daftar Native: “{why}”. Pembakaran di lajur EVM dibatalkan bersamanya.",
+      "refusedEvm": "Ditolak oleh MentariV2 sebelum panggilan jambatan",
+      "where": "Disimpan oleh cadangan tadbir urus #{store}, dimasukkan ke senarai benar jambatan oleh #{allowlist}. Daftar",
+      "detail": "{wh} Wh daripada sistem {system}, {date}",
+      "detailTransfer": "{wh} Wh"
     }
   },
   "tryit": {

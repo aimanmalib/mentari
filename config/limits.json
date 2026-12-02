@@ -2,6 +2,7 @@
   "lcd": {
     "allowedPrefixes": [
       "/cosmwasm/wasm/v1/contract/{receiptsBook}/smart/",
+      "/cosmwasm/wasm/v1/contract/qor1gvwqmvy3ceernegpdj0vv55mrdalr0fwp79n5ypd9kwvzhnfgr0q4c89ud/smart/",
       "/qorechain/crossvm/v1/params",
       "/cosmos/tx/v1beta1/txs/",
       "/qorechain/pqc/v1/"

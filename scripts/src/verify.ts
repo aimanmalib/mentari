@@ -9,7 +9,7 @@ import type { BookReader, Receipt } from "./book.js";
 export type Outcome = "pass" | "fail" | "unavailable";
 
 export interface Check {
-  group: "contracts" | "retirements" | "totals" | "cases" | "live" | "seal" | "windows";
+  group: "contracts" | "retirements" | "totals" | "cases" | "live" | "seal" | "windows" | "native";
   name: string;
   outcome: Outcome;
   detail?: string;

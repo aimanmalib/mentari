@@ -299,6 +299,28 @@
         "demoSender": "Demo sender (Retire now)",
         "classicK": "Case K holder (Steal it)"
       }
+    },
+    "v2": {
+      "title": "Mentari v2: the Native lane enforces the vintage",
+      "lede": "MentariV2 writes every mint and every retirement to Mentari's own Native contract, mentari-registry, in the same transaction. A vintage is one system's output on one UTC day. The registry refuses any retirement that would take a vintage past what its meter signed for, and then nothing happens on the EVM lane either. Retiring needs the holder's ML-DSA-87 signature; the sending account's classical key alone moves nothing.",
+      "loading": "Reading both lanes",
+      "error": "Could not read both lanes just now. The recorded transactions below are still on the chain.",
+      "agree": "Both lanes agree right now",
+      "disagree": "The lanes disagree right now",
+      "totals": "{minted} Wh minted, {retired} Wh retired, {n} retirements, in MentariV2 and in the Native registry.",
+      "listLabel": "Recorded v2 transactions",
+      "step": {
+        "transfer": "The producer signs a transfer to the buyer",
+        "retire": "The buyer retires against one vintage",
+        "over-retire": "The buyer asks for more than the vintage has left",
+        "over-spend": "The buyer asks for more than they hold"
+      },
+      "accepted": "Accepted",
+      "refusedNative": "Refused by the Native registry: “{why}”. The burn on the EVM lane was undone with it.",
+      "refusedEvm": "Refused by MentariV2 before the bridge call",
+      "where": "Stored by governance proposal #{store}, put on the bridge allowlist by #{allowlist}. Registry",
+      "detail": "{wh} Wh against system {system}, {date}",
+      "detailTransfer": "{wh} Wh"
     }
   },
   "tryit": {

@@ -1,3 +1,4 @@
+import { precompiles } from "@qorechain/evm";
 import { createPublicClient, decodeErrorResult, encodeFunctionData, http, parseAbi, sha256, type Address, type Hex } from "viem";
 import { attestMessage, bytes, decodeReading, type Reading, type ReadingTx } from "./readings.js";
 
@@ -19,7 +20,6 @@ const forgeAbi = parseAbi([
   "function attestMessage(uint32 id, uint32 day, uint64 wh) view returns (bytes)",
   "function attested(uint32 id, uint32 day) view returns (bool)",
   "function attest(uint32 id, uint32 day, uint64 wh, bytes sig)",
-  "function pqcVerify(bytes pubkey, bytes signature, bytes message) view returns (bool valid)",
   "function pqcKeyStatus(address account) view returns (bool registered, uint8 algorithmId, bytes pubkey, bool possessionProven)",
   "error AlreadyAttested(uint32 id, uint32 day)",
   "error BadSignature(address signer)",
@@ -114,7 +114,12 @@ export async function forgeReading(
 }
 
 /** Live reads over the public EVM JSON-RPC endpoint (`config/app.json` network). */
-export function liveForgeChain(rpcUrl: string, contract: string, keyRegistry: string, verifier: string): ForgeChain {
+/**
+ * The live chain. `pqcVerify` goes through QoreChain's EVM adapter (`@qorechain/evm` `precompiles.pqcVerify`, the
+ * precompile at 0x…0A01). The key read stays on this file's ABI: the adapter's `pqcKeyStatus` returns three fields and
+ * leaves out `possessionProven`, which Mentari requires, and it cannot pin a block.
+ */
+export function liveForgeChain(rpcUrl: string, contract: string, keyRegistry: string): ForgeChain {
   const c = createPublicClient({ transport: http(rpcUrl, { retryCount: 1, timeout: 15_000 }) });
   const read = <T>(address: string, functionName: string, args: readonly unknown[], blockNumber?: bigint) =>
     c.readContract({ address: address as Address, abi: forgeAbi, functionName, args, ...(blockNumber === undefined ? {} : { blockNumber }) } as never) as Promise<T>;
@@ -130,7 +135,7 @@ export function liveForgeChain(rpcUrl: string, contract: string, keyRegistry: st
       const [registered, alg, pubkey, proven] = await read<readonly [boolean, number, Hex, boolean]>(keyRegistry, "pqcKeyStatus", [account], block);
       return registered && proven && alg === 1 ? pubkey : null;
     },
-    pqcVerify: (pub, sig, msg) => read<boolean>(verifier, "pqcVerify", [pub, sig, msg]),
+    pqcVerify: (pub, sig, msg) => precompiles.pqcVerify(c, { pubkey: pub, signature: sig, message: msg }),
     callAttest: async (id, day, wh, sig, block) => {
       const data = encodeFunctionData({ abi: forgeAbi, functionName: "attest", args: [id, day, wh, sig] });
       try {

@@ -190,6 +190,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: 1.32.1
         version: 1.32.1(zod@4.6.7)
+      '@qorechain/evm':
+        specifier: 0.14.0
+        version: 0.14.0(viem@2.57.20(bufferutil@4.2.0)(typescript@7.0.2)(utf-8-validate@5.0.10)(zod@4.6.7))
       '@qorechain/mcp':
         specifier: 0.1.1
         version: 0.1.1
@@ -233,6 +236,9 @@ importers:
       '@fontsource/ibm-plex-mono':
         specifier: 5.3.0
         version: 5.3.0
+      '@qorechain/evm':
+        specifier: 0.14.0
+        version: 0.14.0(viem@2.58.4(bufferutil@4.2.0)(typescript@7.0.2)(utf-8-validate@5.0.10)(zod@4.6.7))
       '@qorechain/pqc':
         specifier: 0.2.3
         version: 0.2.3
@@ -4382,6 +4388,10 @@ snapshots:
   '@qorechain/evm@0.14.0(viem@2.57.20(bufferutil@4.2.0)(typescript@7.0.2)(utf-8-validate@5.0.10)(zod@4.6.7))':
     dependencies:
       viem: 2.57.20(bufferutil@4.2.0)(typescript@7.0.2)(utf-8-validate@5.0.10)(zod@4.6.7)
+
+  '@qorechain/evm@0.14.0(viem@2.58.4(bufferutil@4.2.0)(typescript@7.0.2)(utf-8-validate@5.0.10)(zod@4.6.7))':
+    dependencies:
+      viem: 2.58.4(bufferutil@4.2.0)(typescript@7.0.2)(utf-8-validate@5.0.10)(zod@4.6.7)
 
   '@qorechain/mcp@0.1.1':
     dependencies:

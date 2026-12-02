@@ -19,7 +19,7 @@ async function forgeNow(): Promise<ForgeRun> {
     import("../data/readings.js"),
   ]);
   const txs = await fetchReadings((url) => fetch(url), siteConfig.readingsApi);
-  const chain = liveForgeChain(siteConfig.evmRpc, siteConfig.contract, siteConfig.pqcKeyRegistry, siteConfig.pqcVerify);
+  const chain = liveForgeChain(siteConfig.evmRpc, siteConfig.contract, siteConfig.pqcKeyRegistry);
   return forgeReading(txs, chain, { keygen: () => mldsa87.keygen(), sign: (m, sk) => mldsa87.sign(sk, m, { hedged: true }) }, {
     chainId: siteConfig.evmChainId,
     contract: siteConfig.contract,

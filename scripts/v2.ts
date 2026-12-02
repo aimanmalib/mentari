@@ -19,6 +19,8 @@ import { privateKeyToAccount } from "viem/accounts";
 import { accountsPath, readAccountsFile } from "./src/accounts.js";
 import { deploy, loadArtifact } from "./src/chain.js";
 import { loadAppConfig } from "./src/config.js";
+import { MsgExecuteContract } from "cosmjs-types/cosmwasm/wasm/v1/tx";
+import { hybridTx } from "./src/hybrid-tx.js";
 import { restLane, type Submitted } from "./src/lane.js";
 import { attestMessage, loadMeterConfig, registerMessage, signMessage, simulatedWh } from "./src/meter.js";
 import { crossVmCallMsg } from "./src/native-entry.js";
@@ -255,6 +257,21 @@ async function cmdProve(): Promise<void> {
       fn: "retire",
       args: { holder, system: v.system, day: v.day, wh: bal + 1 },
     })),
+  );
+
+  const deployer = await account("funder and deployer");
+  const next = Number(await read<bigint>("retirementsCount")) + 1;
+  const direct = { retire: { retirement_id: next, system: v.system, day: v.day, wh: 1, holder: holder.toLowerCase() } };
+  steps.push(
+    await step("direct-write", "The deployer, which instantiated the registry, sends a retirement straight to it with MsgExecuteContract. Only MentariV2 may write.", "refused on the Native lane", holder, v, async () => {
+      const msg = {
+        typeUrl: "/cosmwasm.wasm.v1.MsgExecuteContract",
+        value: MsgExecuteContract.fromPartial({ sender: deployer.cosmos, contract: cfg.registry, msg: Buffer.from(JSON.stringify(direct)), funds: [] }),
+      };
+      const env = { chainId: app.network.chainId, rest: REST, gasPrice: 0.15, lane };
+      const r = await hybridTx(env, deployer, [msg], { send: true, label: "direct-write", gas: 400_000n });
+      return { r: r!, fn: "mentari-registry retire (MsgExecuteContract)", args: { sender: deployer.cosmos, system: v.system, day: v.day, wh: 1 } };
+    }),
   );
 
   const evidence = {

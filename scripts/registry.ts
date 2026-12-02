@@ -14,18 +14,12 @@
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import {
-  EthNativeSigner,
-  deriveUnifiedAccount,
-  qorechainRegistry,
-  qorechainTypes,
-  resolveSignBytesVersion,
-  type UnifiedAccount,
-} from "@qorechain/sdk";
+import { deriveUnifiedAccount, qorechainTypes, type UnifiedAccount } from "@qorechain/sdk";
 import { MsgCancelProposal, MsgSubmitProposal } from "cosmjs-types/cosmos/gov/v1/tx";
 import { MsgExecuteContract, MsgInstantiateContract2 } from "cosmjs-types/cosmwasm/wasm/v1/tx";
 import { accountsPath, readAccountsFile } from "./src/accounts.js";
 import { loadAppConfig } from "./src/config.js";
+import { hybridTx, type Msg } from "./src/hybrid-tx.js";
 import { restLane, type Submitted } from "./src/lane.js";
 import {
   ALLOWLIST_TITLE,
@@ -60,49 +54,15 @@ async function get<T>(path: string): Promise<T> {
   return body;
 }
 
-const registry = () =>
-  qorechainRegistry([
-    ["/cosmos.gov.v1.MsgSubmitProposal", MsgSubmitProposal],
-    ["/cosmos.gov.v1.MsgCancelProposal", MsgCancelProposal],
-    ["/cosmwasm.wasm.v1.MsgInstantiateContract2", MsgInstantiateContract2],
-    ["/cosmwasm.wasm.v1.MsgExecuteContract", MsgExecuteContract],
-  ] as never);
-
 async function deployer(): Promise<UnifiedAccount> {
   const file = readAccountsFile(accountsPath(process.env, ROOT));
   return deriveUnifiedAccount(file.mnemonic, 0);
 }
 
-type Msg = { typeUrl: string; value: unknown };
-
-/** Sign hybrid with the account's keys; simulate for gas, then (with send) broadcast and wait for the block. */
+/** Sign hybrid, simulate for gas, then (with send) broadcast; a failed transaction is an error here. */
 async function sendTx(acc: UnifiedAccount, messages: Msg[], send: boolean, label: string): Promise<Submitted | undefined> {
-  const version = await resolveSignBytesVersion({ chainId: app.network.chainId, rest: REST });
-  const signer = new EthNativeSigner(acc, { signMode: "hybrid", signBytesVersion: version, registry: registry() } as never);
-  const seq = await lane.account(acc.cosmos);
-  if (!seq) throw new Error(`${acc.cosmos} has no account on chain`);
-  const sign = (gas: bigint) =>
-    signer.sign({
-      chainId: app.network.chainId,
-      messages: messages as never,
-      fee: { amount: [{ denom: "uqor", amount: String(Math.ceil(Number(gas) * GAS_PRICE)) }], gas: gas.toString() },
-      accountNumber: seq.accountNumber,
-      sequence: seq.sequence,
-    }).txRawBytes;
-  const sim = await fetch(`${REST}/cosmos/tx/v1beta1/simulate`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ tx_bytes: Buffer.from(sign(30_000_000n)).toString("base64") }),
-  });
-  const simBody = (await sim.json()) as { gas_info?: { gas_used: string }; message?: string };
-  if (!simBody.gas_info) throw new Error(`${label}: simulation refused: ${simBody.message ?? JSON.stringify(simBody)}`);
-  const used = BigInt(simBody.gas_info.gas_used);
-  const gas = (used * 14n) / 10n + 50_000n;
-  console.log(`${label}: simulated ${used} gas, limit ${gas}, fee ${Math.ceil(Number(gas) * GAS_PRICE)} uqor`);
-  if (!send) return undefined;
-  const res = await lane.submit(sign(gas));
-  console.log(`${label}: tx ${res.hash} stage ${res.stage} code ${res.code} height ${res.height} ${res.code ? res.log : ""}`);
-  if (res.code !== 0) throw new Error(`${label} failed: ${res.log}`);
+  const res = await hybridTx({ chainId: app.network.chainId, rest: REST, gasPrice: GAS_PRICE, lane }, acc, messages, { send, label });
+  if (res && res.code !== 0) throw new Error(`${label} failed: ${res.log}`);
   return res;
 }
 
@@ -204,6 +164,13 @@ async function main(): Promise<void> {
     const raw = await get<LiveCrossVmParams & { params?: LiveCrossVmParams }>("/qorechain/crossvm/v1/params");
     const live = raw.params ?? raw;
     const update = allowlistUpdate(authority, live, target);
+    // Another pending MsgUpdateParams replaces the lists too: whichever executes last wins. Show them and stop.
+    const pending = await get<{ proposals: { id: string; voting_end_time: string; messages: { "@type": string }[] }[] }>(
+      "/cosmos/gov/v1/proposals?proposal_status=2&pagination.limit=50",
+    );
+    const racing = pending.proposals.filter((p) => p.messages.some((m) => m["@type"] === "/qorechain.crossvm.v1.MsgUpdateParams"));
+    for (const p of racing) console.log(`pending crossvm MsgUpdateParams: #${p.id}, ends ${p.voting_end_time}`);
+    if (racing.length > 0 && !args.includes("--despite-pending")) throw new Error("another allowlist change is pending; wait for it (or pass --despite-pending)");
     const diff = paramsDiff(live, update);
     console.log(`code sha256 ${hex}\ntarget cosmwasm:${target}\ndiff:\n  ${diff.join("\n  ")}`);
     if (diff.length !== 1 || !diff[0]!.startsWith("bridge_allowed_targets: added ")) throw new Error("the update changes more than one target");

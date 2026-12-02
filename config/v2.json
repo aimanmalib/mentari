@@ -54,6 +54,6 @@
     "retireWh": 500,
     "memo": "Try it v2",
     "validitySeconds": 900,
-    "stockWh": 30000
+    "stockWh": 150000
   }
 }

@@ -66,6 +66,12 @@
       "demo sender",
       "buyer"
     ],
+    "certificates": {
+      "_comment": "pnpm fund (decision 0051): the demo sender is topped up to targetWh of certificates from the producer, with one hybrid-signed MsgCrossVMCall into Mentari.transfer. Each Retire now or Pay and retire press uses demo.retireWh.",
+      "from": "producer",
+      "to": "demo sender",
+      "targetWh": 400000
+    },
     "lowBalanceQor": "8",
     "lowBalanceRoles": [
       "funder and deployer",

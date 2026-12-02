@@ -27,9 +27,22 @@ bank side.
 - Both buttons share the demo limits and switch. They need the Native route; on the EVM route they fail rather than
   send something else. When a press cannot run, the page shows recorded case J or J2.
 
+## Measured on the public site, 2 December 2026
+
+- Pay and retire: `9D63BEF4900C46DB507FCE4947AED160BDEDE3AEFFAB895571B8B9DB15E78F04`, block 11,152,121, code 0, messages
+  `MsgSend` + `MsgCrossVMCall`, hybrid-signed. Producer 2.00 → 2.01 QOR, receipts 127 → 128, retirements 41 → 42.
+- The twin: `13D538197DCE1F93C614DA2AB6A3EE3BAB03235F6E987E1616EB035548AD805C`, block 11,152,125, code 14 (crossvm, message
+  index 1). Producer 2.01 → 2.01 QOR, receipts 128 → 128, retirements 42 → 42. The same retire as an `eth_call` at block
+  11,152,124 reverts with `InsufficientBalance(76500, 76501)`.
+
 ## Consequences
 
 Each Pay and retire press costs the demo sender 0.01 QOR plus gas, and 500 Wh of certificates. The twin costs gas only.
+Retire now and Pay and retire both spend the demo sender's certificates, and it held 76,500 Wh (about 150 presses).
+`pnpm fund` now also tops it up to `funding.certificates.targetWh` from the producer with one hybrid-signed
+`MsgCrossVMCall` into `Mentari.transfer`: on 2 December 76,500 → 400,000 Wh, tx
+`19640E8EF188CF5A2A8E10E5C512D8D0B346F8FDE09367527A735E378D9B750C` (and 0.745 QOR back to 210 QOR, tx
+`5A38EF378074F4BF6D16F76FBCE426266CD756A6F824A02EF51604B980E29A8B`).
 
 ## How to undo it
 

@@ -18,7 +18,7 @@ function useShow() {
   return (field: Field, s: StealState): string => {
     const v = s[field];
     if (field === "windowLive") return v ? t("steal.yes") : t("steal.no");
-    if (field === "pqcRegisteredSha256") return v === null ? t("steal.noKey") : shorten(String(v), 8, 6);
+    if (field === "pqcRegisteredSha256") return v === null ? t("steal.noKey") : shorten(String(v), 6, 4);
     if (field === "evmNonce") return num(Number(v));
     return /^\d+$/.test(String(v)) ? num(BigInt(String(v))) : String(v);
   };
@@ -71,8 +71,9 @@ function AttemptRow({ a }: { a: StealAttempt }) {
         <span className="steal-badge">{a.accepted ? t("steal.accepted") : t("steal.refused")}</span>
         <div>
           <p className="steal-attempt-title">{t(`steal.action.${a.action}.label`)}</p>
+          <p className="steal-attempt-what">{t(`steal.action.${a.action}.what`)}</p>
           <p className="steal-attempt-what">
-            {t(`steal.action.${a.action}.what`)} · <code>{a.message}</code>
+            <code>{a.message}</code>
           </p>
         </div>
       </div>

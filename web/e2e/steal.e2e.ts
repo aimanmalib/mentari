@@ -39,6 +39,8 @@ test("the home page link opens the drill, one press shows five refusals and an u
   await expect(section.getByText("hybrid PQC signature required").first()).toBeVisible();
   await expect(section.locator("tr.steal-moved")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  // The before/after table fits the screen without scrolling sideways, on a phone too.
+  expect(await section.locator(".steal-table-wrap").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
 test("when the drill cannot run live, the page says why and shows recorded case K", async ({ page }) => {

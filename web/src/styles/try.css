@@ -477,7 +477,11 @@
 
 .steal-state td {
   font-family: var(--font-mono);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+}
+
+.steal-state td:last-child {
+  font-family: var(--font-body);
 }
 
 .steal-state tr.steal-moved td {

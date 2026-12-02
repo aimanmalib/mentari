@@ -1,16 +1,16 @@
 {
   "_comment": "Mentari v2 (decision 0047). Two deployments of the same MentariV2Core: registry = Mentari's own Native contract mentari-registry (needs the governance allowlist); receipts = the shared qday-receipts book (already allowlisted). Both use the asset-kit holder guard and QoreSign-format ML-DSA-87 signatures. Filled in by pnpm v2 and pnpm registry.",
   "nativeChainId": "qorechain-diana",
-  "guard": "",
+  "guard": "0x1b2c6188fab4fb6f9cb7b115b4e917eeb07f1745",
   "deployments": {
     "registry": {
-      "address": "",
-      "deployBlock": 0,
+      "address": "0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3",
+      "deployBlock": 11152634,
       "target": "qor1gvwqmvy3ceernegpdj0vv55mrdalr0fwp79n5ypd9kwvzhnfgr0q4c89ud"
     },
     "receipts": {
-      "address": "",
-      "deployBlock": 0,
+      "address": "0xa38b5261c463f581d1d721fe2fd4e73f406fe2dc",
+      "deployBlock": 11152622,
       "target": "qor1xjayq5ev55tkzpml9klxwyshr7gdrha0nurha9jhm0f0gdckksgs3gltw8"
     }
   },
@@ -40,7 +40,7 @@
     "memo": "Mentari v2 proof"
   },
   "demo": {
-    "_comment": "The v2 buttons on Try it (server/src/demo/v2demo.ts): receipts = \u00abRetire with your post-quantum signature\u00bb, registry = \u00abAsk for one watt-hour too many\u00bb. Each target turns on when its proofs are recorded.",
+    "_comment": "The v2 buttons on Try it (server/src/demo/v2demo.ts): receipts = «Retire with your post-quantum signature», registry = «Ask for one watt-hour too many». Each target turns on when its proofs are recorded.",
     "enabled": {
       "receipts": false,
       "registry": false

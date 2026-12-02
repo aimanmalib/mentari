@@ -1,0 +1,226 @@
+{
+  "_comment": "Mentari v2 (receipts) proof transactions (decision 0047), written by pnpm v2 prove. Each was sent from the Native lane as one hybrid-signed MsgCrossVMCall with no EVM window open; holders sign QoreSign-format messages.",
+  "target": "receipts",
+  "chainId": "qorechain-diana",
+  "writtenAt": "2026-12-02T15:01:31.506Z",
+  "mentariV2": "0xa38b5261c463f581d1d721fe2fd4e73f406fe2dc",
+  "nativeTarget": "qor1xjayq5ev55tkzpml9klxwyshr7gdrha0nurha9jhm0f0gdckksgs3gltw8",
+  "guard": "0x1b2c6188fab4fb6f9cb7b115b4e917eeb07f1745",
+  "registry": "",
+  "registryCodeSha256": "",
+  "proposals": {
+    "store": "70",
+    "allowlist": ""
+  },
+  "vintage": {
+    "system": 1,
+    "day": 20786
+  },
+  "steps": [
+    {
+      "name": "transfer",
+      "question": "The producer's ML-DSA-87 key signs the transfer in QoreSign's message format; the deployer only relays it.",
+      "expect": "accepted",
+      "function": "transfer",
+      "args": {
+        "from": "0x4A4A39F5518AEaBDCb80aA4d87211346f3eD7D41",
+        "to": "0xA931a4936cAE0B3490DBe1e86484eE09F7567d01",
+        "wh": 25851
+      },
+      "signed_text": "Mentari v2: transfer certificates\ncontract: 0xa38b5261c463f581d1d721fe2fd4e73f406fe2dc\nevm chain: 9800\nfrom: 0x4a4a39f5518aeabdcb80aa4d87211346f3ed7d41\nnonce: 0\nto: 0xa931a4936cae0b3490dbe1e86484ee09f7567d01\nwatt-hours: 25851\nvalid until: 1796224563",
+      "cosmos_tx": "9ACA4089D06AD67E9097ABE2F71DC3260A1B34499648E423CC7AC1D6F60DC282",
+      "stage": "block",
+      "code": 0,
+      "codespace": "",
+      "log": "",
+      "height": 11152741,
+      "gas_used": 756816,
+      "accepted": true,
+      "native_refusal": null,
+      "evm_refusal": null,
+      "as_expected": true,
+      "state": [
+        {
+          "name": "balanceOf(0xA931a4936cAE0B3490DBe1e86484eE09F7567d01)",
+          "before": "0",
+          "after": "25851"
+        },
+        {
+          "name": "retired()",
+          "before": "0",
+          "after": "0"
+        },
+        {
+          "name": "retirementsCount()",
+          "before": "0",
+          "after": "0"
+        },
+        {
+          "name": "vintage 1/20786 retired (EVM)",
+          "before": "0",
+          "after": "0"
+        },
+        {
+          "name": "receipts book count",
+          "before": "129",
+          "after": "129"
+        }
+      ]
+    },
+    {
+      "name": "retire",
+      "question": "Retire 500 Wh against vintage 1/20786: burned on the EVM lane and written as a note to the shared qday-receipts book in the same transaction.",
+      "expect": "accepted",
+      "function": "retire",
+      "args": {
+        "holder": "0xA931a4936cAE0B3490DBe1e86484eE09F7567d01",
+        "system": 1,
+        "day": 20786,
+        "wh": 500
+      },
+      "signed_text": "Mentari v2: retire certificates\ncontract: 0xa38b5261c463f581d1d721fe2fd4e73f406fe2dc\nevm chain: 9800\nholder: 0xa931a4936cae0b3490dbe1e86484ee09f7567d01\nnonce: 0\nvintage: system 1, day 20786\nwatt-hours: 500\nmemo: Mentari v2 proof\nvalid until: 1796224571",
+      "cosmos_tx": "15C4C613134CA0E1F73B1FB5276A9198CF44720445421D592C2AD8A28C1C6F0B",
+      "stage": "block",
+      "code": 0,
+      "codespace": "",
+      "log": "",
+      "height": 11152746,
+      "gas_used": 1472552,
+      "accepted": true,
+      "native_refusal": null,
+      "evm_refusal": null,
+      "as_expected": true,
+      "state": [
+        {
+          "name": "balanceOf(0xA931a4936cAE0B3490DBe1e86484eE09F7567d01)",
+          "before": "25851",
+          "after": "25351"
+        },
+        {
+          "name": "retired()",
+          "before": "0",
+          "after": "500"
+        },
+        {
+          "name": "retirementsCount()",
+          "before": "0",
+          "after": "1"
+        },
+        {
+          "name": "vintage 1/20786 retired (EVM)",
+          "before": "0",
+          "after": "500"
+        },
+        {
+          "name": "receipts book count",
+          "before": "129",
+          "after": "130"
+        }
+      ]
+    },
+    {
+      "name": "over-retire",
+      "question": "Retire 24851 Wh against vintage 1/20786, which has 24850 Wh left. The buyer holds enough certificates, and the book only records, so MentariV2Receipts refuses it on the EVM lane.",
+      "expect": "refused on the EVM lane",
+      "function": "retire",
+      "args": {
+        "holder": "0xA931a4936cAE0B3490DBe1e86484eE09F7567d01",
+        "system": 1,
+        "day": 20786,
+        "wh": 24851
+      },
+      "signed_text": "Mentari v2: retire certificates\ncontract: 0xa38b5261c463f581d1d721fe2fd4e73f406fe2dc\nevm chain: 9800\nholder: 0xa931a4936cae0b3490dbe1e86484ee09f7567d01\nnonce: 1\nvintage: system 1, day 20786\nwatt-hours: 24851\nmemo: Mentari v2 proof\nvalid until: 1796224577",
+      "cosmos_tx": "BFE60C1474769D251EAB4FC8CE3E1FF6398C7315F0333E995F14FEB19304EE38",
+      "stage": "block",
+      "code": 14,
+      "codespace": "crossvm",
+      "log": "failed to execute message; message index: 0: execution reverted: EVM contract execution failed: EVM contract execution failed",
+      "height": 11152750,
+      "gas_used": 667730,
+      "accepted": false,
+      "native_refusal": null,
+      "evm_refusal": "VintageExhausted",
+      "as_expected": true,
+      "state": [
+        {
+          "name": "balanceOf(0xA931a4936cAE0B3490DBe1e86484eE09F7567d01)",
+          "before": "25351",
+          "after": "25351"
+        },
+        {
+          "name": "retired()",
+          "before": "500",
+          "after": "500"
+        },
+        {
+          "name": "retirementsCount()",
+          "before": "1",
+          "after": "1"
+        },
+        {
+          "name": "vintage 1/20786 retired (EVM)",
+          "before": "500",
+          "after": "500"
+        },
+        {
+          "name": "receipts book count",
+          "before": "130",
+          "after": "130"
+        }
+      ]
+    },
+    {
+      "name": "forged",
+      "question": "A claim for the buyer's certificates signed with the producer's ML-DSA-87 key: valid ML-DSA-87, wrong key. pqcVerify against the buyer's registered key refuses it.",
+      "expect": "refused on the EVM lane",
+      "function": "retire",
+      "args": {
+        "holder": "0xA931a4936cAE0B3490DBe1e86484eE09F7567d01",
+        "system": 1,
+        "day": 20786,
+        "wh": 1,
+        "signed_by": "0x4A4A39F5518AEaBDCb80aA4d87211346f3eD7D41"
+      },
+      "signed_text": "Mentari v2: retire certificates\ncontract: 0xa38b5261c463f581d1d721fe2fd4e73f406fe2dc\nevm chain: 9800\nholder: 0xa931a4936cae0b3490dbe1e86484ee09f7567d01\nnonce: 1\nvintage: system 1, day 20786\nwatt-hours: 1\nmemo: Mentari v2 proof\nvalid until: 1796224585",
+      "cosmos_tx": "8C0051806EF14019B37E352146AEE55743BAC3C1AC814D5F8318FC67F410FCEE",
+      "stage": "block",
+      "code": 14,
+      "codespace": "crossvm",
+      "log": "failed to execute message; message index: 0: execution reverted: EVM contract execution failed: EVM contract execution failed",
+      "height": 11152755,
+      "gas_used": 630588,
+      "accepted": false,
+      "native_refusal": null,
+      "evm_refusal": "BadSignature",
+      "as_expected": true,
+      "state": [
+        {
+          "name": "balanceOf(0xA931a4936cAE0B3490DBe1e86484eE09F7567d01)",
+          "before": "25351",
+          "after": "25351"
+        },
+        {
+          "name": "retired()",
+          "before": "500",
+          "after": "500"
+        },
+        {
+          "name": "retirementsCount()",
+          "before": "1",
+          "after": "1"
+        },
+        {
+          "name": "vintage 1/20786 retired (EVM)",
+          "before": "500",
+          "after": "500"
+        },
+        {
+          "name": "receipts book count",
+          "before": "130",
+          "after": "130"
+        }
+      ]
+    }
+  ],
+  "all_as_expected": true
+}

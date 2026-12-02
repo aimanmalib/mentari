@@ -382,8 +382,13 @@ Versi penuh dengan sumber (dalam bahasa Inggeris): [`docs/threat-model.md`](docs
 - **Meter disimulasi.** Bacaan datang daripada model jam matahari berbenih. Tandatangan, kontrak dan rantai adalah
   sebenar; panel solarnya tidak.
 - **Testnet sahaja.** Ini demo di testnet Diana, bukan skim sijil yang diiktiraf, dan sijilnya tiada nilai.
-- **Pihak Native merekod, bukan menguatkuasa.** `qday-receipts` ialah buku resit kongsi dari bengkel. Sesiapa boleh
-  menulis kepadanya; resit Mentari ialah yang pengirimnya kontrak Mentari.
+- **Pihak Native merekod, bukan menguatkuasa, dalam v1 dan dalam `MentariV2Receipts`.** `qday-receipts` ialah buku resit
+  kongsi dari bengkel. Sesiapa boleh menulis kepadanya; resit Mentari ialah yang pengirimnya kontrak Mentari. Kontrak Native
+  milik Mentari sendiri, yang menguatkuasa peraturan vintaj, sudah dibina dan dideploy sebagai kod tetapi menunggu tadbir urus
+  (cadangan #70, kemudian undian senarai benar); sehingga kedua-duanya lulus ia tidak berbuat apa-apa
+  ([v2](#mentari-v2-tandatangan-ml-dsa-87-pemegang-ialah-kuasanya)).
+- **`retire` dan `transfer` v1 bertindak untuk `msg.sender`.** Rantaian menghalang kunci klasik sahaja daripada
+  menggunakannya (tiada EVM window, kes I dan K). Dalam v2, tandatangan ML-DSA-87 pemegang diperlukan.
 - **Laluan dompet berjalan sekali dengan sambungan QoreX sebenar, melalui skrip, bukan tangan manusia.** "Bersarakan
   dari dompet anda sendiri" menyerahkan satu `MsgCrossVMCall` ke `Mentari.retire` kepada QoreX; QoreX menandatanganinya
   dengan tandatangan hibrid ML-DSA-87 dan menghantarnya di lorong Native. Pada 2 Disember 2026 sambungan QoreX 0.4.6 dari

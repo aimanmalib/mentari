@@ -442,8 +442,13 @@ Full version with sources: [`docs/threat-model.md`](docs/threat-model.md).
   are real; the solar panels are not.
 - **Testnet only.** This is a demo on the Diana testnet. It is not a recognised certificate scheme, and the certificates
   have no value.
-- **The Native side records, it does not enforce.** `qday-receipts` is the shared receipt book from the workshop. Anyone
-  can write to it; Mentari's receipts are the ones whose sender is the Mentari contract.
+- **The Native side records, it does not enforce, in v1 and in `MentariV2Receipts`.** `qday-receipts` is the shared
+  receipt book from the workshop. Anyone can write to it; Mentari's receipts are the ones whose sender is the Mentari
+  contract. Mentari's own Native contract, which enforces the vintage rule, is built and deployed as code but waits for
+  governance (proposal #70, then an allowlist vote); until both pass it does nothing
+  ([v2](#mentari-v2-the-holders-ml-dsa-87-signature-is-the-authority)).
+- **v1 `retire` and `transfer` act for `msg.sender`.** The chain keeps a classical key alone from using them (no EVM
+  window, cases I and K). In v2 the holder's ML-DSA-87 signature is required instead.
 - **The wallet path ran once with the real QoreX extension, by script, not by a person's hands.** "Retire from your own
   wallet" hands QoreX one `MsgCrossVMCall` into `Mentari.retire`; QoreX signs it with the hybrid ML-DSA-87 signature and
   sends it on the Native lane. On 2 December 2026 the QoreX 0.4.6 extension from the Chrome Web Store, in Playwright

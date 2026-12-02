@@ -33,6 +33,9 @@ function recordedCosmosHashes(): Set<string> {
   };
   walk(json("evidence/testnet.json"));
   walk(json("evidence/live.json"));
+  const seal = json("evidence/seal.json") as { registrar: { registerTx: string | null }; anchor: { tx: string } };
+  if (seal.registrar.registerTx) found.add(seal.registrar.registerTx);
+  found.add(seal.anchor.tx);
   return found;
 }
 

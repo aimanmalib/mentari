@@ -17,6 +17,8 @@
     "classic-k-key": "pnpm --filter @mentari/scripts classic-k-key",
     "bank-fee": "pnpm --filter @mentari/scripts bank-fee",
     "wallet-run": "pnpm --filter @mentari/scripts wallet-run",
+    "seal": "pnpm --filter @mentari/scripts seal",
+    "seal-seed": "pnpm --filter @mentari/scripts seal-seed",
     "verify": "pnpm --filter @mentari/scripts verify",
     "pq-status": "pnpm --filter @mentari/scripts pq-status",
     "mcp-check": "pnpm --filter @mentari/scripts mcp-check",

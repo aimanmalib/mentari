@@ -509,5 +509,35 @@
     "attestAccepted": "No revert: it would have minted.",
     "whyBlock": "Every past day is already attested, so the call runs on the chain one block before the real reading, when that day was still open. The only check left was the signature.",
     "dayClosed": "Warning: the day was already attested at this block."
+  },
+  "seal": {
+    "title": "Site details, sealed to the registrar",
+    "lede": "A real certificate registry knows each solar site's address and owner. That is personal data, so Mentari keeps it off the chain and out of the clear. Each site's details are encrypted with ML-KEM-1024 (QoreSeal) to the key the registrar published in QoreChain's KEM key registry, and only a SHA-256 of the sealed envelopes is written on chain. Your browser checks all of it below; only the registrar can read the details.",
+    "loading": "Checking the sealed envelopes against the chain",
+    "allOk": "{n} sites sealed to the registrar's on-chain key, unchanged since they were anchored",
+    "notOk": "At least one check of the sealed site details failed",
+    "privacy": "The site's capacity, readings and meter key stay public, so anyone can still check a certificate. Only the owner and the address are sealed. The details here are invented: the meters are simulated.",
+    "key": "The registrar's ML-KEM-1024 key is registered on chain (MsgRegisterKEMKey, block {height}) and is the recorded one",
+    "envelope": "Envelope for system {label}: the recorded {bytes} bytes, sealed to that key",
+    "envelopeSample": "Sample envelope: the recorded {bytes} bytes, sealed to that key and to the public sample key",
+    "anchor": "Anchor transaction in block {height}, hybrid-signed (ML-DSA-87 + secp256k1) by the registrar",
+    "memo": "Its memo is the SHA-256 of the envelope list, recomputed in your browser",
+    "openSample": "Open the sample envelope",
+    "openedLabel": "Details in envelope {label}",
+    "field": {
+      "site": "Site",
+      "owner": "Owner",
+      "address": "Address",
+      "postcode": "Postcode",
+      "note": "Note"
+    },
+    "seedLabel": "Registrar: open the real envelopes",
+    "seedHint": "Paste the registrar's QoreSeal seed (64 hex characters, from pnpm seal-seed). It stays in this browser: nothing is sent.",
+    "openMine": "Open",
+    "error": {
+      "read": "Could not read the registrar's key or the anchor from the testnet.",
+      "not-registrar": "This seed is not the registrar's: its ML-KEM-1024 key is not the one on chain.",
+      "decrypt": "The envelopes did not open with this seed."
+    }
   }
 }

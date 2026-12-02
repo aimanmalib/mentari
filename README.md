@@ -103,7 +103,7 @@ ran being undone when the contract call after it reverts ([decision 0041](docs/d
 | QoreChain tech usage, verified in the repo and on chain | 25 % | [Kits and network features](#kits-and-network-features): the bridge, `pqcVerify`, `pqcKeyStatus`, `MsgCrossVMCall`, `@qorechain/sdk`, QoreX; a bank transfer and a contract call in one transaction (case J); the qor1 addresses in the [track table](#cross-vm-track-requirements-and-where-they-are-met) |
 | Post-quantum correctness and security | 20 % | [Try to steal it](#try-to-steal-it-yourself): press it live, the chain refuses the classical key and the contract refuses a valid ML-DSA-87 signature from the wrong key; [What is signed, and where](#post-quantum-what-is-signed-and-where); cases I and [K](#case-k-five-actions-with-the-classical-key-alone); [Verify](https://mentari.sasateguh.com/verify) re-checks ML-DSA-87 in your browser; [`docs/threat-model.md`](docs/threat-model.md) |
 | Originality | 15 % | [What I found](#what-i-found-a-native-account-can-run-the-evm-contract); [`docs/findings.md`](docs/findings.md) |
-| Clarity, UX and documentation | 15 % | This file and [README.ms.md](README.ms.md); the site in English and Malay; [`docs/architecture.md`](docs/architecture.md); 45 [decision records](docs/decisions/), each with how to undo it; [`AI_USAGE.md`](AI_USAGE.md) |
+| Clarity, UX and documentation | 15 % | This file and [README.ms.md](README.ms.md); the site in English and Malay; [`docs/architecture.md`](docs/architecture.md); 46 [decision records](docs/decisions/), each with how to undo it; [`AI_USAGE.md`](AI_USAGE.md) |
 
 ## What I found: a Native account can run the EVM contract
 
@@ -183,6 +183,8 @@ This is what the code uses, and where.
 | `@qorechain/pqc` | 0.2.3 (pinned) | [`web/src/data/pqCheck.ts`](web/src/data/pqCheck.ts): `mldsa87.verify` re-checks the meters' ML-DSA-87 signatures in your browser on the Verify page; [`web/src/components/ForgeDemo.tsx`](web/src/components/ForgeDemo.tsx): `mldsa87.keygen` and `sign` make the forger's key in "Forge a meter reading" |
 | `@qorechain/qore-cli` | 0.1.1 (pinned) | [`scripts/pq-status.ts`](scripts/pq-status.ts) (`pnpm pq-status`, the last step of `pnpm demo`): `qore pq status <hash>` on every Native press in [`live.json`](evidence/live.json), which must report the hybrid tier with one PQC layer and a verified signature |
 | `@qorechain/mcp` | 0.1.1 (pinned) | [`scripts/mcp-check.ts`](scripts/mcp-check.ts) (`pnpm mcp-check`): QoreChain's MCP server, started in process and read by an MCP client, must give the same counters as a direct `eth_call` and a hybrid-signed status for the newest press; [`docs/mcp.md`](docs/mcp.md) shows how to add it to an AI assistant and what to ask |
+| `@qorechain/qoreseal` | 0.1.0 (pinned) | [`scripts/seal.ts`](scripts/seal.ts) (`pnpm seal`): each site's details sealed with ML-KEM-1024 to the registrar's registered key; [`web/src/data/seal.ts`](web/src/data/seal.ts): Verify checks the envelopes and opens them in the browser ([sealed site details](#site-details-sealed-to-the-registrar)) |
+| KEM key registry, `MsgRegisterKEMKey` | `/qorechain.pqc.v1.MsgRegisterKEMKey`, read at `/qorechain/pqc/v1/kem/{address}` | the registrar's ML-KEM-1024 key, registered at block 11146882 ([sealed site details](#site-details-sealed-to-the-registrar)) |
 | `@qorechain/qorescan` | 0.1.0 (pinned, dev) | [`scripts/cbom.sh`](scripts/cbom.sh) (`pnpm cbom`): the CycloneDX CBOM in [`docs/cbom/`](docs/cbom/README.md) of the contracts, the site's TLS and the PQC keys of all 9 Mentari accounts; CI runs it on every push as a step that cannot fail the build |
 
 ### The two Solidity PQC features, for a check by hand
@@ -255,6 +257,7 @@ JSON note, and that the note never passes 140 characters.
 | Register a system, mint a daily reading | Registrar's or meter's ML-DSA-87 signature | `Mentari` itself, with `pqcVerify` |
 | Retire now, the failure buttons, `grant`, the daily meter call | Hybrid (secp256k1 + ML-DSA-87), sent from the Native lane with no EVM window | The chain |
 | Any EVM transaction signed with secp256k1 alone | None | The chain refuses it unless the account has an open, scoped EVM window |
+| Seal a site's owner and address | ML-KEM-1024 to the registrar's registered key (QoreSeal); the anchor memo is hybrid-signed | Anyone, with `pnpm verify` or on [Verify](https://mentari.sasateguh.com/verify#sealed); only the registrar can open it |
 | A bank send, a window, or a new post-quantum key for an account that has one | Hybrid, with the account's registered ML-DSA-87 key | The chain refuses the secp256k1 signature alone (case K) |
 
 `retire` and `transfer` act for `msg.sender`; they take no post-quantum signature of their own. So the contract comment
@@ -314,6 +317,28 @@ already attested, so the call runs one block before the real reading, when the d
 signature check was left ([decision 0045](docs/decisions/0045-forge-a-meter-reading.md)).
 
 The steal button counts against the same 5 presses an hour as the other buttons. The forgery runs in your browser and reads the public RPC, so it has no server limit.
+
+## Site details, sealed to the registrar
+
+A real certificate registry knows each generating site's location and owner: under the I-REC Standard, issuers register
+the production devices and their owners, and a certificate says where the electricity was produced ([source](https://www.trackingstandard.org/product-code/electricity/)).
+An owner's name and a home rooftop's address are personal data, so Mentari keeps them off the chain and out of the clear
+([decision 0046](docs/decisions/0046-sealed-site-details.md)):
+
+1. The registrar published an ML-KEM-1024 key in QoreChain's KEM key registry with one hybrid-signed
+   `MsgRegisterKEMKey` ([`D9D48440…`](https://explore.qore.network/tx/D9D48440058A7D243E780E1EB739F2A6EA534A611C0227925657AA173A35DBB4)).
+2. `pnpm seal` reads that key back from the chain and seals each system's owner and address to it with
+   `@qorechain/qoreseal`. The envelopes are in [`evidence/seal/`](evidence/seal/); the details themselves never enter
+   git. Each envelope is bound to this chain, this contract and its site, so it cannot be passed off as another site's.
+3. One hybrid-signed Native transaction from the registrar anchors them: its memo is the SHA-256 of the envelope list
+   ([`578D3B2B…`](https://explore.qore.network/tx/578D3B2BB944A5587856B9124AE6221B994366D98B147B7E9B7E42E870E471D9), block 11146885).
+
+On [Verify](https://mentari.sasateguh.com/verify#sealed) your browser reads the registrar's key and the anchor from the
+chain, hashes each envelope and checks it is addressed to that key. "Open the sample envelope" decrypts a sample sealed
+to the registrar and to a key published in [`config/seal.json`](config/seal.json) on purpose. The real envelopes open
+only with the registrar's QoreSeal seed (`pnpm seal-seed`), and only in the browser. `pnpm verify` runs the same
+checks. Capacity, readings and meter keys stay public, so anyone can still check a certificate. The site details are
+invented, because the meters are simulated.
 
 ## Threat model, in short
 

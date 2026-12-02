@@ -1,0 +1,11 @@
+{
+  "_comment": "QoreSeal for site details (decision 0046). role: whose ML-KEM-1024 key (registered on chain with MsgRegisterKEMKey) the details are sealed to. sealIndex: deriveSealKeys index from the shared phrase (the role's account index). memoPrefix: start of the anchor memo; the SHA-256 of the envelope list follows. gas: limits of the key registration and of the anchor (1 uqor to itself). sampleReader.seedHex is PUBLIC on purpose: it opens only evidence/seal/sample.qseal, so anyone can watch an envelope open in the browser.",
+  "seal": {
+    "role": "registrar",
+    "purpose": "mentari-site-details",
+    "sealIndex": 1,
+    "memoPrefix": "mentari-seal/v1 sha256:",
+    "gas": { "registerKem": 600000, "anchor": 400000 },
+    "sampleReader": { "label": "public sample reader", "seedHex": "13455e4f6c67afaf571f37ef62d17f567f9e91678f1ffe14894d8db3c79de89c" }
+  }
+}

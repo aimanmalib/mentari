@@ -1,0 +1,67 @@
+{
+  "chainId": "qorechain-diana",
+  "rest": "https://api-testnet.qore.host",
+  "contract": "0xf5cb2c6048a7ce8c5a7accc66eb8efc33942a448",
+  "purpose": "mentari-site-details",
+  "mode": "mlkem",
+  "registrar": {
+    "role": "registrar",
+    "cosmos": "qor1fhv3ue4j2shru4w6qd409j5eqe60h4auxtqnd9",
+    "kemSha256": "f3afe47aa5c5c2a0a4447bfb8c033f534020d507eb561cc4259f670a62ccbedb",
+    "registerTx": "D9D48440058A7D243E780E1EB739F2A6EA534A611C0227925657AA173A35DBB4"
+  },
+  "sampleReader": {
+    "label": "public sample reader",
+    "mlkemSha256": "44999a84b0cb68c478dbe279506d145ba15bc806858ff6add7979de3fc8fbaeb"
+  },
+  "envelopes": [
+    {
+      "system": 1,
+      "label": "A",
+      "file": "evidence/seal/system-A.qseal",
+      "bytes": 1877,
+      "sha256": "6e6892fe8ae3afb2784355f068c8cefd88f04db37b33ef3aec965313d990492b",
+      "recipients": [
+        "registrar"
+      ]
+    },
+    {
+      "system": 2,
+      "label": "B",
+      "file": "evidence/seal/system-B.qseal",
+      "bytes": 1877,
+      "sha256": "5d2329d30fbcde32d9d80d25f8f512b422982552aa6a9a555563d36679cc2a02",
+      "recipients": [
+        "registrar"
+      ]
+    },
+    {
+      "system": 3,
+      "label": "C",
+      "file": "evidence/seal/system-C.qseal",
+      "bytes": 1880,
+      "sha256": "b902447c0c4a304f586a91cc5c4278968ed14a09dd9b743f1864644beb53d262",
+      "recipients": [
+        "registrar"
+      ]
+    },
+    {
+      "system": 0,
+      "label": "sample",
+      "file": "evidence/seal/sample.qseal",
+      "bytes": 3501,
+      "sha256": "795bd14416e1c7823e826233b4528b84cf6e96615b46a07c1b1873f5d1370f46",
+      "recipients": [
+        "registrar",
+        "public sample reader"
+      ]
+    }
+  ],
+  "manifestSha256": "a94da94d3667a09e2cdcdc5e654699c8f60fb0ca3fac44559a390aa64767a78d",
+  "anchor": {
+    "tx": "578D3B2BB944A5587856B9124AE6221B994366D98B147B7E9B7E42E870E471D9",
+    "height": 11146885,
+    "memo": "mentari-seal/v1 sha256:a94da94d3667a09e2cdcdc5e654699c8f60fb0ca3fac44559a390aa64767a78d"
+  },
+  "sealedAt": "2026-12-02T12:38:18.373Z"
+}

@@ -12,6 +12,8 @@
     "classic-k": "tsx classic-k.ts",
     "bank-fee": "tsx bank-fee.ts",
     "wallet-run": "tsx wallet-run.ts",
+    "seal": "tsx seal.ts",
+    "seal-seed": "tsx seal-seed.ts",
     "verify": "tsx verify.ts",
     "pq-status": "tsx pq-status.ts",
     "mcp-check": "tsx mcp-check.ts",
@@ -23,6 +25,7 @@
     "@modelcontextprotocol/sdk": "1.32.1",
     "@qorechain/mcp": "0.1.1",
     "@qorechain/qore-cli": "0.1.1",
+    "@qorechain/qoreseal": "0.1.0",
     "@qorechain/qorex-wallet-mock": "0.1.0",
     "@qorechain/sdk": "0.14.0",
     "viem": "2.57.20"

@@ -1,0 +1,35 @@
+{
+ "_comment": "Answers of the public REST endpoint on 2026-12-02 for the registrar's KEM key and the seal anchor transaction (trimmed to the fields Verify reads).",
+ "kem": {
+  "found": true,
+  "key": {
+   "address": "qor1fhv3ue4j2shru4w6qd409j5eqe60h4auxtqnd9",
+   "algorithm_id": 2,
+   "algorithm_name": "mlkem1024",
+   "public_key": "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",
+   "registered_height": "11146882"
+  }
+ },
+ "anchor": {
+  "tx": {
+   "body": {
+    "memo": "mentari-seal/v1 sha256:a94da94d3667a09e2cdcdc5e654699c8f60fb0ca3fac44559a390aa64767a78d",
+    "messages": [
+     {
+      "from_address": "qor1fhv3ue4j2shru4w6qd409j5eqe60h4auxtqnd9"
+     }
+    ],
+    "extension_options": [
+     {
+      "@type": "/qorechain.pqc.v1.PQCHybridSignature"
+     }
+    ],
+    "non_critical_extension_options": []
+   }
+  },
+  "tx_response": {
+   "code": 0,
+   "height": "11146885"
+  }
+ }
+}

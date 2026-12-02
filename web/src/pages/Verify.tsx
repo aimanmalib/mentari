@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { SourceNotice } from "../components/Chrome.js";
 import { PqRecheck } from "../components/PqRecheck.js";
 import { VerifyResult } from "../components/VerifyReport.js";
@@ -7,6 +7,9 @@ import { parseVerifyQuery, verify, verifySearch, type VerifyQuery } from "../dat
 import { siteMode, useLoad } from "../data/useReaders.js";
 import { useI18n } from "../i18n/I18n.js";
 import { navigate, routes, useSearch } from "../router.js";
+
+// QoreSeal and its ML-KEM code load only when Verify shows the sealed site details (decision 0046).
+const SealedSites = lazy(() => import("../components/SealedSites.js").then((m) => ({ default: m.SealedSites })));
 
 function CopyLink() {
   const { t } = useI18n();
@@ -122,6 +125,11 @@ export function Verify() {
         )}
       </section>
       {siteMode === "live" && <PqRecheck />}
+      {siteMode === "live" && (
+        <Suspense fallback={null}>
+          <SealedSites />
+        </Suspense>
+      )}
     </>
   );
 }

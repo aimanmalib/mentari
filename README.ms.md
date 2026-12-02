@@ -106,7 +106,7 @@ panggilan kontrak selepasnya berbalik ([keputusan 0041](docs/decisions/0041-bank
 | QoreChain tech usage, verified in the repo and on chain | 25 % | [Kit dan ciri rangkaian](README.md#kits-and-network-features) (dalam bahasa Inggeris): jambatan, `pqcVerify`, `pqcKeyStatus`, `MsgCrossVMCall`, `@qorechain/sdk`, QoreX; pindahan bank dan panggilan kontrak dalam satu transaksi (kes J); alamat qor1 dalam [jadual trek](#keperluan-trek-cross-vm-dan-di-mana-ia-dipenuhi) |
 | Post-quantum correctness and security | 20 % | [Cuba curi sendiri](#cuba-curi-sendiri): tekan secara langsung, rantaian menolak kunci klasik dan kontrak menolak tandatangan ML-DSA-87 yang sah daripada kunci yang salah; [Apa ditandatangani, dan di mana](#pasca-kuantum-apa-ditandatangani-dan-di-mana); kes I dan [K](#kes-k-lima-tindakan-dengan-kunci-klasik-sahaja); [Verify](https://mentari.sasateguh.com/verify) menyemak semula ML-DSA-87 dalam pelayar anda; [`docs/threat-model.md`](docs/threat-model.md) |
 | Originality | 15 % | [Apa yang saya temui](#apa-yang-saya-temui-akaun-native-boleh-menjalankan-kontrak-evm); [`docs/findings.md`](docs/findings.md) |
-| Clarity, UX and documentation | 15 % | Fail ini dan [README.md](README.md); laman dalam bahasa Inggeris dan Melayu; [`docs/architecture.md`](docs/architecture.md); 45 [rekod keputusan](docs/decisions/), setiap satu dengan cara mengundurnya; [`AI_USAGE.md`](AI_USAGE.md) |
+| Clarity, UX and documentation | 15 % | Fail ini dan [README.md](README.md); laman dalam bahasa Inggeris dan Melayu; [`docs/architecture.md`](docs/architecture.md); 46 [rekod keputusan](docs/decisions/), setiap satu dengan cara mengundurnya; [`AI_USAGE.md`](AI_USAGE.md) |
 
 ## Apa yang saya temui: akaun Native boleh menjalankan kontrak EVM
 
@@ -187,6 +187,7 @@ terima daripada kontrak; id resit setiap persaraan unik dan menaik; tiada baki p
 | Daftar sistem, cetak bacaan harian | Tandatangan ML-DSA-87 pendaftar atau meter | `Mentari` sendiri, dengan `pqcVerify` |
 | Retire now, butang gagal, `grant`, panggilan meter harian | Hibrid (secp256k1 + ML-DSA-87), dihantar dari lorong Native tanpa tetingkap EVM | Rantai |
 | Mana-mana transaksi EVM bertandatangan secp256k1 sahaja | Tiada | Rantai menolaknya kecuali akaun ada tetingkap EVM berskop yang terbuka |
+| Meterai pemilik dan alamat tapak | ML-KEM-1024 kepada kunci berdaftar pendaftar (QoreSeal); memo sauh ditandatangani hibrid | Sesiapa, dengan `pnpm verify` atau di [Verify](https://mentari.sasateguh.com/verify#sealed); hanya pendaftar boleh membukanya |
 | Hantar bank, tetingkap, atau kunci pasca-kuantum baharu bagi akaun yang sudah ada kunci | Hibrid, dengan kunci ML-DSA-87 berdaftar akaun itu | Rantai menolak tandatangan secp256k1 sahaja (kes K) |
 
 `retire` dan `transfer` bertindak untuk `msg.sender`; kedua-duanya tidak mengambil tandatangan pasca-kuantum sendiri.
@@ -258,6 +259,28 @@ itu masih terbuka dan hanya semakan tandatangan yang tinggal ([keputusan 0045](d
 
 Butang curi dikira dalam had 5 tekanan sejam yang sama dengan butang lain. Pemalsuan berjalan dalam pelayar anda dan
 membaca RPC awam, jadi tiada had pelayan.
+
+## Butiran tapak, dimeterai kepada pendaftar
+
+Daftar sijil sebenar mengetahui lokasi dan pemilik setiap tapak penjana: di bawah I-REC Standard, penerbit mendaftar
+peranti pengeluaran dan pemiliknya, dan sijil menyatakan di mana elektrik dijana ([sumber](https://www.trackingstandard.org/product-code/electricity/)).
+Nama pemilik dan alamat bumbung rumah ialah data peribadi, jadi Mentari menyimpannya di luar rantaian dan tidak dalam teks biasa
+([keputusan 0046](docs/decisions/0046-sealed-site-details.md)):
+
+1. Pendaftar menerbitkan kunci ML-KEM-1024 dalam daftar kunci KEM QoreChain dengan satu `MsgRegisterKEMKey`
+   bertandatangan hibrid ([`D9D48440…`](https://explore.qore.network/tx/D9D48440058A7D243E780E1EB739F2A6EA534A611C0227925657AA173A35DBB4)).
+2. `pnpm seal` membaca semula kunci itu dari rantaian dan memeterai pemilik dan alamat setiap sistem kepadanya dengan
+   `@qorechain/qoreseal`. Sampulnya ada dalam [`evidence/seal/`](evidence/seal/); butirannya sendiri tidak pernah masuk
+   git. Setiap sampul terikat pada rantaian ini, kontrak ini dan tapaknya, jadi ia tidak boleh dijadikan sampul tapak lain.
+3. Satu transaksi Native bertandatangan hibrid daripada pendaftar menyauhnya: memonya ialah SHA-256 senarai sampul
+   ([`578D3B2B…`](https://explore.qore.network/tx/578D3B2BB944A5587856B9124AE6221B994366D98B147B7E9B7E42E870E471D9), blok 11146885).
+
+Di [Verify](https://mentari.sasateguh.com/verify#sealed) pelayar anda membaca kunci pendaftar dan sauh dari rantaian,
+mencincang setiap sampul dan menyemak ia dialamatkan kepada kunci itu. "Buka sampul contoh" menyahsulit contoh yang
+dimeterai kepada pendaftar dan kepada kunci yang sengaja diterbitkan dalam [`config/seal.json`](config/seal.json).
+Sampul sebenar hanya terbuka dengan benih QoreSeal pendaftar (`pnpm seal-seed`), dan hanya dalam pelayar. `pnpm verify`
+menjalankan semakan yang sama. Kapasiti, bacaan dan kunci meter kekal awam, jadi sesiapa masih boleh menyemak sijil.
+Butiran tapak itu rekaan, kerana meternya disimulasi.
 
 ## Model ancaman, ringkas
 

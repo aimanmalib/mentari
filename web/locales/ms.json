@@ -509,5 +509,35 @@
     "attestAccepted": "Tiada pembalikan: ia akan mencetak sijil.",
     "whyBlock": "Setiap hari yang lepas sudah diattest, jadi panggilan ini dijalankan pada rantaian satu blok sebelum bacaan sebenar, semasa hari itu masih terbuka. Satu-satunya semakan yang tinggal ialah tandatangan.",
     "dayClosed": "Amaran: hari itu sudah diattest di blok ini."
+  },
+  "seal": {
+    "title": "Butiran tapak, dimeterai kepada pendaftar",
+    "lede": "Daftar sijil sebenar mengetahui alamat dan pemilik setiap tapak solar. Itu data peribadi, jadi Mentari menyimpannya di luar rantaian dan tidak dalam teks biasa. Butiran setiap tapak disulitkan dengan ML-KEM-1024 (QoreSeal) kepada kunci yang didaftarkan pendaftar dalam daftar kunci KEM QoreChain, dan hanya SHA-256 sampul yang dimeterai ditulis di rantaian. Pelayar anda menyemak semuanya di bawah; hanya pendaftar boleh membaca butirannya.",
+    "loading": "Menyemak sampul yang dimeterai dengan rantaian",
+    "allOk": "{n} tapak dimeterai kepada kunci pendaftar di rantaian, tidak berubah sejak disauh",
+    "notOk": "Sekurang-kurangnya satu semakan butiran tapak yang dimeterai gagal",
+    "privacy": "Kapasiti, bacaan dan kunci meter tapak kekal awam, jadi sesiapa masih boleh menyemak sijil. Hanya pemilik dan alamat dimeterai. Butiran di sini rekaan: meternya disimulasi.",
+    "key": "Kunci ML-KEM-1024 pendaftar didaftarkan di rantaian (MsgRegisterKEMKey, blok {height}) dan sama dengan yang direkod",
+    "envelope": "Sampul sistem {label}: {bytes} bait yang direkod, dimeterai kepada kunci itu",
+    "envelopeSample": "Sampul contoh: {bytes} bait yang direkod, dimeterai kepada kunci itu dan kepada kunci contoh awam",
+    "anchor": "Transaksi sauh dalam blok {height}, ditandatangani hibrid (ML-DSA-87 + secp256k1) oleh pendaftar",
+    "memo": "Memonya ialah SHA-256 senarai sampul, dikira semula dalam pelayar anda",
+    "openSample": "Buka sampul contoh",
+    "openedLabel": "Butiran dalam sampul {label}",
+    "field": {
+      "site": "Tapak",
+      "owner": "Pemilik",
+      "address": "Alamat",
+      "postcode": "Poskod",
+      "note": "Nota"
+    },
+    "seedLabel": "Pendaftar: buka sampul sebenar",
+    "seedHint": "Tampal benih QoreSeal pendaftar (64 aksara heks, dari pnpm seal-seed). Ia kekal dalam pelayar ini: tiada apa dihantar.",
+    "openMine": "Buka",
+    "error": {
+      "read": "Tidak dapat membaca kunci pendaftar atau sauh dari testnet.",
+      "not-registrar": "Benih ini bukan milik pendaftar: kunci ML-KEM-1024nya bukan yang di rantaian.",
+      "decrypt": "Sampul tidak terbuka dengan benih ini."
+    }
   }
 }

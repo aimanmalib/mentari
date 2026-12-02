@@ -11,7 +11,7 @@
  * For case K it reads the holder as it is today (its ML-DSA-87 key, sequence, EVM nonce, uqor, certificates, window)
  * and looks up each of the five attempts, which must be in no block.
  * When evidence/live.json exists it also reads back every transaction the public Try it
- * page sent in that record.
+ * page sent in that record. When evidence/seal.json exists it checks the sealed site details (decision 0046).
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -26,6 +26,7 @@ import { loadAppConfig } from "./src/config.js";
 import { writeEvidence } from "./src/evidence.js";
 import { mentariReader } from "./src/mentari-reader.js";
 import { publicClient } from "./src/rpc.js";
+import { sealChecks, sealReader, type SealRecord } from "./src/seal-verify.js";
 import { formatReport, runVerify, summarise, type RecordedCase, type RecordedEntry } from "./src/verify.js";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -60,6 +61,12 @@ async function main(): Promise<void> {
     const live = JSON.parse(readFileSync(livePath, "utf8")) as LiveRecord;
     const evm = mentariReader(pub, app.contracts.mentari);
     checks.push(...(await liveChecks(evm, book, live, [app.contracts.mentari, app.contracts.atomicityProbe], app.nativeRoute.revertCodespace)));
+  }
+  const sealPath = join(repoRoot, "evidence", "seal.json");
+  if (existsSync(sealPath)) {
+    const rec = JSON.parse(readFileSync(sealPath, "utf8")) as SealRecord;
+    const { memoPrefix } = (JSON.parse(readFileSync(join(repoRoot, "config", "seal.json"), "utf8")) as { seal: { memoPrefix: string } }).seal;
+    checks.push(...(await sealChecks(sealReader(app.network.rest, repoRoot), rec, memoPrefix)));
   }
   console.log(formatReport(checks));
 

@@ -178,6 +178,7 @@ This is what the code uses, and where.
 | `@qorechain/qorex-rainbowkit` | 0.1.0 (pinned) | [`web/src/wallet/setup.ts`](web/src/wallet/setup.ts): QoreX as the wallet on the Try it page |
 | `@qorechain/qorex-types` | 0.1.0 (pinned) | [`web/src/wallet/useWalletActions.ts`](web/src/wallet/useWalletActions.ts): `qorexSignAndBroadcast`, so the wallet path retires through the Native lane |
 | `@qorechain/qorex-wallet-mock` | 0.1.0 (pinned, tests and `pnpm wallet-run`) | [`web/e2e/wallet.e2e.ts`](web/e2e/wallet.e2e.ts): QoreX in the browser tests; [`scripts/wallet-run.ts`](scripts/wallet-run.ts): the same path on the testnet |
+| `@qorechain/pqc` | 0.2.3 (pinned) | [`web/src/data/pqCheck.ts`](web/src/data/pqCheck.ts): `mldsa87.verify` re-checks the meters' ML-DSA-87 signatures in your browser on the Verify page; [`web/src/components/ForgeDemo.tsx`](web/src/components/ForgeDemo.tsx): `mldsa87.keygen` and `sign` make the forger's key in "Forge a meter reading" |
 | `@qorechain/qorescan` | 0.1.0 (pinned, dev) | [`scripts/cbom.sh`](scripts/cbom.sh) (`pnpm cbom`): the CycloneDX CBOM in [`docs/cbom/`](docs/cbom/README.md) of the contracts, the site's TLS and the PQC keys of all 9 Mentari accounts; CI runs it on every push as a step that cannot fail the build |
 
 ### The two Solidity PQC features, for a check by hand

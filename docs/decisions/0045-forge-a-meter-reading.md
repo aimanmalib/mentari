@@ -40,3 +40,6 @@ key, `attest` reverted `BadSignature(0xFcdaD2B7A5782e4ee9e890a4bF24bE51801bAC44)
 ## Way back
 
 Remove `<ForgeDemo />` from `web/src/pages/TryIt.tsx`. Nothing else depends on it.
+
+Update, 2 December 2026: step 3 now uses `@qorechain/pqc` 0.2.3, which wraps the same `@noble/post-quantum` code
+(see the update in [0037](0037-verify-signatures-in-the-browser.md)).

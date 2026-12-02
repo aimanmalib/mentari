@@ -13,14 +13,14 @@ const DAY_MS = 86_400_000;
 
 /** The forgery in this browser. The ML-DSA-87 code and the chain client load only on a press. */
 async function forgeNow(): Promise<ForgeRun> {
-  const [{ ml_dsa87 }, { forgeReading, liveForgeChain }, { fetchReadings }] = await Promise.all([
-    import("@noble/post-quantum/ml-dsa.js"),
+  const [{ mldsa87 }, { forgeReading, liveForgeChain }, { fetchReadings }] = await Promise.all([
+    import("@qorechain/pqc"),
     import("../data/forge.js"),
     import("../data/readings.js"),
   ]);
   const txs = await fetchReadings((url) => fetch(url), siteConfig.readingsApi);
   const chain = liveForgeChain(siteConfig.evmRpc, siteConfig.contract, siteConfig.pqcKeyRegistry, siteConfig.pqcVerify);
-  return forgeReading(txs, chain, { keygen: () => ml_dsa87.keygen(), sign: (m, sk) => ml_dsa87.sign(m, sk) }, {
+  return forgeReading(txs, chain, { keygen: () => mldsa87.keygen(), sign: (m, sk) => mldsa87.sign(sk, m, { hedged: true }) }, {
     chainId: siteConfig.evmChainId,
     contract: siteConfig.contract,
   });

@@ -248,7 +248,7 @@
     "copied": "Pautan disalin",
     "pq": {
       "title": "Tandatangan pasca-kuantum, disemak semula dalam pelayar anda",
-      "lede": "Setiap sijil dicetak daripada bacaan meter yang ditandatangani dengan ML-DSA-87, dan rantai menyemak setiap tandatangan dengan prakompil pqcVerify sebelum mencetak. Pelayar anda kini menyemak semula tandatangan yang terbaharu. Ia membina semula bait yang ditandatangani setiap meter, membaca kunci awam meter daripada daftar kunci rantai dan mengesahkannya dengan @noble/post-quantum. Laman ini hanya mencari transaksi; semakan berlaku di sini.",
+      "lede": "Setiap sijil dicetak daripada bacaan meter yang ditandatangani dengan ML-DSA-87, dan rantai menyemak setiap tandatangan dengan prakompil pqcVerify sebelum mencetak. Pelayar anda kini menyemak semula tandatangan yang terbaharu. Ia membina semula bait yang ditandatangani setiap meter, membaca kunci awam meter daripada daftar kunci rantai dan mengesahkannya dengan @qorechain/pqc. Laman ini hanya mencari transaksi; semakan berlaku di sini.",
       "loading": "Menyemak tandatangan dalam pelayar anda",
       "error": "Bacaan tidak dapat dibaca daripada testnet.",
       "empty": "Testnet belum ada bacaan yang dihantar dari lorong Native.",

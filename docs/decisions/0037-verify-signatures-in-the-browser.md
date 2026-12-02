@@ -47,3 +47,10 @@ can check the same signatures from public data alone, on 2026-11-24:
 Remove `{siteMode === "live" && <PqRecheck />}` from `web/src/pages/Verify.tsx` and the `READINGS_MOUNT` line from
 `server/src/app.ts`. The component, data files, worker, test fixture, `readings` block in `config/limits.json`,
 `pqcKeyRegistry` and `readingsApi` in `config/app.json` and the `verify.pq` locale keys can then be deleted together.
+
+## Update, 2 December 2026
+
+The browser check and "Forge a meter reading" now use QoreChain's own `@qorechain/pqc` 0.2.3 (`mldsa87.verify`,
+`keygen`, `sign`) instead of calling `@noble/post-quantum` directly. `@qorechain/pqc` wraps the same `@noble/post-quantum`
+0.7.1, so the bytes checked and the answers are unchanged: the web tests still pass the real testnet signatures and
+refuse a one-byte change. Its `verify` returns false on malformed input instead of throwing.

@@ -248,7 +248,7 @@
     "copied": "Link copied",
     "pq": {
       "title": "Post-quantum signatures, re-checked in your browser",
-      "lede": "Every certificate is minted from a meter reading signed with ML-DSA-87, and the chain checked each signature with its pqcVerify precompile before it minted. Your browser now checks the newest of those signatures again. It rebuilds the bytes each meter signed, reads the meter's public key from the chain's key registry and verifies with @noble/post-quantum. This site only finds the transactions; the check runs here.",
+      "lede": "Every certificate is minted from a meter reading signed with ML-DSA-87, and the chain checked each signature with its pqcVerify precompile before it minted. Your browser now checks the newest of those signatures again. It rebuilds the bytes each meter signed, reads the meter's public key from the chain's key registry and verifies with @qorechain/pqc. This site only finds the transactions; the check runs here.",
       "loading": "Checking signatures in your browser",
       "error": "Could not read the readings from the testnet.",
       "empty": "The testnet has no readings sent from the Native lane yet.",

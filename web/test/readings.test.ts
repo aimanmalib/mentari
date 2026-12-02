@@ -55,6 +55,15 @@ describe("checkReadings with real signatures from the testnet", { timeout: 30_00
     expect(summarise(checks)).toEqual({ total: 3, valid: 3, agree: true });
   });
 
+  it("checks with @qorechain/pqc: a real testnet signature passes, a truncated key or signature is false, not a throw", () => {
+    const r = decodeReading(fixture.readings[0]!)!;
+    const msg = bytes(attestMessage(fixture.chainId, fixture.contract, { id: r.id, day: r.day, wh: r.wh }));
+    const pub = bytes(fixture.keys[fixture.meters[String(r.id)]!]!);
+    const sig = bytes(r.sig);
+    expect(verifyNow([{ pub, msg, sig }])).toEqual([true]);
+    expect(verifyNow([{ pub: pub.slice(1), msg, sig }, { pub, msg, sig: sig.slice(1) }])).toEqual([false, false]);
+  });
+
   it("rejects a signature with one byte changed, and then disagrees with the chain", async () => {
     const [first] = fixture.readings;
     const r = decodeReading(first!)!;

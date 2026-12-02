@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { readFileSync } from "node:fs";
-import { ml_dsa87 } from "@noble/post-quantum/ml-dsa.js";
+import { mldsa87 } from "@qorechain/pqc";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ForgeResult } from "../src/components/ForgeDemo.js";
@@ -13,9 +13,9 @@ const render = (el: ReactElement, locale = "en") => renderToStaticMarkup(<I18nPr
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/readings.json", import.meta.url), "utf8")) as { readings: ReadingTx[]; chainId: number; contract: string };
 const OPTS = { chainId: fixture.chainId ?? 9800, contract: fixture.contract ?? "0xf5cb2c6048a7ce8c5a7accc66eb8efc33942a448" };
 const METER = "0xFcdaD2B7A5782e4ee9e890a4bF24bE51801bAC44";
-const meterKey = ml_dsa87.keygen();
+const meterKey = mldsa87.keygen();
 const toHex = (b: Uint8Array) => `0x${Buffer.from(b).toString("hex")}` as `0x${string}`;
-const signer = { keygen: () => ml_dsa87.keygen(), sign: (m: Uint8Array, sk: Uint8Array) => ml_dsa87.sign(m, sk) };
+const signer = { keygen: () => mldsa87.keygen(), sign: (m: Uint8Array, sk: Uint8Array) => mldsa87.sign(sk, m) };
 
 /** A contract that behaves like Mentari.attest: the day must be open, then the signature must be the meter's. */
 function fakeChain(over: Partial<ForgeChain> = {}): ForgeChain & { blocks: bigint[] } {
@@ -27,9 +27,9 @@ function fakeChain(over: Partial<ForgeChain> = {}): ForgeChain & { blocks: bigin
     attestMessage: async (id, day, wh) => attestMessage(OPTS.chainId, OPTS.contract, { id, day, wh }),
     attested: async () => false,
     keyOf: async () => toHex(meterKey.publicKey),
-    pqcVerify: async (pub, sig, msg) => ml_dsa87.verify(bytes(sig), bytes(msg), bytes(pub)),
+    pqcVerify: async (pub, sig, msg) => mldsa87.verify(bytes(pub), bytes(msg), bytes(sig)),
     callAttest: async (id, day, wh, sig) =>
-      ml_dsa87.verify(bytes(sig), bytes(attestMessage(OPTS.chainId, OPTS.contract, { id, day, wh })), meterKey.publicKey)
+      mldsa87.verify(meterKey.publicKey, bytes(attestMessage(OPTS.chainId, OPTS.contract, { id, day, wh })), bytes(sig))
         ? null
         : { error: "BadSignature", args: [METER] },
     ...over,

@@ -48,7 +48,7 @@ export interface ForgeChain {
   callAttest(id: number, day: number, wh: bigint, sig: Hex, block: bigint): Promise<{ error: string; args: readonly unknown[] } | null>;
 }
 
-/** Makes a key pair and signs; the browser's `@noble/post-quantum`, or a stand-in in tests. */
+/** Makes a key pair and signs; the browser's `@qorechain/pqc`, or a stand-in in tests. */
 export interface ForgeSigner {
   keygen(): { publicKey: Uint8Array; secretKey: Uint8Array };
   sign(msg: Uint8Array, secretKey: Uint8Array): Uint8Array;

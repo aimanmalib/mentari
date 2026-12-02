@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import app from "../../config/app.json" with { type: "json" };
 import receipts from "../../evidence/v2-receipts.json" with { type: "json" };
+import registryProofs from "../../evidence/v2.json" with { type: "json" };
 import en from "../locales/en.json" with { type: "json" };
 
 /**
@@ -74,9 +75,8 @@ test("a refused press says why, and Verify lists the recorded v2 proofs", async 
   await expect(rules.locator(".pq-row")).toHaveCount(receipts.steps.length);
   await expect(rules.getByText("Refused by the EVM contract: VintageExhausted. Nothing moved.")).toBeVisible();
   await expect(rules.getByText("Refused by the EVM contract: BadSignature. Nothing moved.")).toBeVisible();
-  // Mentari's own Native contract is named with its store proposal while it has no recorded proofs.
-  await expect(rules.getByText(en.verify.v2r.registry.replace("{id}", "71"))).toBeVisible();
-  await expect(rules.getByRole("link", { name: en.verify.v2r.registrySource })).toHaveAttribute("href", /\/tree\/main\/native\/contracts\/mentari-registry$/);
-  await expect(rules.getByRole("link", { name: "Proposal #71 on chain (JSON)" })).toHaveAttribute("href", /\/cosmos\/gov\/v1\/proposals\/71$/);
+  // Mentari's own Native contract has recorded proofs: its section lists them and the receipts note is gone.
+  await expect(rules.locator(".v2-registry-note")).toHaveCount(0);
+  await expect(page.locator("#native-rules .pq-row")).toHaveCount(registryProofs.steps.length);
   expect(await fits(page)).toBe(true);
 });

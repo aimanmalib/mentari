@@ -172,10 +172,10 @@ deployed with its ownership renounced.
 | Deployment | Native side | State |
 | --- | --- | --- |
 | [`MentariV2Receipts`](contracts/src/MentariV2Receipts.sol) `0xa38b5261c463f581d1d721fe2fd4e73f406fe2dc` | the shared `qday-receipts` book (already on the bridge allowlist); the EVM contract refuses over-retirement | live, recorded below |
-| [`MentariV2`](contracts/src/MentariV2.sol) `0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3` | Mentari's own CosmWasm contract [`mentari-registry`](native/contracts/mentari-registry/src/lib.rs), which refuses over-retirement itself | not on chain yet: store proposal [#70](https://api-testnet.qore.host/cosmos/gov/v1/proposals/70) got no votes (closed 16:45 UTC, 2 December); the QoreChain team resubmitted the same Wasm as [#71](https://api-testnet.qore.host/cosmos/gov/v1/proposals/71), voting until 20:50 UTC, and proposed its bridge allowlist entry as [#72](https://api-testnet.qore.host/cosmos/gov/v1/proposals/72), voting until 21:15 UTC; until both pass, this contract does nothing. Its code, tests and reproducible build are in the repo |
+| [`MentariV2`](contracts/src/MentariV2.sol) `0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3` | Mentari's own CosmWasm contract [`mentari-registry`](native/contracts/mentari-registry/src/lib.rs), which refuses over-retirement itself | live since 21:15 UTC, recorded below: stored by the QoreChain team's proposal [#71](https://api-testnet.qore.host/cosmos/gov/v1/proposals/71) (a resubmission of [#70](https://api-testnet.qore.host/cosmos/gov/v1/proposals/70), which got no votes), on the bridge allowlist by [#72](https://api-testnet.qore.host/cosmos/gov/v1/proposals/72) (pinned to code 871), no admin |
 
 Recorded on testnet, each sent as one hybrid-signed Native transaction with no EVM window
-([`evidence/v2-receipts.json`](evidence/v2-receipts.json), re-read by `pnpm verify`):
+([`evidence/v2-receipts.json`](evidence/v2-receipts.json) and [`evidence/v2.json`](evidence/v2.json), re-read by `pnpm verify`):
 
 | Sent | Chain answer | Transaction |
 | --- | --- | --- |
@@ -183,8 +183,11 @@ Recorded on testnet, each sent as one hybrid-signed Native transaction with no E
 | The buyer's key signs a retirement of 500 Wh against vintage 1/20786 | accepted, receipt #130 in qday-receipts | [`15C4C613…`](https://explore.qore.network/tx/15C4C613134CA0E1F73B1FB5276A9198CF44720445421D592C2AD8A28C1C6F0B?network=testnet) |
 | The buyer asks for 24,851 Wh, one more than the vintage has left | refused by the EVM contract: `VintageExhausted`; nothing moved | [`BFE60C14…`](https://explore.qore.network/tx/BFE60C1474769D251EAB4FC8CE3E1FF6398C7315F0333E995F14FEB19304EE38?network=testnet) |
 | A claim for the buyer's certificates signed with the producer's key | refused by the EVM contract: `BadSignature`; nothing moved | [`8C005180…`](https://explore.qore.network/tx/8C0051806EF14019B37E352146AEE55743BAC3C1AC814D5F8318FC67F410FCEE?network=testnet) |
+| `MentariV2`: the buyer's key signs a retirement of 500 Wh against vintage 1/20786 | accepted, recorded by the Native registry | [`E9ABBF77…`](https://explore.qore.network/tx/E9ABBF77EA239BD3BBC16F2BF54DB0251E5457F14E40C86962DFBA3625E163C2?network=testnet) |
+| `MentariV2`: the buyer asks for 24,351 Wh, one more than the vintage has left | refused by the Native registry: “vintage 1/20786 has 24350 Wh left to retire, 24351 Wh asked”; the whole transaction reverted | [`826F49A8…`](https://explore.qore.network/tx/826F49A8D002F6977CD2B2EB122E036EDACBABFC5882FA979258B8BAB216600C?network=testnet) |
+| The deployer writes a retirement straight to `mentari-registry` | refused by the registry: “only the controller (the MentariV2 contract) can write to the registry” | [`31E20187…`](https://explore.qore.network/tx/31E20187D8E7CBB6133B60ADA4563566EA042C03718FA7EB3FCBBD0FDF6A54A3?network=testnet) |
 
-Press it yourself: [Try it → "Retire with your post-quantum signature"](https://mentari.sasateguh.com/try#pq-retire). The
+Press it yourself: [Try it → "Retire with your post-quantum signature"](https://mentari.sasateguh.com/try#pq-retire), or [Try it → "Ask for one watt-hour too many"](https://mentari.sasateguh.com/try#v2) for the registry. The
 page shows the exact text the demo account's key signed. Write-up: [`docs/v2-native-registry.md`](docs/v2-native-registry.md).
 
 ## How it works
@@ -440,9 +443,8 @@ Full version with sources: [`docs/threat-model.md`](docs/threat-model.md).
 - **Testnet only.** This is a demo on the Diana testnet. It is not a recognised certificate scheme, and the certificates
   have no value.
 - **The Native side records, it does not enforce, in v1 and in `MentariV2Receipts`.** `qday-receipts` is the shared
-  workshop book; Mentari's receipts are the ones its contracts sent. Mentari's own enforcing contract is built and tested
-  but not on chain yet: #70 got no votes; the QoreChain team's resubmission (#71) and its allowlist entry (#72) close
-  at 20:50 and 21:15 UTC. v1 `retire`
+  workshop book; Mentari's receipts are the ones its contracts sent. Mentari's own enforcing contract went live on
+  2 December at 21:15 UTC, hours before the close, so it has run only briefly. v1 `retire`
   and `transfer` act for `msg.sender` (the chain keeps a classical key alone out: cases I and K); v2 takes the holder's
   ML-DSA-87 signature instead.
 - **The wallet path ran once with the real QoreX extension, by script, not by a person's hands.** "Retire from your own

@@ -1,0 +1,251 @@
+{
+  "_comment": "Mentari v2 (registry) proof transactions (decision 0047), written by pnpm v2 prove. Each was sent from the Native lane as one hybrid-signed MsgCrossVMCall with no EVM window open; holders sign QoreSign-format messages.",
+  "target": "registry",
+  "chainId": "qorechain-diana",
+  "writtenAt": "2026-12-02T21:17:55.339Z",
+  "mentariV2": "0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3",
+  "nativeTarget": "qor1gvwqmvy3ceernegpdj0vv55mrdalr0fwp79n5ypd9kwvzhnfgr0q4c89ud",
+  "guard": "0x1b2c6188fab4fb6f9cb7b115b4e917eeb07f1745",
+  "registry": "qor1gvwqmvy3ceernegpdj0vv55mrdalr0fwp79n5ypd9kwvzhnfgr0q4c89ud",
+  "registryCodeSha256": "6959d5a36d8f1379734ef7c9d00e1e194f8507c4caf4292207b8d1209cdfbbe7",
+  "proposals": {
+    "store": "71",
+    "allowlist": ""
+  },
+  "vintage": {
+    "system": 1,
+    "day": 20786
+  },
+  "steps": [
+    {
+      "name": "retire",
+      "question": "Retire 500 Wh against vintage 1/20786: burned on the EVM lane and recorded by Mentari's own Native registry in the same transaction.",
+      "expect": "accepted",
+      "function": "retire",
+      "args": {
+        "holder": "0xA931a4936cAE0B3490DBe1e86484eE09F7567d01",
+        "system": 1,
+        "day": 20786,
+        "wh": 500
+      },
+      "signed_text": "Mentari v2: retire certificates\ncontract: 0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3\nevm chain: 9800\nholder: 0xa931a4936cae0b3490dbe1e86484ee09f7567d01\nnonce: 1\nvintage: system 1, day 20786\nwatt-hours: 500\nmemo: Mentari v2 proof\nvalid until: 1796247148",
+      "cosmos_tx": "E9ABBF77EA239BD3BBC16F2BF54DB0251E5457F14E40C86962DFBA3625E163C2",
+      "stage": "block",
+      "code": 0,
+      "codespace": "",
+      "log": "",
+      "height": 11168157,
+      "gas_used": 1382425,
+      "accepted": true,
+      "native_refusal": null,
+      "refusal_source": null,
+      "evm_refusal": null,
+      "as_expected": true,
+      "state": [
+        {
+          "name": "balanceOf(0xA931a4936cAE0B3490DBe1e86484eE09F7567d01)",
+          "before": "25351",
+          "after": "24851"
+        },
+        {
+          "name": "retired()",
+          "before": "500",
+          "after": "1000"
+        },
+        {
+          "name": "retirementsCount()",
+          "before": "1",
+          "after": "2"
+        },
+        {
+          "name": "vintage 1/20786 retired (EVM)",
+          "before": "500",
+          "after": "1000"
+        },
+        {
+          "name": "registry totals.retired",
+          "before": "500",
+          "after": "1000"
+        },
+        {
+          "name": "registry totals.retirements",
+          "before": "1",
+          "after": "2"
+        }
+      ]
+    },
+    {
+      "name": "over-retire",
+      "question": "Retire 24351 Wh against vintage 1/20786, which has 24350 Wh left. The buyer holds enough certificates, so only the Native registry can refuse.",
+      "expect": "refused on the Native lane",
+      "function": "retire",
+      "args": {
+        "holder": "0xA931a4936cAE0B3490DBe1e86484eE09F7567d01",
+        "system": 1,
+        "day": 20786,
+        "wh": 24351
+      },
+      "signed_text": "Mentari v2: retire certificates\ncontract: 0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3\nevm chain: 9800\nholder: 0xa931a4936cae0b3490dbe1e86484ee09f7567d01\nnonce: 2\nvintage: system 1, day 20786\nwatt-hours: 24351\nmemo: Mentari v2 proof\nvalid until: 1796247154",
+      "cosmos_tx": "826F49A8D002F6977CD2B2EB122E036EDACBABFC5882FA979258B8BAB216600C",
+      "stage": "block",
+      "code": 14,
+      "codespace": "crossvm",
+      "log": "failed to execute message; message index: 0: execution reverted: EVM contract execution failed: EVM contract execution failed",
+      "height": 11168161,
+      "gas_used": 1193810,
+      "accepted": false,
+      "native_refusal": "vintage 1/20786 has 24350 Wh left to retire, 24351 Wh asked",
+      "refusal_source": "simulation",
+      "evm_refusal": null,
+      "as_expected": true,
+      "state": [
+        {
+          "name": "balanceOf(0xA931a4936cAE0B3490DBe1e86484eE09F7567d01)",
+          "before": "24851",
+          "after": "24851"
+        },
+        {
+          "name": "retired()",
+          "before": "1000",
+          "after": "1000"
+        },
+        {
+          "name": "retirementsCount()",
+          "before": "2",
+          "after": "2"
+        },
+        {
+          "name": "vintage 1/20786 retired (EVM)",
+          "before": "1000",
+          "after": "1000"
+        },
+        {
+          "name": "registry totals.retired",
+          "before": "1000",
+          "after": "1000"
+        },
+        {
+          "name": "registry totals.retirements",
+          "before": "2",
+          "after": "2"
+        }
+      ]
+    },
+    {
+      "name": "forged",
+      "question": "A claim for the buyer's certificates signed with the producer's ML-DSA-87 key: valid ML-DSA-87, wrong key. pqcVerify against the buyer's registered key refuses it.",
+      "expect": "refused on the EVM lane",
+      "function": "retire",
+      "args": {
+        "holder": "0xA931a4936cAE0B3490DBe1e86484eE09F7567d01",
+        "system": 1,
+        "day": 20786,
+        "wh": 1,
+        "signed_by": "0x4A4A39F5518AEaBDCb80aA4d87211346f3eD7D41"
+      },
+      "signed_text": "Mentari v2: retire certificates\ncontract: 0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3\nevm chain: 9800\nholder: 0xa931a4936cae0b3490dbe1e86484ee09f7567d01\nnonce: 2\nvintage: system 1, day 20786\nwatt-hours: 1\nmemo: Mentari v2 proof\nvalid until: 1796247160",
+      "cosmos_tx": "75B339A425099BF567C3B2B5B40A544E854A33C033E1A7FC26A162369576CD48",
+      "stage": "block",
+      "code": 14,
+      "codespace": "crossvm",
+      "log": "failed to execute message; message index: 0: execution reverted: EVM contract execution failed: EVM contract execution failed",
+      "height": 11168165,
+      "gas_used": 630966,
+      "accepted": false,
+      "native_refusal": null,
+      "refusal_source": null,
+      "evm_refusal": "BadSignature",
+      "as_expected": true,
+      "state": [
+        {
+          "name": "balanceOf(0xA931a4936cAE0B3490DBe1e86484eE09F7567d01)",
+          "before": "24851",
+          "after": "24851"
+        },
+        {
+          "name": "retired()",
+          "before": "1000",
+          "after": "1000"
+        },
+        {
+          "name": "retirementsCount()",
+          "before": "2",
+          "after": "2"
+        },
+        {
+          "name": "vintage 1/20786 retired (EVM)",
+          "before": "1000",
+          "after": "1000"
+        },
+        {
+          "name": "registry totals.retired",
+          "before": "1000",
+          "after": "1000"
+        },
+        {
+          "name": "registry totals.retirements",
+          "before": "2",
+          "after": "2"
+        }
+      ]
+    },
+    {
+      "name": "direct-write",
+      "question": "The deployer, which instantiated the registry, sends a retirement straight to it with MsgExecuteContract. Only MentariV2 may write.",
+      "expect": "refused on the Native lane",
+      "function": "mentari-registry retire (MsgExecuteContract)",
+      "args": {
+        "sender": "qor1nhh5zsnhyag9f06ct6hpe34yk2m8xputtw4t63",
+        "system": 1,
+        "day": 20786,
+        "wh": 1
+      },
+      "signed_text": null,
+      "cosmos_tx": "31E20187D8E7CBB6133B60ADA4563566EA042C03718FA7EB3FCBBD0FDF6A54A3",
+      "stage": "block",
+      "code": 5,
+      "codespace": "wasm",
+      "log": "failed to execute message; message index: 0: only the controller (the MentariV2 contract) can write to the registry: execute wasm contract failed",
+      "height": 11168170,
+      "gas_used": 517931,
+      "accepted": false,
+      "native_refusal": "only the controller (the MentariV2 contract) can write to the registry",
+      "refusal_source": "log",
+      "evm_refusal": null,
+      "as_expected": true,
+      "state": [
+        {
+          "name": "balanceOf(0xA931a4936cAE0B3490DBe1e86484eE09F7567d01)",
+          "before": "24851",
+          "after": "24851"
+        },
+        {
+          "name": "retired()",
+          "before": "1000",
+          "after": "1000"
+        },
+        {
+          "name": "retirementsCount()",
+          "before": "2",
+          "after": "2"
+        },
+        {
+          "name": "vintage 1/20786 retired (EVM)",
+          "before": "1000",
+          "after": "1000"
+        },
+        {
+          "name": "registry totals.retired",
+          "before": "1000",
+          "after": "1000"
+        },
+        {
+          "name": "registry totals.retirements",
+          "before": "2",
+          "after": "2"
+        }
+      ]
+    }
+  ],
+  "all_as_expected": true
+}

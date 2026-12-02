@@ -72,7 +72,11 @@ address, the prepared allowlist proposal and the bind valid.
 
 At 16:50 UTC the QoreChain team resubmitted the same store as #71 from a validator's account (regular, voting ends
 20:50 UTC), after we asked in #builders; we asked for the allowlist entry in parallel and send no proposal of our own. At 17:16 UTC the team proposed it as #72
-(pinned to code 871, the code id #71 will take; voting ends 21:15 UTC).
+(pinned to code 871).
+
+#71 passed at 20:50 UTC (code 871); the registry was instantiated with no admin and bound to MentariV2, and
+proposal #72 put it on the bridge allowlist at 21:15 UTC. Since 21:15 UTC both lanes work together, as the first
+consequence above requires before v2 with the registry is presented as working; the proofs are in `evidence/v2.json`.
 
 ## Update, 2 December 15:00 UTC: two deployments, QoreSign, asset-kit
 

@@ -26,7 +26,7 @@
   "firstDay": 20786,
   "proposals": {
     "store": "71",
-    "allowlist": ""
+    "allowlist": "72"
   },
   "gas": {
     "register": 1500000,
@@ -43,7 +43,7 @@
     "_comment": "The v2 buttons on Try it (server/src/demo/v2demo.ts): receipts = \u00abRetire with your post-quantum signature\u00bb, registry = \u00abAsk for one watt-hour too many\u00bb. Each target turns on when its proofs are recorded.",
     "enabled": {
       "receipts": true,
-      "registry": false
+      "registry": true
     },
     "systems": [
       1,

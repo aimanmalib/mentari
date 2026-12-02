@@ -176,10 +176,10 @@ pemilikan supaya tiada sesiapa boleh mengecualikan akaun.
 | Deployment | Bahagian Native | Keadaan |
 | --- | --- | --- |
 | [`MentariV2Receipts`](contracts/src/MentariV2Receipts.sol) `0xa38b5261c463f581d1d721fe2fd4e73f406fe2dc` | buku `qday-receipts` yang dikongsi (sudah dalam senarai benar jambatan); kontrak EVM menolak persaraan berlebihan | hidup, direkod di bawah |
-| [`MentariV2`](contracts/src/MentariV2.sol) `0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3` | kontrak CosmWasm milik Mentari sendiri, [`mentari-registry`](native/contracts/mentari-registry/src/lib.rs), yang sendiri menolak persaraan berlebihan | belum di rantaian: cadangan simpan kod [#70](https://api-testnet.qore.host/cosmos/gov/v1/proposals/70) tidak mendapat undi (ditutup 16:45 UTC, 2 Disember); pasukan QoreChain menghantar semula Wasm yang sama sebagai [#71](https://api-testnet.qore.host/cosmos/gov/v1/proposals/71), undian hingga 20:50 UTC, dan mencadangkan entri senarai benar jambatannya sebagai [#72](https://api-testnet.qore.host/cosmos/gov/v1/proposals/72), undian hingga 21:15 UTC; sehingga kedua-duanya lulus, kontrak ini tidak berbuat apa-apa. Kod, ujian dan binaan boleh-ulangnya ada dalam repo |
+| [`MentariV2`](contracts/src/MentariV2.sol) `0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3` | kontrak CosmWasm milik Mentari sendiri, [`mentari-registry`](native/contracts/mentari-registry/src/lib.rs), yang sendiri menolak persaraan berlebihan | hidup sejak 21:15 UTC, direkod di bawah: disimpan oleh cadangan pasukan QoreChain [#71](https://api-testnet.qore.host/cosmos/gov/v1/proposals/71) (penghantaran semula [#70](https://api-testnet.qore.host/cosmos/gov/v1/proposals/70) yang tidak mendapat undi), dalam senarai benar jambatan melalui [#72](https://api-testnet.qore.host/cosmos/gov/v1/proposals/72) (dipin pada kod 871), tiada admin |
 
 Direkod di testnet, setiap satu dihantar sebagai satu transaksi Native bertandatangan hibrid tanpa EVM window
-([`evidence/v2-receipts.json`](evidence/v2-receipts.json), dibaca semula oleh `pnpm verify`):
+([`evidence/v2-receipts.json`](evidence/v2-receipts.json) dan [`evidence/v2.json`](evidence/v2.json), dibaca semula oleh `pnpm verify`):
 
 | Dihantar | Jawapan rantaian | Transaksi |
 | --- | --- | --- |
@@ -187,8 +187,11 @@ Direkod di testnet, setiap satu dihantar sebagai satu transaksi Native bertandat
 | Kunci pembeli menandatangani persaraan 500 Wh daripada vintaj 1/20786 | diterima, resit #130 dalam qday-receipts | [`15C4C613…`](https://explore.qore.network/tx/15C4C613134CA0E1F73B1FB5276A9198CF44720445421D592C2AD8A28C1C6F0B?network=testnet) |
 | Pembeli meminta 24,851 Wh, satu lebih daripada baki vintaj | ditolak oleh kontrak EVM: `VintageExhausted`; tiada apa bergerak | [`BFE60C14…`](https://explore.qore.network/tx/BFE60C1474769D251EAB4FC8CE3E1FF6398C7315F0333E995F14FEB19304EE38?network=testnet) |
 | Tuntutan sijil pembeli ditandatangani dengan kunci pengeluar | ditolak oleh kontrak EVM: `BadSignature`; tiada apa bergerak | [`8C005180…`](https://explore.qore.network/tx/8C0051806EF14019B37E352146AEE55743BAC3C1AC814D5F8318FC67F410FCEE?network=testnet) |
+| `MentariV2`: kunci pembeli menandatangani persaraan 500 Wh daripada vintaj 1/20786 | diterima, direkod oleh daftar Native | [`E9ABBF77…`](https://explore.qore.network/tx/E9ABBF77EA239BD3BBC16F2BF54DB0251E5457F14E40C86962DFBA3625E163C2?network=testnet) |
+| `MentariV2`: pembeli meminta 24,351 Wh, satu lebih daripada baki vintaj | ditolak oleh daftar Native: “vintage 1/20786 has 24350 Wh left to retire, 24351 Wh asked”; seluruh transaksi dibatalkan | [`826F49A8…`](https://explore.qore.network/tx/826F49A8D002F6977CD2B2EB122E036EDACBABFC5882FA979258B8BAB216600C?network=testnet) |
+| Deployer menulis persaraan terus ke `mentari-registry` | ditolak oleh daftar: “only the controller (the MentariV2 contract) can write to the registry” | [`31E20187…`](https://explore.qore.network/tx/31E20187D8E7CBB6133B60ADA4563566EA042C03718FA7EB3FCBBD0FDF6A54A3?network=testnet) |
 
-Tekan sendiri: [Try it → "Retire with your post-quantum signature"](https://mentari.sasateguh.com/try#pq-retire). Halaman
+Tekan sendiri: [Try it → "Retire with your post-quantum signature"](https://mentari.sasateguh.com/try#pq-retire), atau [Try it → "Ask for one watt-hour too many"](https://mentari.sasateguh.com/try#v2) untuk daftar. Halaman
 itu menunjukkan teks tepat yang ditandatangani oleh kunci akaun demo. Huraian penuh (dalam bahasa Inggeris):
 [`docs/v2-native-registry.md`](docs/v2-native-registry.md).
 
@@ -382,9 +385,8 @@ Versi penuh dengan sumber (dalam bahasa Inggeris): [`docs/threat-model.md`](docs
 - **Testnet sahaja.** Ini demo di testnet Diana, bukan skim sijil yang diiktiraf, dan sijilnya tiada nilai.
 - **Pihak Native merekod, bukan menguatkuasa, dalam v1 dan dalam `MentariV2Receipts`.** `qday-receipts` ialah buku resit
   kongsi dari bengkel. Sesiapa boleh menulis kepadanya; resit Mentari ialah yang pengirimnya kontrak Mentari. Kontrak Native
-  milik Mentari sendiri, yang menguatkuasa peraturan vintaj, sudah dibina dan diuji tetapi belum di rantaian: #70 tidak mendapat
-  undi; penghantaran semula oleh pasukan QoreChain (#71) dan entri senarai benarnya (#72) ditutup pada 20:50
-  dan 21:15 UTC
+  milik Mentari sendiri, yang menguatkuasa peraturan vintaj, hidup sejak 21:15 UTC 2 Disember, beberapa jam sebelum tutup, jadi ia
+  baru berjalan sebentar
   ([v2](#mentari-v2-tandatangan-ml-dsa-87-pemegang-ialah-kuasanya)).
 - **`retire` dan `transfer` v1 bertindak untuk `msg.sender`.** Rantaian menghalang kunci klasik sahaja daripada
   menggunakannya (tiada EVM window, kes I dan K). Dalam v2, tandatangan ML-DSA-87 pemegang diperlukan.

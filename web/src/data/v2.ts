@@ -1,5 +1,6 @@
 import { createPublicClient, http, type Address } from "viem";
 import v2Config from "../../../config/v2.json";
+import type { V2PressResult } from "../../../scripts/src/v2-press.js";
 import { mentariReadAbi } from "./abi.js";
 
 /**
@@ -124,20 +125,8 @@ export async function readV2Live(opts: { evmRpc: string; lcdBase: string; mentar
   return { evm, native: nat, controller: config.controller, agree };
 }
 
-/** One press of a v2 button, as `/api/demo/v2/<kind>` answers it. */
-export interface V2Press {
-  kind: "retire" | "over";
-  accepted: boolean;
-  asExpected: boolean;
-  cosmosTx: string;
-  height: number;
-  code: number;
-  codespace: string;
-  refusal: string | null;
-  wh: number;
-  vintage: { system: number; day: number; minted: number; retiredBefore: number; retiredAfter: number };
-  holder: { address: string; before: string; after: string };
-}
+/** One press of a v2 button, as `/api/demo/v2/<kind>` answers it (shape shared with the server). */
+export type V2Press = V2PressResult;
 
 export const V2_REASONS = ["disabled", "unavailable", "low-funds", "busy", "daily-limit", "ip-limit", "timeout", "send-failed", "unreachable", "no-certificates"] as const;
 export type V2Reason = (typeof V2_REASONS)[number];

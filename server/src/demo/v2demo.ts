@@ -2,7 +2,10 @@ import { getAddress, parseAbi, type Abi, type Address, type Hex, type PublicClie
 import { privateKeyToAccount } from "viem/accounts";
 import { signMessage } from "../../../scripts/src/meter.js";
 import { publicClient } from "../../../scripts/src/rpc.js";
+import type { V2Kind, V2PressResult } from "../../../scripts/src/v2-press.js";
 import { registryRefusal, smartQuery, type VintageState } from "../../../scripts/src/v2.js";
+
+export type { V2Kind, V2PressResult };
 import { nativeCaller, type NativeCaller, type NativeLaneConfig } from "../native.js";
 import { readDemoKey } from "./keys.js";
 
@@ -14,8 +17,6 @@ import { readDemoKey } from "./keys.js";
  *   the Native registry can refuse; it does, and the burn is undone with it.
  * The answer carries the chain's verdict, the registry's own words and the state before and after.
  */
-
-export type V2Kind = "retire" | "over";
 
 export interface V2DemoConfig {
   mentariV2: string;
@@ -29,21 +30,6 @@ export interface V2DemoConfig {
   memo: string;
   /** Seconds a signed claim stays valid. */
   validitySeconds: number;
-}
-
-export interface V2PressResult {
-  kind: V2Kind;
-  accepted: boolean;
-  /** The answer is the one this button exists to show: accepted for `retire`, refused by the registry for `over`. */
-  asExpected: boolean;
-  cosmosTx: string;
-  height: number;
-  code: number;
-  codespace: string;
-  refusal: string | null;
-  wh: number;
-  vintage: { system: number; day: number; minted: number; retiredBefore: number; retiredAfter: number };
-  holder: { address: string; before: string; after: string };
 }
 
 export interface V2DemoChain {

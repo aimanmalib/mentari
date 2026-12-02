@@ -1,7 +1,7 @@
 {
   "_comment": "Mentari v2 (decision 0046): MentariV2 on the EVM lane writes every mint and retirement to the Native mentari-registry (CosmWasm) through the CrossVM bridge. Filled in by pnpm v2 and pnpm registry.",
-  "mentariV2": "",
-  "deployBlock": 0,
+  "mentariV2": "0x055ce4c73a923b9600683610d1d8d73e11ef575e",
+  "deployBlock": 11147704,
   "registry": "qor1gvwqmvy3ceernegpdj0vv55mrdalr0fwp79n5ypd9kwvzhnfgr0q4c89ud",
   "registryCodeSha256": "6959d5a36d8f1379734ef7c9d00e1e194f8507c4caf4292207b8d1209cdfbbe7",
   "firstDay": 20786,

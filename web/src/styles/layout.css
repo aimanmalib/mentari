@@ -203,6 +203,10 @@ main {
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
+    /* A fade at the right edge says the row scrolls; the padding lets the last link scroll clear of it. */
+    padding-right: var(--space-6);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
   }
 
   .nav::-webkit-scrollbar {

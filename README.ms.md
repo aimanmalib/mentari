@@ -37,7 +37,7 @@ pertama ialah [`6012d2b`](https://github.com/aimanmalib/mentari/commit/6012d2b) 
 
 Nilai dalam 3 minit, tanpa dompet dan tanpa kunci.
 
-1. **Tekan.** Buka <https://mentari.sasateguh.com/try> dan tekan "Retire now". Satu transaksi Native bertandatangan
+1. **Tekan.** Buka <https://mentari.sasateguh.com/try> dan tekan "Persarakan sekarang" ("Retire now" dalam bahasa Inggeris). Satu transaksi Native bertandatangan
    hibrid menjalankan kontrak EVM, dan kiraan resit di kedua-dua lejar naik satu. Kemudian tekan butang kegagalan:
    kedua-dua lejar tidak berubah. Butang ini menghantar transaksi testnet sebenar, 5 sejam bagi setiap pelawat
    ([`config/limits.json`](config/limits.json)). Kemudian tekan "Bayar dan bersarakan": satu transaksi Native membayar

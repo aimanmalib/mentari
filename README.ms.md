@@ -176,7 +176,7 @@ pemilikan supaya tiada sesiapa boleh mengecualikan akaun.
 | Deployment | Bahagian Native | Keadaan |
 | --- | --- | --- |
 | [`MentariV2Receipts`](contracts/src/MentariV2Receipts.sol) `0xa38b5261c463f581d1d721fe2fd4e73f406fe2dc` | buku `qday-receipts` yang dikongsi (sudah dalam senarai benar jambatan); kontrak EVM menolak persaraan berlebihan | hidup, direkod di bawah |
-| [`MentariV2`](contracts/src/MentariV2.sol) `0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3` | kontrak CosmWasm milik Mentari sendiri, [`mentari-registry`](native/contracts/mentari-registry/src/lib.rs), yang sendiri menolak persaraan berlebihan | menunggu tadbir urus: cadangan simpan kod [#70](https://api-testnet.qore.host/cosmos/gov/v1/proposals/70) (undian tamat 16:45 UTC, 2 Disember), kemudian cadangan senarai benar; ia tidak berbuat apa-apa sehingga kedua-duanya lulus |
+| [`MentariV2`](contracts/src/MentariV2.sol) `0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3` | kontrak CosmWasm milik Mentari sendiri, [`mentari-registry`](native/contracts/mentari-registry/src/lib.rs), yang sendiri menolak persaraan berlebihan | tiada di rantaian: cadangan simpan kod [#70](https://api-testnet.qore.host/cosmos/gov/v1/proposals/70) ditutup pada 16:45 UTC, 2 Disember, tanpa sebarang undi, jadi kodnya tidak disimpan dan kontrak ini tidak pernah diikat; ia tidak berbuat apa-apa. Kod, ujian dan binaan boleh-ulang daftar itu ada dalam repo |
 
 Direkod di testnet, setiap satu dihantar sebagai satu transaksi Native bertandatangan hibrid tanpa EVM window
 ([`evidence/v2-receipts.json`](evidence/v2-receipts.json), dibaca semula oleh `pnpm verify`):
@@ -382,8 +382,8 @@ Versi penuh dengan sumber (dalam bahasa Inggeris): [`docs/threat-model.md`](docs
 - **Testnet sahaja.** Ini demo di testnet Diana, bukan skim sijil yang diiktiraf, dan sijilnya tiada nilai.
 - **Pihak Native merekod, bukan menguatkuasa, dalam v1 dan dalam `MentariV2Receipts`.** `qday-receipts` ialah buku resit
   kongsi dari bengkel. Sesiapa boleh menulis kepadanya; resit Mentari ialah yang pengirimnya kontrak Mentari. Kontrak Native
-  milik Mentari sendiri, yang menguatkuasa peraturan vintaj, sudah dibina dan dideploy sebagai kod tetapi menunggu tadbir urus
-  (cadangan #70, kemudian undian senarai benar); sehingga kedua-duanya lulus ia tidak berbuat apa-apa
+  milik Mentari sendiri, yang menguatkuasa peraturan vintaj, sudah dibina dan diuji tetapi tiada di rantaian: cadangan simpan
+  kodnya (#70) ditutup pada 2 Disember tanpa sebarang undi
   ([v2](#mentari-v2-tandatangan-ml-dsa-87-pemegang-ialah-kuasanya)).
 - **`retire` dan `transfer` v1 bertindak untuk `msg.sender`.** Rantaian menghalang kunci klasik sahaja daripada
   menggunakannya (tiada EVM window, kes I dan K). Dalam v2, tandatangan ML-DSA-87 pemegang diperlukan.

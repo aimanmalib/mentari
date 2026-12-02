@@ -62,6 +62,14 @@ QoreLease store proposal #61 named). `native/artifacts/checksums.txt` holds the 
 
 Nothing in v1 depends on v2. Dropping v2 means leaving the registry unused; the site and README point at v1 again.
 
+## Update, 2 December 16:45 UTC: no votes
+
+Proposals #68 (another team's) and #70 (ours) closed with no votes cast. As the coordinator ruled at 16:28 UTC, the
+allowlist proposal was not sent and no other store proposal was made: v2 runs as `MentariV2Receipts`, and `MentariV2`
+stays unbound. The first consequence above holds: v2 with the registry is not presented as working. The instantiate2
+address depends only on the checksum, the creator and the salt, so a later store of the same Wasm keeps the predicted
+address, the prepared allowlist proposal and the bind valid.
+
 ## Update, 2 December 15:00 UTC: two deployments, QoreSign, asset-kit
 
 Ordered by the coordinator (12:25 and 12:30 UTC): the signed flow must not wait for the governance vote, and the kits must

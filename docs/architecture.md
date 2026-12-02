@@ -58,25 +58,35 @@ The libraries in `contracts/src/lib/` keep each concern small: `CrossVm` (the br
 built from typed fields), `ReceiptReply` (reads the id from the reply and rejects anything malformed), and `Pqc` (the two
 precompiles).
 
-### v2: MentariV2 and the Native registry
+### v2: MentariV2Core and its two deployments
 
-`MentariV2.sol` runs next to v1 ([decision 0047](decisions/0047-native-vintage-registry.md),
-[`docs/v2-native-registry.md`](v2-native-registry.md)). It reuses v1's libraries and adds `RegistryMsg`, which builds
-the two JSON messages from typed fields. Its Native counterpart is Mentari's own CosmWasm contract,
-`native/contracts/mentari-registry`.
+v2 runs next to v1 ([decision 0047](decisions/0047-native-vintage-registry.md),
+[`docs/v2-native-registry.md`](v2-native-registry.md)). `MentariV2Core.sol` reuses v1's libraries and holds what both
+deployments share; they differ only in the Native contract each one writes to:
+
+- `MentariV2Receipts` (live) writes an `MTR2` note to the shared `qday-receipts` book and refuses an over-retirement on the
+  EVM lane, since the book only records.
+- `MentariV2` writes to Mentari's own CosmWasm contract, `native/contracts/mentari-registry`, through `RegistryMsg`, and
+  the registry refuses an over-retirement on the Native lane. Its store proposal (#70) got no votes, so the registry is
+  not on chain and this deployment is unbound.
 
 | Function | What it does |
 | --- | --- |
-| `attest(id, day, wh, sig)` | v1's checks, then `{"record_mint":{…}}` to the registry in the same transaction: the vintage (system, day) is recorded once. |
-| `transfer(from, to, wh, deadline, sig)` | `from`'s ML-DSA-87 signature over `"Mentari:transfer:v2"`, the chain id, the contract, `from`'s nonce and the fields. |
-| `retire(claim, memo, sig)` | The holder's ML-DSA-87 signature over `"Mentari:retire:v2"`, the chain id, the contract, the holder's nonce, the vintage, the amount, the memo's hash and the deadline. Burns, then `{"retire":{…}}` to the registry, which refuses a vintage it never minted or one with too little left; the reply id must equal the retirement number. |
+| `attest(id, day, wh, sig)` | v1's checks, then records the vintage (system, day) once: in the EVM contract, and in `MentariV2` also with `{"record_mint":{…}}` to the registry in the same transaction. |
+| `transfer(from, to, wh, deadline, sig)` | `from`'s ML-DSA-87 signature over `transferText`: "Mentari v2: transfer certificates", the contract, the EVM chain id, `from`, `to`, `from`'s nonce, the amount and the deadline. |
+| `retire(claim, memo, sig)` | The holder's ML-DSA-87 signature over `retireText`: "Mentari v2: retire certificates", the contract, the EVM chain id, the holder, the holder's nonce, the vintage, the amount, the memo and the deadline. Burns, then writes the retirement to the deployment's Native contract; `MentariV2` requires the registry's reply id to equal its retirement number. |
+
+Both texts are signed in QoreSign's message format, `qorechain-msg-v1|<Native chain id>|<text>` (`retireMessage`,
+`transferMessage`), the bytes QoreX shows; the contract checks them with `pqcVerify` against the holder's registered key.
+`msg.sender` is not the authority, and the deadline is at most one day ahead.
 
 ```text
-holder signs a claim (ML-DSA-87)
-  -> Native tx, hybrid-signed: MsgCrossVMCall into MentariV2.retire   (no EVM window)
+holder signs a claim (ML-DSA-87, QoreSign format)
+  -> Native tx, hybrid-signed: MsgCrossVMCall into retire   (no EVM window)
      -> pqcVerify(holder's registered key)   burn
-        -> bridge 0x0901 -> mentari-registry: vintage left >= wh ?   yes: record, reply {"id":n,…}
-                                                                      no: refuse -> the whole transaction reverts
+        MentariV2Receipts: vintage left >= wh ?  no: revert   yes: bridge 0x0901 -> qday-receipts "MTR2 …"
+        MentariV2:         bridge 0x0901 -> mentari-registry: vintage left >= wh ?   yes: record, reply {"id":n,…}
+                                                                                   no: refuse -> the whole transaction reverts
 ```
 
 ### The receipt note

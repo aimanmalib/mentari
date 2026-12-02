@@ -50,7 +50,7 @@ for. Where that rule is enforced is the difference between the two deployments.
 | --- | --- | --- | --- |
 | Holder guard | `0x1b2c6188fab4fb6f9cb7b115b4e917eeb07f1745` | | owner `0x000…000` since `0xc46c17ef…` |
 | [`MentariV2Receipts`](../contracts/src/MentariV2Receipts.sol) | `0xa38b5261c463f581d1d721fe2fd4e73f406fe2dc` | the shared `qday-receipts` book, already on the bridge allowlist; each retirement writes `MTR2 n=… v=system/day wh=… by=0x… m=…` | the EVM contract (`VintageExhausted`) |
-| [`MentariV2`](../contracts/src/MentariV2.sol) | `0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3` | Mentari's own [`mentari-registry`](../native/contracts/mentari-registry/src/lib.rs) at `qor1gvwqmvy3ceernegpdj0vv55mrdalr0fwp79n5ypd9kwvzhnfgr0q4c89ud` | the Native registry, and the whole EVM transaction reverts with it |
+| [`MentariV2`](../contracts/src/MentariV2.sol) | `0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3` | Mentari's own [`mentari-registry`](../native/contracts/mentari-registry/src/lib.rs), to live at `qor1gvwqmvy3ceernegpdj0vv55mrdalr0fwp79n5ypd9kwvzhnfgr0q4c89ud`; not on chain, since #70 got no votes | the Native registry, and the whole EVM transaction reverts with it |
 
 Both share [`MentariV2Core`](../contracts/src/MentariV2Core.sol). A first MentariV2 at `0x055ce4c7…575e` (block
 11147704) was deployed before the guard and the QoreSign format; it was never bound to the registry and holds nothing.
@@ -75,13 +75,16 @@ Uploading Wasm and listing a bridge target both take a vote on the testnet.
 - **#69** (expedited store proposal, 12:41 UTC) was cancelled by us at 12:44 UTC: proposal #68 of another team stores
   its own code and instantiates it with `code_id` 871 written into the proposal. Had #69 passed first, our code would
   have taken 871 and #68 would have failed. Cancelling burned half of the 50 QOR deposit.
-- **#70** (regular store proposal, voting ends 16:45 UTC) has the three messages of the builder proposals that passed
-  (#50, #55, #61): reset the MsgStoreCode circuit breaker, store, trip it again. It ends after #68.
-- The allowlist proposal is built from the crossvm parameters in force after #68, with exactly one target added, and
-  `scripts/registry.ts` refuses to send it while another allowlist change is pending: `MsgUpdateParams` replaces the
-  whole list, so whichever executes last wins.
+- **#70** (regular store proposal) has the three messages of the builder proposals that passed (#50, #55, #61): reset
+  the MsgStoreCode circuit breaker, store, trip it again. It closed at 16:45 UTC with no votes cast and was rejected;
+  the deposit came back. #68 had closed the same way at 16:33 UTC.
+- The allowlist proposal was built from the live crossvm parameters, with exactly one target added, and checked by
+  simulation, but not sent: the code it would list was not stored. `scripts/registry.ts` refuses to send it while
+  another allowlist change is pending: `MsgUpdateParams` replaces the whole list, so whichever executes last wins.
 
-Until both pass, `MentariV2` does nothing; `MentariV2Receipts` works today.
+So `MentariV2` was never bound and does nothing; `MentariV2Receipts` carries v2. The registry's address does not depend
+on the code id (instantiate2 uses the checksum, the creator and the salt), so storing the same Wasm later keeps the
+address, the prepared allowlist proposal and `MentariV2`'s bind valid as they are.
 
 ## Check it yourself
 

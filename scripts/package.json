@@ -6,6 +6,7 @@
     "keys": "tsx keys.ts",
     "testnet": "tsx testnet.ts",
     "native": "tsx native.ts",
+    "fund": "tsx fund.ts",
     "cases": "tsx cases.ts",
     "native-entry": "tsx native-entry.ts",
     "classic-only": "tsx classic-only.ts",

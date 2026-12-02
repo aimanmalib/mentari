@@ -34,6 +34,7 @@ let dir = "";
 let balances: Record<string, string | null>;
 let status: ReturnType<typeof goodStatus> | null;
 let block = 100;
+let readingHeights: number[] = [];
 let verifyCmd = "echo '98 of 98 checks passed, 0 failed.'";
 
 beforeAll(async () => {
@@ -42,6 +43,7 @@ beforeAll(async () => {
     if (req.method === "POST") {
       return res.writeHead(200).end(JSON.stringify({ jsonrpc: "2.0", id: 1, result: `0x${block.toString(16)}` }));
     }
+    if (u === "/api/readings") return res.writeHead(200).end(JSON.stringify({ readings: readingHeights.map((height) => ({ height })) }));
     if (u === "/api/demo/status") return status ? res.writeHead(200).end(JSON.stringify(status)) : res.writeHead(503).end();
     const amount = balances[/balances\/([^/]+)\/by_denom/.exec(u)?.[1] ?? ""];
     if (amount == null) return res.writeHead(502).end("down");
@@ -67,6 +69,7 @@ beforeEach(() => {
   balances = { qor1funder: "21500000", qor1sender: "47300000" };
   status = goodStatus();
   block = 100;
+  readingHeights = [];
   verifyCmd = "echo '98 of 98 checks passed, 0 failed.'";
 });
 
@@ -96,7 +99,7 @@ function check(node = process.execPath): Promise<{ code: number; out: string; se
   });
 }
 
-describe("deploy/selftest.sh", () => {
+describe("deploy/selftest.sh", { timeout: 30_000 }, () => {
   it("passes quietly when the status is honest, the funds are above the line and verify passes", async () => {
     const r = await check();
     expect(r.code).toBe(0);
@@ -170,6 +173,19 @@ describe("deploy/selftest.sh", () => {
     const back = await check();
     expect(back.sent.map((s) => s.split("|")[0])).toEqual(["warn", "info"]);
     expect(readFileSync(join(dir, "state"), "utf8")).toBe("up 0 ok\n");
+  });
+
+  it("fails when the newest meter reading is older than meterMaxAgeBlocks, and passes while it is fresh", async () => {
+    writeFileSync(join(dir, "limits.json"), JSON.stringify({ ...LIMITS, selftest: { ...LIMITS.selftest, meterMaxAgeBlocks: 50 } }));
+    block = 1000;
+    readingHeights = [900, 970];
+    const fresh = await check();
+    expect(fresh.code).toBe(0);
+    expect(fresh.out).toContain("ok meter: newest reading is 30 blocks old");
+    readingHeights = [900];
+    const stale = await check();
+    expect(stale.code).toBe(1);
+    expect(stale.out).toContain("FAIL meter: newest reading at block 900 is 100 blocks old (limit 50)");
   });
 
   it("refuses a node older than 22 (cron's /usr/bin/node) instead of running the checks", async () => {

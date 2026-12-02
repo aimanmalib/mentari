@@ -9,6 +9,8 @@
 //   - `senderBalanceQor` matches the balance the public REST endpoint reports (within balanceToleranceQor)
 //   - nothing says ready while the REST balance is below demo.minSenderBalanceQor
 //   - nothing on the EVM-window lane says ready when the window has ended at the current EVM block
+// When selftest.meterMaxAgeBlocks is set, the newest reading on /api/readings must be at most that many blocks old
+// (the daily meter job has stopped otherwise).
 //
 // Overrides (tests): SELFTEST_APP, SELFTEST_LIMITS, SELFTEST_ACCOUNTS, SELFTEST_URL, SELFTEST_REST, SELFTEST_EVM.
 import { readFileSync } from "node:fs";
@@ -82,6 +84,24 @@ async function statusProblems(s, demoQor) {
   return out;
 }
 
+/** The daily meter job: the newest accepted reading on /api/readings is at most selftest.meterMaxAgeBlocks old. */
+async function meterCheck() {
+  try {
+    const { readings } = await getJson(`${url}/api/readings`);
+    const newest = Math.max(0, ...(Array.isArray(readings) ? readings : []).map((r) => Number(r.height) || 0));
+    const head = await getJson(evm, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_blockNumber", params: [] }),
+    });
+    const age = Number(BigInt(head.result)) - newest;
+    if (!newest || age > st.meterMaxAgeBlocks) fail(`meter: newest reading at block ${newest} is ${age} blocks old (limit ${st.meterMaxAgeBlocks})`);
+    else ok(`meter: newest reading is ${age} blocks old`);
+  } catch (e) {
+    fail(`meter readings could not be read (${e.message})`);
+  }
+}
+
 async function main() {
   let demo = null;
   try {
@@ -112,6 +132,7 @@ async function main() {
   }
   if (problems.length) fail(`/api/demo/status: ${problems.join("; ")}`);
   else ok("/api/demo/status is honest and Retire now is ready");
+  if (st.meterMaxAgeBlocks) await meterCheck();
   process.stdout.write(lines.join("\n") + "\n");
 }
 

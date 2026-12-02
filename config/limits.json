@@ -24,8 +24,8 @@
     "enabled": true,
     "maxConcurrent": 1,
     "perIpPerHour": 5,
-    "perDay": 40,
-    "minSenderBalanceQor": 8,
+    "perDay": 150,
+    "minSenderBalanceQor": 120,
     "retireWh": 500,
     "grantWh": 500,
     "timeoutMs": 60000,
@@ -50,18 +50,19 @@
     "cacheSeconds": 120
   },
   "funds": {
-    "_comment": "deploy/selftest.sh (decision 0040): one warning when this account holds less than warnQor whole QOR. A press costs about 0.2 QOR. deploy/funds.sh keeps its own lower line in config/app.json funding.lowBalanceQor.",
+    "_comment": "deploy/selftest.sh (decision 0040): one warning when this account holds less than warnQor whole QOR. A press costs 0.12 to 0.45 QOR (measured 2 Dec 2026: grant 0.12, retire 0.195, each failure case 0.225). demo.minSenderBalanceQor closes the buttons before the sender falls below 120 QOR; pnpm fund tops it up to funding.targetsQor (decision 0049). deploy/funds.sh keeps its own lower line in config/app.json funding.lowBalanceQor.",
     "role": "demo sender",
-    "warnQor": 20
+    "warnQor": 130
   },
   "selftest": {
-    "_comment": "deploy/selftest.sh (decision 0040), run from cron every 6 hours while the demo is judged. failsBeforeAlert: failed runs in a row before one warning. statusTries and statusRetrySeconds: reads of /api/demo/status before it counts as failed (the chain read behind it can blip). balanceToleranceQor: how far the status balance may differ from the chain (it is cached for a few seconds). timeoutSeconds: one HTTP read. verifyTimeoutSeconds: the full public verify.",
+    "_comment": "deploy/selftest.sh (decision 0040), run from cron every 6 hours while the demo is judged. failsBeforeAlert: failed runs in a row before one warning. statusTries and statusRetrySeconds: reads of /api/demo/status before it counts as failed (the chain read behind it can blip). balanceToleranceQor: how far the status balance may differ from the chain (it is cached for a few seconds). timeoutSeconds: one HTTP read. verifyTimeoutSeconds: the full public verify. meterMaxAgeBlocks: the newest meter reading may be at most this many blocks old (about 1.46 s a block, so 90000 is about 36 hours; the meter attests each day once).",
     "failsBeforeAlert": 2,
     "statusTries": 3,
     "statusRetrySeconds": 10,
     "balanceToleranceQor": 1,
     "timeoutSeconds": 25,
-    "verifyTimeoutSeconds": 300
+    "verifyTimeoutSeconds": 300,
+    "meterMaxAgeBlocks": 90000
   },
   "deploy": {
     "_comment": "deploy/deploy.sh refuses to build or run a new image from freezeAfter on (the entry is judged as submitted). Only when the judges ask for a change: MENTARI_JURI_MINTA='<what they asked>' bash deploy/deploy.sh. --rollback and --status still work.",

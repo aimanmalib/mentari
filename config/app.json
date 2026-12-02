@@ -62,6 +62,10 @@
   "funding": {
     "funder": "funder and deployer",
     "keepOnFunderQor": "20",
+    "demoRoles": [
+      "demo sender",
+      "buyer"
+    ],
     "lowBalanceQor": "8",
     "lowBalanceRoles": [
       "funder and deployer",
@@ -74,7 +78,7 @@
       "meter C": "1",
       "producer": "2",
       "buyer": "3",
-      "demo sender": "50",
+      "demo sender": "210",
       "classic K holder": "1.2"
     }
   },

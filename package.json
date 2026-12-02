@@ -10,6 +10,7 @@
     "keys": "pnpm --filter @mentari/scripts keys",
     "testnet": "pnpm --filter @mentari/scripts testnet",
     "native": "pnpm --filter @mentari/scripts native",
+    "fund": "pnpm --filter @mentari/scripts fund",
     "cases": "pnpm --filter @mentari/scripts cases",
     "native-entry": "pnpm --filter @mentari/scripts native-entry",
     "classic-only": "pnpm --filter @mentari/scripts classic-only",

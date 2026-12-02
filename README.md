@@ -103,7 +103,7 @@ ran being undone when the contract call after it reverts ([decision 0041](docs/d
 | QoreChain tech usage, verified in the repo and on chain | 25 % | [Kits and network features](#kits-and-network-features): the bridge, `pqcVerify`, `pqcKeyStatus`, `MsgCrossVMCall`, `@qorechain/sdk`, QoreX; a bank transfer and a contract call in one transaction (case J); the qor1 addresses in the [track table](#cross-vm-track-requirements-and-where-they-are-met) |
 | Post-quantum correctness and security | 20 % | [Try to steal it](#try-to-steal-it-yourself): press it live, the chain refuses the classical key and the contract refuses a valid ML-DSA-87 signature from the wrong key; [What is signed, and where](#post-quantum-what-is-signed-and-where); cases I and [K](#case-k-five-actions-with-the-classical-key-alone); [Verify](https://mentari.sasateguh.com/verify) re-checks ML-DSA-87 in your browser; [`docs/threat-model.md`](docs/threat-model.md); [`docs/AUDIT.md`](docs/AUDIT.md): the QCAI audit (score 82, 6 findings) answered finding by finding, with the tests for each, and every `pqcVerify`/`pqcKeyStatus` check |
 | Originality | 15 % | [What is new here](#what-is-new-here-next-to-the-workshop-example), next to the workshop example; [What I found](#what-i-found-a-native-account-can-run-the-evm-contract); [`docs/findings.md`](docs/findings.md); [`docs/rec-fields.md`](docs/rec-fields.md) |
-| Clarity, UX and documentation | 15 % | This file and [README.ms.md](README.ms.md); the site in English and Malay; [`docs/architecture.md`](docs/architecture.md); 47 [decision records](docs/decisions/), each with how to undo it; [`AI_USAGE.md`](AI_USAGE.md) |
+| Clarity, UX and documentation | 15 % | This file and [README.ms.md](README.ms.md); the site in English and Malay; [`docs/architecture.md`](docs/architecture.md); 48 [decision records](docs/decisions/), each with how to undo it; [`AI_USAGE.md`](AI_USAGE.md) |
 
 ## What I found: a Native account can run the EVM contract
 
@@ -388,7 +388,7 @@ invented, because the meters are simulated.
 - **JSON injection through the memo.** The memo is limited to 40 characters from `[A-Za-z0-9 .:/#-]` and the note is
   built from typed fields, so a memo cannot change the message sent to the Native contract.
 - **A failed or silent bridge.** An empty or unreadable reply, or a receipt id that is not new, reverts the retirement.
-- **Abuse of the demo button.** One request at a time, 5 per IP an hour, 40 a day, and an off switch, all in
+- **Abuse of the demo button.** One request at a time, 5 per IP an hour, 150 a day, a balance floor of 120 QOR, and an off switch, all in
   [`config/limits.json`](config/limits.json).
 
 Full version with sources: [`docs/threat-model.md`](docs/threat-model.md).

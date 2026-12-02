@@ -22,7 +22,7 @@ export interface V2Evidence {
   mentariV2: string;
   registry: string;
   registryCodeSha256: string;
-  steps: { name: string; cosmos_tx: string; code: number; accepted: boolean; native_refusal: string | null }[];
+  steps: { name: string; cosmos_tx: string; code: number; accepted: boolean; native_refusal: string | null; refusal_source?: "log" | "simulation" | null }[];
 }
 
 const ok = (name: string, detail?: string): Check => ({ group: "native", name, outcome: "pass", ...(detail ? { detail } : {}) });
@@ -68,10 +68,14 @@ export async function v2Checks(r: V2Reader, ev: V2Evidence): Promise<Check[]> {
       continue;
     }
     const sameCode = t.code === s.code;
-    const refusalShown = s.native_refusal === null || t.log.includes(s.native_refusal);
+    // The Native lane's log of a failed MsgCrossVMCall names no reason, so prove may have read the registry's words
+    // from a simulation of the same call; then the chain can only confirm that the transaction failed with that code.
+    const fromSimulation = s.refusal_source === "simulation" && t.code !== 0;
+    const refusalShown = s.native_refusal === null || t.log.includes(s.native_refusal) || fromSimulation;
+    const said = s.native_refusal === null ? `code ${t.code}` : fromSimulation ? `${s.native_refusal} (read from a simulation of the same call)` : s.native_refusal;
     out.push(
       sameCode && refusalShown
-        ? ok(`proof "${s.name}" ended as recorded`, s.accepted ? "accepted" : (s.native_refusal ?? `code ${t.code}`))
+        ? ok(`proof "${s.name}" ended as recorded`, s.accepted ? "accepted" : said)
         : bad(`proof "${s.name}" ended as recorded`, `chain code ${t.code}`),
     );
   }

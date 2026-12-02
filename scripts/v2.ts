@@ -172,6 +172,8 @@ interface Step {
   gas_used: number | null;
   accepted: boolean;
   native_refusal: string | null;
+  /** Where the registry's words were read: the transaction's log, or a simulation of the same call. */
+  refusal_source: "log" | "simulation" | null;
   evm_refusal: string | null;
   as_expected: boolean;
   state: { name: string; before: string; after: string }[];
@@ -232,6 +234,7 @@ async function step(
   // A failed MsgCrossVMCall's log says only "EVM contract execution failed" (case J2), so the registry's own words
   // usually come from simulating the same call: BridgeCallFailed carries the bridge's Error(string), which quotes them.
   let native = accepted ? null : registryRefusal(r.log);
+  let source: Step["refusal_source"] = native ? "log" : null;
   let evm: string | null = null;
   if (!accepted && simulate) {
     const deployer = await account("funder and deployer");
@@ -240,7 +243,10 @@ async function step(
       .then(() => undefined, (e: unknown) => e ?? new Error("reverted"));
     if (err === undefined) evm = "would succeed now";
     else {
-      native ??= registryRefusal(describeRevert(err) ?? "");
+      if (!native) {
+        native = registryRefusal(describeRevert(err) ?? "");
+        if (native) source = "simulation";
+      }
       evm = native ? null : (revertName(err) ?? "reverted");
     }
   }
@@ -262,6 +268,7 @@ async function step(
     gas_used: r.gasUsed,
     accepted,
     native_refusal: native,
+    refusal_source: source,
     evm_refusal: evm,
     as_expected: asExpected,
     state: Object.keys(before).map((k) => ({ name: k, before: before[k]!, after: after[k]! })),

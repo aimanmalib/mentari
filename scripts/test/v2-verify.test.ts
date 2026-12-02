@@ -42,6 +42,14 @@ describe("v2Checks", () => {
     expect(checks.filter((c) => c.outcome !== "pass")).toEqual([]);
     expect(checks.map((c) => c.name)).toContain("retirement 1 is the same on both lanes");
     expect(checks.find((c) => c.name.startsWith('proof "over-retire"'))?.detail).toBe(REFUSAL);
+    // The Native log of a failed MsgCrossVMCall names no reason; a refusal read from a simulation is checked by its code.
+    const sim: V2Evidence = { ...evidence, steps: [{ ...evidence.steps[1]!, refusal_source: "simulation" }] };
+    const generic = { tx: async () => ({ code: 14, log: "execution reverted: EVM contract execution failed" }) };
+    const simChecks = await v2Checks(reader(generic, evmToQor(MENTARI_V2)), sim);
+    expect(simChecks.filter((c) => c.outcome !== "pass")).toEqual([]);
+    expect(simChecks.find((c) => c.name.startsWith('proof "over-retire"'))?.detail).toBe(`${REFUSAL} (read from a simulation of the same call)`);
+    const logOnly = await v2Checks(reader(generic, evmToQor(MENTARI_V2)), { ...evidence, steps: [evidence.steps[1]!] });
+    expect(logOnly.filter((c) => c.outcome === "fail").map((c) => c.name)).toEqual(['proof "over-retire" ended as recorded']);
   });
 
   it("fails on an admin, another build, another controller, a missing listing or lanes that differ", async () => {
@@ -56,6 +64,10 @@ describe("v2Checks", () => {
       "retired watt-hours agree across lanes",
     );
     expect(await failing(reader({ tx: async () => ({ code: 0, log: "" }) }, good))).toContain('proof "over-retire" ended as recorded');
+    const sim: V2Evidence = { ...evidence, steps: [{ ...evidence.steps[1]!, refusal_source: "simulation" }] };
+    expect((await v2Checks(reader({ tx: async () => ({ code: 0, log: "" }) }, good), sim)).filter((c) => c.outcome === "fail").map((c) => c.name)).toContain(
+      'proof "over-retire" ended as recorded',
+    );
   });
 
   it("stops at a missing registry", async () => {

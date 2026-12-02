@@ -45,10 +45,16 @@ const cfg = (target: "registry" | "receipts"): V2DemoConfig => ({
   validitySeconds: 900,
 });
 
-const ERRORS = parseAbi(["error VintageExhausted(uint32 system, uint32 day, uint64 remaining, uint64 wh)"]);
+const ERRORS = parseAbi([
+  "error VintageExhausted(uint32 system, uint32 day, uint64 remaining, uint64 wh)",
+  "error BridgeCallFailed(bytes reason)",
+  "error Error(string)",
+]);
+/** What a failed MsgCrossVMCall's log says on the Native lane (case J2): no reason. */
+const GENERIC_LOG = "failed to execute message; message index: 0: execution reverted: EVM contract execution failed: EVM contract execution failed";
 
 /** A chain where the vintage rule refuses whatever exceeds a vintage, like both v2 deployments. */
-function fakeDeps(state: { remaining: number; balance: bigint }, target: "registry" | "receipts") {
+function fakeDeps(state: { remaining: number; balance: bigint }, target: "registry" | "receipts", logQuotes = true) {
   const steps: string[] = [];
   let refused = false;
   let retirements = 0;
@@ -73,11 +79,13 @@ function fakeDeps(state: { remaining: number; balance: bigint }, target: "regist
         throw new Error(a.functionName);
       }) as never,
       simulateContract: (async () => {
-        throw new ContractFunctionRevertedError({
-          abi: ERRORS,
-          data: encodeErrorResult({ abi: ERRORS, errorName: "VintageExhausted", args: [1, DAY - 2, 100n, 101n] }),
-          functionName: "retire",
-        });
+        // The registry deployment reverts with the bridge's refusal; the receipts deployment with its own error.
+        const words = `cross-VM call failed: vintage 1/${DAY - 2} has 100 Wh left to retire, 101 Wh asked: execute wasm contract failed`;
+        const data =
+          target === "registry"
+            ? encodeErrorResult({ abi: ERRORS, errorName: "BridgeCallFailed", args: [encodeErrorResult({ abi: ERRORS, errorName: "Error", args: [words] })] })
+            : encodeErrorResult({ abi: ERRORS, errorName: "VintageExhausted", args: [1, DAY - 2, 100n, 101n] });
+        throw new ContractFunctionRevertedError({ abi: ERRORS, data, functionName: "retire" });
       }) as never,
     },
     caller: {
@@ -93,7 +101,8 @@ function fakeDeps(state: { remaining: number; balance: bigint }, target: "regist
         return { cosmosTx: "TX1", status: refused ? "reverted" : "success", height: 9, gasUsed: 1, code: refused ? 14 : 0, codespace: refused ? "crossvm" : "" };
       },
     },
-    txLog: async () => (refused && target === "registry" ? `execute failed: vintage 1/${DAY - 2} has 100 Wh left to retire, 101 Wh asked: crossvm` : ""),
+    txLog: async () =>
+      refused && target === "registry" && logQuotes ? `execute failed: vintage 1/${DAY - 2} has 100 Wh left to retire, 101 Wh asked: crossvm` : GENERIC_LOG,
     now: () => (DAY + 0.5) * 86_400_000,
   };
   return { deps, steps };
@@ -118,6 +127,10 @@ describe("pressV2", () => {
     expect(r).toMatchObject({ accepted: false, asExpected: true, wh: 101, refusedBy: "native", receiptId: null });
     expect(r.refusal).toBe(`vintage 1/${DAY - 2} has 100 Wh left to retire, 101 Wh asked`);
     expect(r.holder.before).toBe(r.holder.after);
+    // When the Native log names no reason, the simulation's BridgeCallFailed does, and it is still the registry's.
+    const generic = fakeDeps({ remaining: 100, balance: 1000n }, "registry", false);
+    const g = (await pressV2(cfg("registry"), generic.deps, "over"))!;
+    expect(g).toMatchObject({ accepted: false, asExpected: true, refusedBy: "native", refusal: `vintage 1/${DAY - 2} has 100 Wh left to retire, 101 Wh asked` });
   });
 
   it("receipts: names the EVM contract's refusal", async () => {

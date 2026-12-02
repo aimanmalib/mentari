@@ -21,6 +21,7 @@ import { createPublicClient, createWalletClient, defineChain, getAddress, http, 
 import { privateKeyToAccount } from "viem/accounts";
 import { accountsPath, readAccountsFile } from "./src/accounts.js";
 import { deploy, loadArtifact, revertName } from "./src/chain.js";
+import { describeRevert } from "./src/revert.js";
 import { loadAppConfig } from "./src/config.js";
 import { hybridTx } from "./src/hybrid-tx.js";
 import { restLane, type Submitted } from "./src/lane.js";
@@ -228,13 +229,20 @@ async function step(
   const { r, fn, args, text, simulate } = await send();
   const after = await snapshot(holder, v);
   const accepted = r.stage === "block" && r.code === 0;
-  const native = accepted ? null : registryRefusal(r.log);
+  // A failed MsgCrossVMCall's log says only "EVM contract execution failed" (case J2), so the registry's own words
+  // usually come from simulating the same call: BridgeCallFailed carries the bridge's Error(string), which quotes them.
+  let native = accepted ? null : registryRefusal(r.log);
   let evm: string | null = null;
   if (!accepted && simulate) {
     const deployer = await account("funder and deployer");
-    evm = await pub
+    const err = await pub
       .simulateContract({ address: contract(), abi, functionName: fn, args: simulate, account: getAddress(deployer.evm) } as never)
-      .then(() => "would succeed now", (e: unknown) => revertName(e) ?? "reverted");
+      .then(() => undefined, (e: unknown) => e ?? new Error("reverted"));
+    if (err === undefined) evm = "would succeed now";
+    else {
+      native ??= registryRefusal(describeRevert(err) ?? "");
+      evm = native ? null : (revertName(err) ?? "reverted");
+    }
   }
   const asExpected = expect === "accepted" ? accepted : expect === "refused on the Native lane" ? !accepted && native !== null : !accepted && native === null;
   console.log(`${name}: ${show(r)} ${accepted ? "" : `| ${native ?? evm ?? r.log.slice(0, 160)}`} | as expected: ${asExpected}`);

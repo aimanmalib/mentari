@@ -78,6 +78,9 @@ describe("v2 helpers", () => {
       "only the controller (the MentariV2 contract) can write to the registry",
     );
     expect(registryRefusal("execution reverted: InsufficientBalance")).toBeNull();
+    // A failed MsgCrossVMCall's log names no reason; a simulation's BridgeCallFailed, decoded by describeRevert, does.
+    expect(registryRefusal(`BridgeCallFailed("cross-VM call failed: ${REFUSAL}: execute wasm contract failed: CosmWasm contract execution failed")`)).toBe(REFUSAL);
+    expect(registryRefusal("BadSignature(0x0000000000000000000000000000000000000001)")).toBeNull();
   });
 });
 

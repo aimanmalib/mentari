@@ -2,6 +2,7 @@ import { addressesFrom20 } from "@qorechain/sdk";
 import { getAddress, hexToBytes, parseAbi, type Abi, type Address, type Hex, type PublicClient } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { revertName } from "../../../scripts/src/chain.js";
+import { describeRevert } from "../../../scripts/src/revert.js";
 import { publicClient } from "../../../scripts/src/rpc.js";
 import type { V2Kind, V2PressResult, V2PressTarget } from "../../../scripts/src/v2-press.js";
 import { signV2Text } from "../../../scripts/src/v2-sign.js";
@@ -80,6 +81,7 @@ const v2Abi = parseAbi([
   "error InsufficientBalance(uint256 balance, uint256 needed)",
   "error BadSignature(address signer)",
   "error UnknownVintage(uint32 system, uint32 day)",
+  "error BridgeCallFailed(bytes reason)",
 ]);
 
 export interface V2Deps {
@@ -119,14 +121,19 @@ export async function pressV2(cfg: V2DemoConfig, d: V2Deps, kind: V2Kind, before
   let refusedBy: V2PressResult["refusedBy"] = null;
   let refusal: string | null = null;
   if (!accepted) {
+    // The Native log of a failed MsgCrossVMCall rarely quotes the registry; simulating the same call does, inside
+    // BridgeCallFailed's Error(string). Only then is the refusal the registry's; any other revert is MentariV2's own.
     refusal = cfg.target === "registry" ? registryRefusal(await d.txLog(r.cosmosTx).catch(() => "")) : null;
-    if (refusal) refusedBy = "native";
-    else {
-      refusal = await d.pub
+    if (!refusal) {
+      const err = await d.pub
         .simulateContract({ address, abi: v2Abi, functionName: "retire", args: [claim, cfg.memo, sig], account: d.holder } as never)
-        .then(() => null, (e: unknown) => revertName(e) ?? null);
-      refusedBy = refusal ? "evm" : null;
-    }
+        .then(() => undefined, (e: unknown) => e);
+      if (err !== undefined) {
+        const said = cfg.target === "registry" ? registryRefusal(describeRevert(err) ?? "") : null;
+        refusal = said ?? revertName(err) ?? null;
+        refusedBy = said ? "native" : refusal ? "evm" : null;
+      }
+    } else refusedBy = "native";
   }
   let receiptId: number | null = null;
   if (accepted) {
@@ -138,7 +145,8 @@ export async function pressV2(cfg: V2DemoConfig, d: V2Deps, kind: V2Kind, before
     target: cfg.target,
     kind,
     accepted,
-    asExpected: kind === "retire" ? accepted : !accepted && refusal !== null,
+    // Over-asking must be refused, and on the registry deployment by the registry itself.
+    asExpected: kind === "retire" ? accepted : !accepted && refusal !== null && (cfg.target !== "registry" || refusedBy === "native"),
     cosmosTx: r.cosmosTx,
     height: r.height,
     code: r.code,

@@ -2,7 +2,7 @@ import { siteConfig } from "../config.js";
 import { shorten } from "../data/address.js";
 import { explorer } from "../data/explorer.js";
 import { useLoad } from "../data/useReaders.js";
-import { readV2Live, recordedV2, v2Addresses, type V2Live, type V2Record, type V2Step } from "../data/v2.js";
+import { readV2Live, recordedV2, v2Addresses, v2RegistryProposal, type V2Live, type V2Record, type V2Step } from "../data/v2.js";
 import { useI18n } from "../i18n/I18n.js";
 import { Seal } from "./LedgerSeam.js";
 import { ExplorerNote } from "./RecordPair.js";
@@ -121,6 +121,18 @@ export function ReceiptsRules() {
             <code>{shorten(v2Addresses.guard)}</code>
           </a>
         </p>
+        {!recordedV2("registry") && v2RegistryProposal.id && (
+          <p className="v2-detail v2-registry-note">
+            {t("verify.v2r.registry", { id: v2RegistryProposal.id })}{" "}
+            <a href={v2RegistryProposal.source} target="_blank" rel="noreferrer">
+              {t("verify.v2r.registrySource")}
+            </a>
+            {" · "}
+            <a href={v2RegistryProposal.url} target="_blank" rel="noreferrer">
+              {t("verify.v2r.registryProposal", { id: v2RegistryProposal.id })}
+            </a>
+          </p>
+        )}
         <ExplorerNote />
       </div>
     </section>

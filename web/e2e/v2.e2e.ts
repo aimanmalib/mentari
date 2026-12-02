@@ -74,5 +74,9 @@ test("a refused press says why, and Verify lists the recorded v2 proofs", async 
   await expect(rules.locator(".pq-row")).toHaveCount(receipts.steps.length);
   await expect(rules.getByText("Refused by the EVM contract: VintageExhausted. Nothing moved.")).toBeVisible();
   await expect(rules.getByText("Refused by the EVM contract: BadSignature. Nothing moved.")).toBeVisible();
+  // Mentari's own Native contract is named with its store proposal while it has no recorded proofs.
+  await expect(rules.getByText(en.verify.v2r.registry.replace("{id}", "70"))).toBeVisible();
+  await expect(rules.getByRole("link", { name: en.verify.v2r.registrySource })).toHaveAttribute("href", /\/tree\/main\/native\/contracts\/mentari-registry$/);
+  await expect(rules.getByRole("link", { name: "Proposal #70 on chain (JSON)" })).toHaveAttribute("href", /\/cosmos\/gov\/v1\/proposals\/70$/);
   expect(await fits(page)).toBe(true);
 });

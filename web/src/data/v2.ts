@@ -1,4 +1,5 @@
 import { createPublicClient, http, type Address } from "viem";
+import app from "../../../config/app.json";
 import v2Config from "../../../config/v2.json";
 import type { V2PressResult } from "../../../scripts/src/v2-press.js";
 import { mentariReadAbi } from "./abi.js";
@@ -99,6 +100,16 @@ export function parseV2(raw: unknown): V2Record | null {
 export function recordedV2(target: V2Target = "registry"): V2Record | null {
   return parseV2(recorded[target]);
 }
+
+/**
+ * Mentari's own Native contract while it has no recorded proofs: the governance proposal that would have stored it, and
+ * its source. Verify says so next to the receipts deployment (decision 0047, update of 2 December 16:45 UTC).
+ */
+export const v2RegistryProposal = {
+  id: v2Config.proposals.store,
+  url: v2Config.proposals.store ? `${app.network.rest.replace(/\/$/, "")}/cosmos/gov/v1/proposals/${v2Config.proposals.store}` : "",
+  source: `${app.web.links.source}/tree/main/native/contracts/mentari-registry`,
+};
 
 export const v2Addresses = {
   registry: v2Config.deployments.registry.address,

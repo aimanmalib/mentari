@@ -356,7 +356,7 @@ async function cmdProve(): Promise<void> {
           value: MsgExecuteContract.fromPartial({ sender: deployer.cosmos, contract: dep.target, msg: Buffer.from(JSON.stringify(direct)), funds: [] }),
         };
         const env = { chainId: app.network.chainId, rest: REST, gasPrice: 0.15, lane };
-        const r = await hybridTx(env, deployer, [msg], { send: true, label: "direct-write", gas: 400_000n });
+        const r = await hybridTx(env, deployer, [msg], { send: true, label: "direct-write", gas: 1_500_000n });
         return { r: r!, fn: "mentari-registry retire (MsgExecuteContract)", args: { sender: deployer.cosmos, system: v.system, day: v.day, wh: 1 } };
       }),
     );

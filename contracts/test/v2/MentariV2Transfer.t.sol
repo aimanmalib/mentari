@@ -43,3 +43,53 @@ contract MentariV2TransferTest is MentariV2Base {
         v2.transfer(producer, alice, 0, d, sig);
     }
 }
+
+contract MentariV2ViewsTest is MentariV2Base {
+    function test_viewsAndTheirRefusals() public {
+        vm.expectRevert(abi.encodeWithSelector(MentariV2.UnknownSystem.selector, SYSTEM));
+        v2.system(SYSTEM);
+        vm.expectRevert(abi.encodeWithSelector(MentariV2.UnknownRetirement.selector, 0));
+        v2.retirement(0);
+        vm.expectRevert(abi.encodeWithSelector(MentariV2.UnknownRetirement.selector, 1));
+        v2.retirement(1);
+        assertEq(v2.currentDay(), TODAY);
+        assertEq(v2.maxWh(CAPACITY_W), MAX_WH);
+        assertTrue(v2.isQuantumReady(alice));
+        assertFalse(v2.isQuantumReady(nobody));
+        _fund(1, 700, 0);
+        (uint256 minted, uint256 retired, uint256 supply) = v2.totals();
+        assertEq(minted, 700);
+        assertEq(retired, 0);
+        assertEq(supply, 700);
+        assertEq(v2.retirementsCount(), 0);
+        assertEq(v2.name(), "Mentari Solar Watt-hour v2");
+        assertEq(v2.decimals(), 0);
+    }
+
+    function test_unknownSystemAndProducerChecksOnAttest() public {
+        bytes memory sig = _sign(METER_KEY, v2.attestMessage(9, TODAY - 1, 1));
+        vm.expectRevert(abi.encodeWithSelector(MentariV2.UnknownSystem.selector, 9));
+        v2.attest(9, TODAY - 1, 1, sig);
+        _register();
+        keys.setKey(producer, false, 0, "", false); // the producer drops its key
+        sig = _sign(METER_KEY, v2.attestMessage(SYSTEM, TODAY - 1, 1));
+        vm.expectRevert(abi.encodeWithSelector(MentariV2.NotQuantumReady.selector, producer));
+        v2.attest(SYSTEM, TODAY - 1, 1, sig);
+    }
+
+    function test_registrationChecks() public {
+        bytes memory m = v2.registerMessage(SYSTEM, meter, producer, 0, FIRST_DAY);
+        bytes memory sig = _sign(REGISTRAR_KEY, m);
+        vm.expectRevert(MentariV2.ZeroCapacity.selector);
+        v2.registerSystem(SYSTEM, meter, producer, 0, FIRST_DAY, sig);
+        _register();
+        m = v2.registerMessage(SYSTEM, meter, producer, CAPACITY_W, FIRST_DAY);
+        sig = _sign(REGISTRAR_KEY, m);
+        vm.expectRevert(abi.encodeWithSelector(MentariV2.SystemExists.selector, SYSTEM));
+        v2.registerSystem(SYSTEM, meter, producer, CAPACITY_W, FIRST_DAY, sig);
+        m = v2.registerMessage(2, nobody, producer, CAPACITY_W, FIRST_DAY);
+        sig = _sign(REGISTRAR_KEY, m);
+        vm.expectRevert(abi.encodeWithSelector(MentariV2.NotQuantumReady.selector, nobody));
+        v2.registerSystem(2, nobody, producer, CAPACITY_W, FIRST_DAY, sig);
+    }
+}

@@ -58,6 +58,27 @@ The libraries in `contracts/src/lib/` keep each concern small: `CrossVm` (the br
 built from typed fields), `ReceiptReply` (reads the id from the reply and rejects anything malformed), and `Pqc` (the two
 precompiles).
 
+### v2: MentariV2 and the Native registry
+
+`MentariV2.sol` runs next to v1 ([decision 0046](decisions/0046-native-vintage-registry.md),
+[`docs/v2-native-registry.md`](v2-native-registry.md)). It reuses v1's libraries and adds `RegistryMsg`, which builds
+the two JSON messages from typed fields. Its Native counterpart is Mentari's own CosmWasm contract,
+`native/contracts/mentari-registry`.
+
+| Function | What it does |
+| --- | --- |
+| `attest(id, day, wh, sig)` | v1's checks, then `{"record_mint":{…}}` to the registry in the same transaction: the vintage (system, day) is recorded once. |
+| `transfer(from, to, wh, deadline, sig)` | `from`'s ML-DSA-87 signature over `"Mentari:transfer:v2"`, the chain id, the contract, `from`'s nonce and the fields. |
+| `retire(claim, memo, sig)` | The holder's ML-DSA-87 signature over `"Mentari:retire:v2"`, the chain id, the contract, the holder's nonce, the vintage, the amount, the memo's hash and the deadline. Burns, then `{"retire":{…}}` to the registry, which refuses a vintage it never minted or one with too little left; the reply id must equal the retirement number. |
+
+```text
+holder signs a claim (ML-DSA-87)
+  -> Native tx, hybrid-signed: MsgCrossVMCall into MentariV2.retire   (no EVM window)
+     -> pqcVerify(holder's registered key)   burn
+        -> bridge 0x0901 -> mentari-registry: vintage left >= wh ?   yes: record, reply {"id":n,…}
+                                                                      no: refuse -> the whole transaction reverts
+```
+
 ### The receipt note
 
 ```

@@ -30,7 +30,7 @@ and the safety of the QoreChain chain itself.
 | T9 | The demo button is used to drain the demo account | One request at a time, 5 per IP per hour, 150 per day, a balance floor of 120 QOR, a warning at 130 QOR and an off switch (decision 0049), all in `config/limits.json`. The IP comes from `cf-connecting-ip` only when the peer is a Cloudflare address. | `server/test/` (limits, switch, low balance, forged headers) |
 | T10 | The read proxy is used to reach other hosts or paths | Fixed upstream host; only the path prefixes in `config/limits.json`; GET only; dot segments, `//host` and `@host` refused. | `server/test/` (allowlist cases) |
 | T11 | The demo account's key or a meter key leaks from the repository or image | The keys are mounted read-only at run time from outside the image; errors about the meter key file name the field, never the value; the repository and its history are scanned for secrets in CI. | secret scan in `scripts/gerbang-ujian.sh` |
-| T12 | A leaked classical key spends a holder's certificates (`retire` and `transfer` are authorised by `msg.sender`) | The chain refuses EVM transactions from an account with no open EVM window, and only a post-quantum-signed `MsgOpenEVMWindow` opens one. Mentari's own jobs (Retire now, the failure buttons, `grant`, the daily meter) use the Native lane and open no window. After setup no Mentari account keeps a window, so a found classical key has none to use: Verify reads all nine accounts' `/qorechain/pqc/v1/evm_window/{address}` live (decision 0050). | cases I and K in `evidence/testnet.json`, and the nine windows, checked by `pnpm verify` |
+| T12 | A leaked classical key spends a holder's certificates (`retire` and `transfer` are authorised by `msg.sender`) | The chain refuses EVM transactions from an account with no open EVM window, and only a post-quantum-signed `MsgOpenEVMWindow` opens one. Mentari's own jobs (Retire now, the failure buttons, `grant`, the daily meter) use the Native lane and open no window. After setup no Mentari account keeps a window, so a found classical key has none to use: Verify reads all nine accounts' `/qorechain/pqc/v1/evm_window/{address}` live (decision 0050). In MentariV2, `retire` and `transfer` need the holder's ML-DSA-87 signature (nonce, deadline), so a window does not matter there (decision 0047). | cases I and K in `evidence/testnet.json`, and the nine windows, checked by `pnpm verify`; MentariV2 Foundry tests and `evidence/v2-receipts.json` |
 | T13 | A stolen or broken classical key (Q-Day) takes over an account that has an ML-DSA-87 key: sends its uqor, opens an EVM window for itself, or puts the attacker's own post-quantum key in place | The chain asks for the hybrid signature with the registered ML-DSA-87 key on a bank send, on `MsgOpenEVMWindow` and on any key change of a keyed account; with no window, the EVM lane refuses the account's EVM transactions. Every Mentari account has a key. | case K in `evidence/testnet.json`: five attempts, all refused before a block; `pnpm verify` re-reads the holder's key, sequence, nonce, balances and window |
 
 ## What is signed, where, and who checks it
@@ -76,6 +76,14 @@ What stops a leaked classical key is the chain. Case I measured it on 24 Novembe
 
 The limit: while an account has an open window, its classical key can call the window's targets until the window
 ends. I did not test that case ([decision 0038](decisions/0038-classical-key-alone-cannot-spend.md)).
+
+**MentariV2 closes this gap in the contract itself** ([decision 0046](decisions/0046-native-vintage-registry.md)).
+Its `retire` and `transfer` take the holder's ML-DSA-87 signature over a message with the chain id, the contract, the
+holder's nonce and a deadline (at most one day ahead), checked with `pqcVerify` against the key the holder registered
+on chain. `msg.sender` plays no part: anyone may relay a signed claim, and a classical key alone cannot move or retire
+anything, open window or not. The Foundry tests `test_onlyTheHoldersKeyCanRetire` and
+`test_theSenderAccountAloneMovesNothing` call both functions from the holder's own account with a signature by another
+key; both are refused. v1 stays as deployed.
 
 Case K (28 November, T13) asked whether that classical key could get a window, or anything else, on its own. A holder
 with a registered ML-DSA-87 key, 1.2 QOR and 1,000 Wh signed five attempts with its secp256k1 key alone: a `MsgSend`,

@@ -1,41 +1,13 @@
-import { getAddress, type PublicClient } from "viem";
+import { getAddress, parseAbi, type PublicClient } from "viem";
 import { smartQuery } from "./v2.js";
 import type { V2Reader } from "./v2-verify.js";
 
-const abi = [
-  {
-    type: "function",
-    name: "totals",
-    stateMutability: "view",
-    inputs: [],
-    outputs: [
-      { name: "minted_", type: "uint256" },
-      { name: "retired_", type: "uint256" },
-      { name: "supply", type: "uint256" },
-    ],
-  },
-  { type: "function", name: "retirementsCount", stateMutability: "view", inputs: [], outputs: [{ name: "", type: "uint256" }] },
-  {
-    type: "function",
-    name: "retirement",
-    stateMutability: "view",
-    inputs: [{ name: "n", type: "uint256" }],
-    outputs: [
-      {
-        name: "",
-        type: "tuple",
-        components: [
-          { name: "holder", type: "address" },
-          { name: "system", type: "uint32" },
-          { name: "day", type: "uint32" },
-          { name: "wh", type: "uint64" },
-          { name: "receiptId", type: "uint64" },
-          { name: "timestamp", type: "uint64" },
-        ],
-      },
-    ],
-  },
-] as const;
+const abi = parseAbi([
+  "function totals() view returns (uint256 minted_, uint256 retired_, uint256 supply)",
+  "function retirementsCount() view returns (uint256)",
+  "struct Retirement { address holder; uint32 system; uint32 day; uint64 wh; uint64 receiptId; uint64 timestamp; }",
+  "function retirement(uint256 n) view returns (Retirement)",
+]);
 
 /** Public-endpoint reader for `v2Checks`: REST for the Native lane, JSON-RPC for MentariV2. */
 export function v2Reader(o: { rest: string; pub: PublicClient; mentariV2: string; registry: string }): V2Reader {

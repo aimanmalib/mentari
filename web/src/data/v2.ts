@@ -1,5 +1,6 @@
 import { createPublicClient, http, type Address } from "viem";
 import v2Config from "../../../config/v2.json";
+import { mentariReadAbi } from "./abi.js";
 
 /**
  * Mentari v2 (decision 0046): MentariV2 on the EVM lane and its own Native contract, mentari-registry, which refuses
@@ -95,20 +96,6 @@ export interface V2Live {
   agree: boolean;
 }
 
-const v2Abi = [
-  {
-    type: "function",
-    name: "totals",
-    stateMutability: "view",
-    inputs: [],
-    outputs: [
-      { name: "minted_", type: "uint256" },
-      { name: "retired_", type: "uint256" },
-      { name: "supply", type: "uint256" },
-    ],
-  },
-  { type: "function", name: "retirementsCount", stateMutability: "view", inputs: [], outputs: [{ name: "", type: "uint256" }] },
-] as const;
 
 /** A smart query to the registry through this site's read-only REST proxy. */
 export async function registryQuery<T>(lcdBase: string, registry: string, query: unknown, f: typeof fetch = fetch): Promise<T> {
@@ -124,9 +111,10 @@ export async function registryQuery<T>(lcdBase: string, registry: string, query:
 export async function readV2Live(opts: { evmRpc: string; lcdBase: string; mentariV2: string; registry: string }): Promise<V2Live> {
   const c = createPublicClient({ transport: http(opts.evmRpc, { batch: true, retryCount: 1, timeout: 10_000 }) });
   const address = opts.mentariV2 as Address;
+  // MentariV2 keeps v1's signatures for totals() and retirementsCount(), so v1's read ABI serves both.
   const [totals, count, native, config] = await Promise.all([
-    c.readContract({ address, abi: v2Abi, functionName: "totals" }),
-    c.readContract({ address, abi: v2Abi, functionName: "retirementsCount" }),
+    c.readContract({ address, abi: mentariReadAbi, functionName: "totals" }),
+    c.readContract({ address, abi: mentariReadAbi, functionName: "retirementsCount" }),
     registryQuery<{ minted: number; retired: number; retirements: number }>(opts.lcdBase, opts.registry, { totals: {} }),
     registryQuery<{ controller: string | null }>(opts.lcdBase, opts.registry, { config: {} }),
   ]);

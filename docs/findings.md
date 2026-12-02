@@ -79,6 +79,11 @@ counts (runs 10 to 12 in `evidence/live.json`): Write, then revert `4F9B5F8D4547
 `C003B67FFB655EB48A19965F0B7FD6E3A8C49A3C63FB2B2C85FCC0308DC4E07B`. The explorer shows these presses as "failed
 (code 14)" with the signature marked quantum-safe, ML-DSA-87. The daily meter uses the route too (decision 0031).
 
+Another Cross-VM entry, Haven Ledger, drives its `pay` through this same Native → EVM route and cites this case in its
+[README, line 22](https://github.com/datharnu/haven-ledger/blob/47fc75832f48988450302b2816d8c2f38cab8fbe/README.md?plain=1#L22)
+and [docs/EVIDENCE.md, line 80](https://github.com/datharnu/haven-ledger/blob/47fc75832f48988450302b2816d8c2f38cab8fbe/docs/EVIDENCE.md?plain=1#L80):
+"Credit where due: Mentari, another Cross-VM entry, found the Native → EVM direction first".
+
 ## Case I: the classical key alone
 
 `Mentari.retire` acts for `msg.sender`, so I asked what a stolen secp256k1 key could do on its own. On 24 November

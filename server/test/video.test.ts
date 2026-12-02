@@ -63,5 +63,6 @@ describe("committed config", () => {
     expect(v.path === "" || /^\/[a-z0-9-]+\/[a-z0-9-]+\.mp4$/.test(v.path)).toBe(true);
     expect(v.bytes).toBeGreaterThan(0);
     expect(v.sha256).toMatch(/^[0-9a-f]{64}$/);
-  });
+    // The first import of the server config can take over 5 s on a loaded host.
+  }, 30_000);
 });

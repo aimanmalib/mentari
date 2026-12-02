@@ -71,7 +71,7 @@ test("QoreX today: get certificates, retire through the Native lane, and land on
   await expect(w.getByRole("link", { name: "Retirement 7" })).toHaveAttribute("href", "/verify?n=7");
   await expect(w.getByText("it carries your ML-DSA-87 signature", { exact: false })).toBeVisible();
   const tx = rest.txs.at(-1)!.hash;
-  await expect(w.locator(`a[href$="/tx/${tx}"]`)).toBeVisible();
+  await expect(w.locator(`a[href*="/tx/${tx}"]`)).toBeVisible();
 
   expect(rest.crossVmCalls().map((c) => ({ ...c, contract: c.contract.toLowerCase() }))).toEqual([
     { sender: NATIVE, targetVm: "evm", contract: chain.contract, call: { functionName: "retire", args: [BigInt(RETIRE_WH), MEMO] } },

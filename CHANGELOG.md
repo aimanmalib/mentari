@@ -30,6 +30,24 @@ contract is a new deployment, listed here with its new address.
 - `pnpm v2` (deploy, register, attest, prove, stock-demo) and `pnpm registry` (governance proposals, instantiate2, bind).
   The test gate runs the registry's Rust tests (`cargo test --locked`).
 - `@qorechain/qoresign` 0.2.0 in `scripts/`.
+- "Pay and retire, all or nothing" on Try it (`/try#pay`): one Native transaction from the demo account with a
+  `MsgSend` of 0.01 QOR to the producer and a `MsgCrossVMCall` into `Mentari.retire`; its twin asks for 1 Wh more than
+  the account holds, the contract refuses with `InsufficientBalance`, and the payment is undone. The answer carries the
+  producer's balance before and after (decision 0051).
+- "No EVM window is open" on Verify (`/verify#windows`): all nine Mentari accounts' EVM windows read live from
+  `/qorechain/pqc/v1/evm_window/{address}`; `pnpm verify` checks the same nine (decision 0050).
+- `docs/AUDIT.md`: two QCAI runs on the deployed source (scores 82 and 78), every finding answered with its code and
+  tests, and six regression tests in `contracts/test/audit/`. The deployed contracts did not change.
+- `evidence/qorex-real.json` and ADR 0042: retirement 38 signed by the real QoreX 0.4.6 extension.
+- `pnpm fund` tops the demo account up to its QOR and certificate targets (`funding.demoRoles`, `funding.certificates`).
+- The self-test also fails when the newest meter reading is more than about 36 hours old (`selftest.meterMaxAgeBlocks`).
+- A "Built on QoreChain" badge in both READMEs.
+
+### Changed
+
+- Demo budget for the judging days (decision 0049): `demo.perDay` 40 → 150, `demo.minSenderBalanceQor` 8 → 120,
+  `funds.warnQor` 20 → 130. Per-IP and concurrency limits unchanged.
+- Every explorer link, on the site and in both READMEs, opens on Testnet (`?network=testnet`).
 
 
 ## [1.2.0] - 2026-12-02

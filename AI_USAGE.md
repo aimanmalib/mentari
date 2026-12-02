@@ -5,6 +5,28 @@ myself. The builder session numbers are from the project's own records up to 12:
 public CI run [46578519682](https://github.com/aimanmalib/mentari/actions/runs/46578519682) on 1 December 2026, which
 reported 115 Foundry, 694 vitest and 16 browser tests.
 
+## In one picture
+
+```mermaid
+flowchart LR
+  P["Planner<br/>rules, docs, PRD, slices"] --> B["Builder<br/>one slice per session"]
+  B --> G{"Mechanical gate<br/>CI tests, coverage ≥ 90 %,<br/>secret scan, scope, file length"}
+  G -- fails --> B
+  G -- passes --> R{"Reviewer<br/>fresh session, breaks code on purpose,<br/>phone screenshots"}
+  R -- rejects --> B
+  R -- accepts --> M["main + deploy<br/>with a rollback image"]
+```
+
+| Up to 12:12 UTC, 1 December 2026 | Count |
+| --- | --- |
+| Builder sessions | 52 |
+| Accepted | 37 |
+| Not accepted (each one is a row in the table below) | 11 |
+| Stopped on purpose to wait | 4 |
+
+The 2 December additions went through the same gate from one interactive session; see
+[After submission](#after-submission-2-december-2026).
+
 ## Workflow
 
 I worked with Claude models through Claude Code, in three separate roles. Each role runs as its own session and does not

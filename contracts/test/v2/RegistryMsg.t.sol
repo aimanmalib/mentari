@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {RegistryMsg} from "../../src/lib/RegistryMsg.sol";
+import {Text} from "../../src/lib/Text.sol";
 
 contract RegistryMsgHarness {
     function recordMint(uint32 s, uint32 d, uint64 w) external pure returns (bytes memory) {
@@ -14,7 +15,7 @@ contract RegistryMsgHarness {
     }
 
     function lowerHex(address a) external pure returns (string memory) {
-        return RegistryMsg.lowerHex(a);
+        return Text.hexAddress(a);
     }
 }
 

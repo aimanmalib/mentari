@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {CommonBase} from "forge-std/Base.sol";
 import {StdUtils} from "forge-std/StdUtils.sol";
 import {MentariV2} from "../../../src/MentariV2.sol";
+import {MentariV2Core} from "../../../src/MentariV2Core.sol";
 import {MockPqc} from "../../mocks/MockPqc.sol";
 import {MockRegistryBridge} from "../../mocks/MockRegistryBridge.sol";
 
@@ -81,7 +82,7 @@ contract MentariV2Handler is CommonBase, StdUtils {
         uint256 bal = v2.balanceOf(holders[who]);
         if (bal == 0) return;
         wh = uint64(bound(wh, 1, bal < 2 * uint256(minted) + 1 ? bal : 2 * uint256(minted) + 1));
-        MentariV2.Claim memory c = MentariV2.Claim({
+        MentariV2Core.Claim memory c = MentariV2Core.Claim({
             holder: holders[who], system: 1, day: day, wh: wh, deadline: uint64(block.timestamp + 60)
         });
         bytes memory sig = KEYS.sign(pubkeys[who], v2.retireMessage(c, ""));

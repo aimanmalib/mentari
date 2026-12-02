@@ -2,7 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {MentariV2Base} from "./MentariV2Base.sol";
-import {MentariV2} from "../../src/MentariV2.sol";
+import {MentariV2Core} from "../../src/MentariV2Core.sol";
 
 contract MentariV2FuzzTest is MentariV2Base {
     /// Any amount against any of three vintages: the retirement goes through exactly when the holder has the
@@ -15,7 +15,7 @@ contract MentariV2FuzzTest is MentariV2Base {
         wh = uint64(bound(wh, 1, uint256(minted) * 3 + 1));
         uint32 first = _fund(3, minted, held);
         uint32 day = first + uint32(pick % 3);
-        MentariV2.Claim memory c = _claim(alice, day, wh);
+        MentariV2Core.Claim memory c = _claim(alice, day, wh);
         bytes memory sig = _retireSig(ALICE_KEY, c, "");
         bool expectOk = wh <= held && wh <= minted;
         if (!expectOk) vm.expectRevert();

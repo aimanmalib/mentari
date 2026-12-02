@@ -6,11 +6,24 @@ import { fileURLToPath } from "node:url";
  * readers; the CLI in `v2.ts` signs and sends.
  */
 
+export type V2Target = "registry" | "receipts";
+
+export interface V2Deployment {
+  /** The MentariV2 (registry) or MentariV2Receipts (receipts) contract on the EVM lane; empty until deployed. */
+  address: string;
+  deployBlock: number;
+  /** Its Native contract: mentari-registry, or the shared qday-receipts book. */
+  target: string;
+}
+
 export interface V2Config {
   _comment?: string;
-  /** MentariV2 on the EVM lane; empty until deployed. */
-  mentariV2: string;
-  deployBlock: number;
+  /** The Native chain id holders sign QoreSign messages for. */
+  nativeChainId: string;
+  /** The asset-kit QoreChainHybridHolderGuard both deployments ask; its owner renounced ownership. */
+  guard: string;
+  deployments: Record<V2Target, V2Deployment>;
+  superseded: { address: string; deployBlock: number; why: string }[];
   /** mentari-registry (CosmWasm), the instantiate2 address of decision 0047. */
   registry: string;
   registryCodeSha256: string;
@@ -22,9 +35,28 @@ export interface V2Config {
   gas: { register: number; attest: number; transfer: number; retire: number };
   /** Certificates the producer gives the buyer before the proofs, and what the proofs retire. */
   proofs: { stockWh: number; retireWh: number; memo: string };
-  /** The v2 buttons on Try it. */
-  demo: { enabled: boolean; systems: number[]; gas: number; retireWh: number; memo: string; validitySeconds: number; stockWh: number };
+  /** The v2 buttons on Try it, per deployment. */
+  demo: {
+    enabled: Record<V2Target, boolean>;
+    systems: number[];
+    gas: number;
+    retireWh: number;
+    memo: string;
+    validitySeconds: number;
+    stockWh: number;
+  };
 }
+
+/** `--target receipts` or `--target registry` (the default) from a CLI argument list. */
+export function targetFrom(args: readonly string[]): V2Target {
+  const i = args.indexOf("--target");
+  const t = i === -1 ? "registry" : args[i + 1];
+  if (t !== "registry" && t !== "receipts") throw new Error(`--target must be registry or receipts, not ${t}`);
+  return t;
+}
+
+/** Where `pnpm v2 prove` records a deployment's proofs. */
+export const evidenceFile = (t: V2Target): string => (t === "registry" ? "v2.json" : "v2-receipts.json");
 
 export const V2_JSON = fileURLToPath(new URL("../../config/v2.json", import.meta.url));
 

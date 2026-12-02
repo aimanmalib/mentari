@@ -3,7 +3,10 @@ pragma solidity ^0.8.24;
 
 import {QoreTest} from "../mocks/QoreTest.sol";
 import {MockRegistryBridge} from "../mocks/MockRegistryBridge.sol";
+import {MockPqcSeeded} from "../mocks/MockPqcSeeded.sol";
 import {MentariV2} from "../../src/MentariV2.sol";
+import {MentariV2Core} from "../../src/MentariV2Core.sol";
+import {QoreChainHybridHolderGuard} from "asset-kit/guard/QoreChainHybridHolderGuard.sol";
 
 /// Shared set-up for the MentariV2 tests: post-quantum mocks, the registry mock behind the bridge address, keys for the
 /// registrar, one meter, the producer and two holders, and the clock on a fixed UTC day.
@@ -29,20 +32,34 @@ abstract contract MentariV2Base is QoreTest {
     address internal alice = makeAddr("alice");
     address internal bob = makeAddr("bob");
     address internal nobody = makeAddr("nobody");
+    /// The Native chain id holders sign messages for.
+    string internal constant NATIVE_CHAIN = "qorechain-diana";
     MentariV2 internal v2;
+    QoreChainHybridHolderGuard internal guard;
     MockRegistryBridge internal reg = MockRegistryBridge(BRIDGE_ADDR);
 
     function setUp() public virtual {
         _installMocks();
         vm.etch(BRIDGE_ADDR, address(new MockRegistryBridge()).code);
-        _giveKey(registrar, REGISTRAR_KEY);
-        _giveKey(meter, METER_KEY);
-        _giveKey(producer, PRODUCER_KEY);
-        _giveKey(alice, ALICE_KEY);
-        _giveKey(bob, BOB_KEY);
+        address pqc = address(new MockPqcSeeded());
+        vm.etch(VERIFY_ADDR, pqc.code);
+        vm.etch(KEYS_ADDR, pqc.code);
+        _seedKey(registrar, REGISTRAR_KEY);
+        _seedKey(meter, METER_KEY);
+        _seedKey(producer, PRODUCER_KEY);
+        _seedKey(alice, ALICE_KEY);
+        _seedKey(bob, BOB_KEY);
         vm.warp(uint256(TODAY) * 1 days + 3600);
-        v2 = new MentariV2(registrar, REGISTRY, SUN_X10);
+        // The asset-kit guard as Mentari deploys it: ownership renounced, so no account can be exempted.
+        guard = new QoreChainHybridHolderGuard(address(this));
+        guard.renounceOwnership();
+        v2 = new MentariV2(registrar, guard, NATIVE_CHAIN, REGISTRY, SUN_X10);
         reg.setup(REGISTRY, address(v2));
+    }
+
+    /// A registered, possession-proven ML-DSA-87 key for `account`, the same bytes as `_pubkey(seed)`.
+    function _seedKey(address account, uint256 seed) internal {
+        MockPqcSeeded(KEYS_ADDR).setSeededKey(account, seed);
     }
 
     function _register() internal {
@@ -63,11 +80,11 @@ abstract contract MentariV2Base is QoreTest {
         v2.transfer(from, to, wh, d, _sign(fromKey, v2.transferMessage(from, to, wh, d)));
     }
 
-    function _claim(address holder, uint32 day, uint64 wh) internal view returns (MentariV2.Claim memory) {
-        return MentariV2.Claim({holder: holder, system: SYSTEM, day: day, wh: wh, deadline: _deadline()});
+    function _claim(address holder, uint32 day, uint64 wh) internal view returns (MentariV2Core.Claim memory) {
+        return MentariV2Core.Claim({holder: holder, system: SYSTEM, day: day, wh: wh, deadline: _deadline()});
     }
 
-    function _retireSig(uint256 seed, MentariV2.Claim memory c, string memory memo)
+    function _retireSig(uint256 seed, MentariV2Core.Claim memory c, string memory memo)
         internal
         view
         returns (bytes memory)

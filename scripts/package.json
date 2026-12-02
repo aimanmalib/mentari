@@ -30,6 +30,7 @@
     "@qorechain/mcp": "0.1.1",
     "@qorechain/qore-cli": "0.1.1",
     "@qorechain/qoreseal": "0.1.0",
+    "@qorechain/qoresign": "0.2.0",
     "@qorechain/qorex-wallet-mock": "0.1.0",
     "@qorechain/sdk": "0.14.0",
     "cosmjs-types": "0.11.0",

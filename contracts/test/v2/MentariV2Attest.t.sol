@@ -3,14 +3,16 @@ pragma solidity ^0.8.24;
 
 import {MentariV2Base} from "./MentariV2Base.sol";
 import {MentariV2} from "../../src/MentariV2.sol";
+import {MentariV2Core} from "../../src/MentariV2Core.sol";
 import {CrossVm} from "../../src/lib/CrossVm.sol";
 import {Pqc} from "../../src/lib/Pqc.sol";
+import {QoreChainHybridHolderGuard} from "asset-kit/guard/QoreChainHybridHolderGuard.sol";
 
 contract MentariV2AttestTest is MentariV2Base {
     function test_attestMintsAndRecordsTheVintageInTheRegistry() public {
         _register();
         vm.expectEmit(address(v2));
-        emit MentariV2.Attested(SYSTEM, TODAY - 1, 12_345, producer);
+        emit MentariV2Core.Attested(SYSTEM, TODAY - 1, 12_345, producer);
         _attest(TODAY - 1, 12_345);
         assertEq(v2.balanceOf(producer), 12_345);
         assertTrue(v2.attested(SYSTEM, TODAY - 1));
@@ -57,17 +59,17 @@ contract MentariV2AttestTest is MentariV2Base {
     function test_attestKeepsTheV1Checks() public {
         _register();
         bytes memory sig = _sign(METER_KEY, v2.attestMessage(SYSTEM, TODAY, 500));
-        vm.expectRevert(abi.encodeWithSelector(MentariV2.DayOutOfRange.selector, TODAY, FIRST_DAY, TODAY));
+        vm.expectRevert(abi.encodeWithSelector(MentariV2Core.DayOutOfRange.selector, TODAY, FIRST_DAY, TODAY));
         v2.attest(SYSTEM, TODAY, 500, sig);
         sig = _sign(METER_KEY, v2.attestMessage(SYSTEM, TODAY - 1, MAX_WH + 1));
-        vm.expectRevert(abi.encodeWithSelector(MentariV2.WhOutOfRange.selector, MAX_WH + 1, MAX_WH));
+        vm.expectRevert(abi.encodeWithSelector(MentariV2Core.WhOutOfRange.selector, MAX_WH + 1, MAX_WH));
         v2.attest(SYSTEM, TODAY - 1, MAX_WH + 1, sig);
         sig = _sign(PRODUCER_KEY, v2.attestMessage(SYSTEM, TODAY - 1, 500));
         vm.expectRevert(abi.encodeWithSelector(Pqc.BadSignature.selector, meter));
         v2.attest(SYSTEM, TODAY - 1, 500, sig);
         _attest(TODAY - 1, 500);
         sig = _sign(METER_KEY, v2.attestMessage(SYSTEM, TODAY - 1, 500));
-        vm.expectRevert(abi.encodeWithSelector(MentariV2.AlreadyAttested.selector, SYSTEM, TODAY - 1));
+        vm.expectRevert(abi.encodeWithSelector(MentariV2Core.AlreadyAttested.selector, SYSTEM, TODAY - 1));
         v2.attest(SYSTEM, TODAY - 1, 500, sig);
     }
 
@@ -82,12 +84,19 @@ contract MentariV2AttestTest is MentariV2Base {
     }
 
     function test_constructorChecks() public {
-        vm.expectRevert(MentariV2.ZeroAddress.selector);
-        new MentariV2(address(0), REGISTRY, SUN_X10);
-        vm.expectRevert(MentariV2.EmptyRegistry.selector);
-        new MentariV2(registrar, "", SUN_X10);
-        vm.expectRevert(abi.encodeWithSelector(MentariV2.BadMaxSunHours.selector, uint16(241)));
-        new MentariV2(registrar, REGISTRY, 241);
-        assertEq(v2.registry(), REGISTRY);
+        vm.expectRevert(MentariV2Core.ZeroAddress.selector);
+        new MentariV2(address(0), guard, NATIVE_CHAIN, REGISTRY, SUN_X10);
+        vm.expectRevert(MentariV2Core.ZeroAddress.selector);
+        new MentariV2(registrar, QoreChainHybridHolderGuard(address(0)), NATIVE_CHAIN, REGISTRY, SUN_X10);
+        vm.expectRevert(MentariV2Core.EmptyText.selector);
+        new MentariV2(registrar, guard, NATIVE_CHAIN, "", SUN_X10);
+        vm.expectRevert(MentariV2Core.EmptyText.selector);
+        new MentariV2(registrar, guard, "", REGISTRY, SUN_X10);
+        vm.expectRevert(abi.encodeWithSelector(MentariV2Core.BadMaxSunHours.selector, uint16(241)));
+        new MentariV2(registrar, guard, NATIVE_CHAIN, REGISTRY, 241);
+        assertEq(v2.nativeTarget(), REGISTRY);
+        assertEq(v2.nativeChainId(), NATIVE_CHAIN);
+        assertEq(address(v2.guard()), address(guard));
+        assertEq(guard.owner(), address(0));
     }
 }

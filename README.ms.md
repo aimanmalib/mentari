@@ -47,7 +47,8 @@ Nilai dalam 3 minit, tanpa dompet dan tanpa kunci.
 3. **Jalankan semula.** Dalam klon baharu (Node 22, pnpm), jalankan `pnpm install --frozen-lockfile && pnpm demo`. Ia
    tidak perlukan kunci: ia membaca titik hujung EVM dan REST awam, memadankan setiap persaraan dengan resit Native-nya
    (pengirim, nota, jumlah), menyemak dicetak - dibersara = bekalan dan setiap kes yang direkod, dan keluar 0 hanya bila
-   tiada semakan gagal.
+   tiada semakan gagal. Kemudian CLI QoreChain sendiri (`qore pq status`, `@qorechain/qore-cli`) membaca cara rantai
+   menandatangani setiap tekanan Native yang direkod: hibrid secp256k1 + ML-DSA-87, disahkan.
 
 ### Bukti Cross-VM untuk semakan manual
 

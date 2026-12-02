@@ -43,7 +43,9 @@ Judge it in 3 minutes, with no wallet and no keys.
    [Verify](https://mentari.sasateguh.com/verify), your browser re-checks the meters' ML-DSA-87 signatures read from the chain.
 3. **Re-run.** In a fresh clone (Node 22, pnpm), run `pnpm install --frozen-lockfile && pnpm demo`. It needs no key: it
    reads the public EVM and REST endpoints, matches every retirement to its Native receipt (sender, note, amount),
-   checks minted - retired = supply and each recorded case, and exits 0 only when no check fails.
+   checks minted - retired = supply and each recorded case, and exits 0 only when no check fails. Then QoreChain's
+   own CLI (`qore pq status`, `@qorechain/qore-cli`) reads how the chain signed each recorded Native press: hybrid
+   secp256k1 + ML-DSA-87, verified.
 
 ### Cross-VM evidence for the manual check
 
@@ -179,6 +181,7 @@ This is what the code uses, and where.
 | `@qorechain/qorex-types` | 0.1.0 (pinned) | [`web/src/wallet/useWalletActions.ts`](web/src/wallet/useWalletActions.ts): `qorexSignAndBroadcast`, so the wallet path retires through the Native lane |
 | `@qorechain/qorex-wallet-mock` | 0.1.0 (pinned, tests and `pnpm wallet-run`) | [`web/e2e/wallet.e2e.ts`](web/e2e/wallet.e2e.ts): QoreX in the browser tests; [`scripts/wallet-run.ts`](scripts/wallet-run.ts): the same path on the testnet |
 | `@qorechain/pqc` | 0.2.3 (pinned) | [`web/src/data/pqCheck.ts`](web/src/data/pqCheck.ts): `mldsa87.verify` re-checks the meters' ML-DSA-87 signatures in your browser on the Verify page; [`web/src/components/ForgeDemo.tsx`](web/src/components/ForgeDemo.tsx): `mldsa87.keygen` and `sign` make the forger's key in "Forge a meter reading" |
+| `@qorechain/qore-cli` | 0.1.1 (pinned) | [`scripts/pq-status.ts`](scripts/pq-status.ts) (`pnpm pq-status`, the last step of `pnpm demo`): `qore pq status <hash>` on every Native press in [`live.json`](evidence/live.json), which must report the hybrid tier with one PQC layer and a verified signature |
 | `@qorechain/qorescan` | 0.1.0 (pinned, dev) | [`scripts/cbom.sh`](scripts/cbom.sh) (`pnpm cbom`): the CycloneDX CBOM in [`docs/cbom/`](docs/cbom/README.md) of the contracts, the site's TLS and the PQC keys of all 9 Mentari accounts; CI runs it on every push as a step that cannot fail the build |
 
 ### The two Solidity PQC features, for a check by hand

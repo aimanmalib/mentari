@@ -187,6 +187,9 @@ importers:
 
   scripts:
     dependencies:
+      '@qorechain/qore-cli':
+        specifier: 0.1.1
+        version: 0.1.1
       '@qorechain/qorex-wallet-mock':
         specifier: 0.1.0
         version: 0.1.0(bufferutil@4.2.0)(typescript@7.0.2)(utf-8-validate@5.0.10)(zod@4.6.7)
@@ -776,6 +779,11 @@ packages:
   '@qorechain/pqc@0.2.3':
     resolution: {integrity: sha512-YLzcfwkeq9mCyTcFf/BQFB7dsNIkyFcUluByp1zrJ7SRAkPj8cwPmv7jtw5Xeh7K80FgwzlvtBeZb/dzzknWZA==}
     engines: {node: '>=18'}
+
+  '@qorechain/qore-cli@0.1.1':
+    resolution: {integrity: sha512-2omWPHwtI/ouOGDKz1aFSJTVFYQZpm4aO5NfONQAEjJEc9JWcFUDdbYESLOYPG+6gNYvT6dH4AfuxgMvupLohg==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@qorechain/qorescan@0.1.0':
     resolution: {integrity: sha512-PIewGe1NoeqggtGrsQ0rOOyWn4vnUoBVZpMlSZnb/udBlbCvyWDwDZ41QvBu6B6+9SYKPGnTpjOmGk11hyipIg==}
@@ -4052,6 +4060,13 @@ snapshots:
     dependencies:
       '@noble/hashes': 2.4.0
       '@noble/post-quantum': 0.7.1
+
+  '@qorechain/qore-cli@0.1.1':
+    dependencies:
+      '@noble/hashes': 2.4.0
+      '@qorechain/qoresign': 0.1.0
+      '@scure/bip39': 2.4.0
+      zod: 4.6.7
 
   '@qorechain/qorescan@0.1.0': {}
 

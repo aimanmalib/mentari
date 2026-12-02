@@ -13,11 +13,13 @@
     "bank-fee": "tsx bank-fee.ts",
     "wallet-run": "tsx wallet-run.ts",
     "verify": "tsx verify.ts",
+    "pq-status": "tsx pq-status.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
     "classic-k-key": "tsx classic-k-key.ts"
   },
   "dependencies": {
+    "@qorechain/qore-cli": "0.1.1",
     "@qorechain/qorex-wallet-mock": "0.1.0",
     "@qorechain/sdk": "0.14.0",
     "viem": "2.57.20"

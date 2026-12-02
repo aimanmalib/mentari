@@ -102,7 +102,7 @@ ran being undone when the contract call after it reverts ([decision 0041](docs/d
 | Works as described | 25 % | [Try it](https://mentari.sasateguh.com/try) on the live site; [`pnpm demo`](#check-it-in-3-steps) and [`verify.json`](evidence/verify.json) (123 of 123); the presses in [`live.json`](evidence/live.json); the [proof table](#proof-on-testnet) |
 | QoreChain tech usage, verified in the repo and on chain | 25 % | [Kits and network features](#kits-and-network-features): the bridge, `pqcVerify`, `pqcKeyStatus`, `MsgCrossVMCall`, `@qorechain/sdk`, QoreX; a bank transfer and a contract call in one transaction (case J); the qor1 addresses in the [track table](#cross-vm-track-requirements-and-where-they-are-met) |
 | Post-quantum correctness and security | 20 % | [Try to steal it](#try-to-steal-it-yourself): press it live, the chain refuses the classical key and the contract refuses a valid ML-DSA-87 signature from the wrong key; [What is signed, and where](#post-quantum-what-is-signed-and-where); cases I and [K](#case-k-five-actions-with-the-classical-key-alone); [Verify](https://mentari.sasateguh.com/verify) re-checks ML-DSA-87 in your browser; [`docs/threat-model.md`](docs/threat-model.md) |
-| Originality | 15 % | [What I found](#what-i-found-a-native-account-can-run-the-evm-contract); [`docs/findings.md`](docs/findings.md) |
+| Originality | 15 % | [What is new here](#what-is-new-here-next-to-the-workshop-example), next to the workshop example; [What I found](#what-i-found-a-native-account-can-run-the-evm-contract); [`docs/findings.md`](docs/findings.md); [`docs/rec-fields.md`](docs/rec-fields.md) |
 | Clarity, UX and documentation | 15 % | This file and [README.ms.md](README.ms.md); the site in English and Malay; [`docs/architecture.md`](docs/architecture.md); 47 [decision records](docs/decisions/), each with how to undo it; [`AI_USAGE.md`](AI_USAGE.md) |
 
 ## What I found: a Native account can run the EVM contract
@@ -116,6 +116,42 @@ certificates and the bridge wrote the receipt on the Native ledger, in the same 
 Every "Retire now" on the site now goes this way, for example
 [`922C6AF2…`](https://explore.qore.network/tx/922C6AF21D20019EB82E332396DA3EC9E696B3BFFF0B6011BA2BFE0415D3F946).
 Details and what I did not test: [`docs/findings.md`](docs/findings.md).
+
+## What is new here, next to the workshop example
+
+Mentari starts from the fest's workshop 3 example
+([`workshop-3/02-cross-vm`](https://github.com/qorechain/build-before-qday/tree/main/workshop-3/02-cross-vm)): an EVM
+contract that writes a receipt into the shared `qday-receipts` book in the same transaction, with the same four
+outcomes (it works, the EVM side reverts, the Native side refuses, the target is not approved). Cases A to D are those
+four. The receipts book is the workshop's, and other entries write to it too. What Mentari adds on top:
+
+- **Certificates come only from signed meter readings.** Each reading is signed with ML-DSA-87 and checked by the
+  `pqcVerify` precompile before anything is minted. [Forge a reading](https://mentari.sasateguh.com/try#forge) shows
+  the contract refusing a valid signature from the wrong key.
+- **Certificates move only to accounts with a registered, proven ML-DSA-87 key** (`pqcKeyStatus`).
+- **Every action on the site runs Native to EVM**, as one hybrid-signed `MsgCrossVMCall` with no EVM window open. The
+  workshop sends from the EVM side through a window. The docs listed this direction as not yet tested
+  ([what I found](#what-i-found-a-native-account-can-run-the-evm-contract)); Haven Ledger, another Cross-VM entry,
+  now uses the route and credits this case ([`docs/findings.md`](docs/findings.md)).
+- **A bank payment and the retirement in one Native transaction**, both or neither (cases J and J2).
+- **Attacks you can press**: [try to steal it](#try-to-steal-it-yourself) with the classical key alone, and forge a
+  meter reading.
+- **The personal fields stay sealed.** Site owner and address are encrypted with ML-KEM-1024 to the registrar's
+  on-chain key, with only a hash on chain ([sealed site details](#site-details-sealed-to-the-registrar)).
+- **Fields lined up with a real registry**: [`docs/rec-fields.md`](docs/rec-fields.md) maps each certificate field to
+  the I-REC(E) standard that Malaysia's mGATS uses, with sources, including what Mentari leaves out.
+
+### Used by another project
+
+[Imbang](https://imbang.sasateguh.com), another project of mine in this fest, retires Mentari certificates by calling
+Mentari's deployed contract: its agent account `0x819Ebb9F7c1b21E2ac3A27E3AB63E5C89dD9714e` holds
+retirements 34, 35 and 36 (500 Wh each, Native receipts 119 to 121), from
+`0x1ebbeb0c9fa94e3bffa31a9d4473f014ee3f6150efd54eb0e222b39192adfdca` (block 11143831),
+`0x176fff58c0095974ff1556a7923f2a2d1419b7b74e405028de380a88d6a70fb0` (block 11143894) and
+`0xe4c91851e5fe6801ae1d518d1439b6a068259d799a41a40d12ec2c75e60182ef` (block 11144620). Anyone can read them with
+`retirement(34)` to `retirement(36)`. Imbang's own check refuses to close a payment until the Mentari retirement it names
+belongs to its agent and matches the paid watt-hours. It is the same author, so it shows the contract is usable from
+outside this repository, not that a stranger adopted it.
 
 ## How it works
 

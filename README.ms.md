@@ -105,7 +105,7 @@ panggilan kontrak selepasnya berbalik ([keputusan 0041](docs/decisions/0041-bank
 | Works as described | 25 % | [Try it](https://mentari.sasateguh.com/try) di laman hidup; [`pnpm demo`](#semak-dalam-3-langkah) dan [`verify.json`](evidence/verify.json) (123 daripada 123); tekanan dalam [`live.json`](evidence/live.json); [jadual bukti](#bukti-di-testnet) |
 | QoreChain tech usage, verified in the repo and on chain | 25 % | [Kit dan ciri rangkaian](README.md#kits-and-network-features) (dalam bahasa Inggeris): jambatan, `pqcVerify`, `pqcKeyStatus`, `MsgCrossVMCall`, `@qorechain/sdk`, QoreX; pindahan bank dan panggilan kontrak dalam satu transaksi (kes J); alamat qor1 dalam [jadual trek](#keperluan-trek-cross-vm-dan-di-mana-ia-dipenuhi) |
 | Post-quantum correctness and security | 20 % | [Cuba curi sendiri](#cuba-curi-sendiri): tekan secara langsung, rantaian menolak kunci klasik dan kontrak menolak tandatangan ML-DSA-87 yang sah daripada kunci yang salah; [Apa ditandatangani, dan di mana](#pasca-kuantum-apa-ditandatangani-dan-di-mana); kes I dan [K](#kes-k-lima-tindakan-dengan-kunci-klasik-sahaja); [Verify](https://mentari.sasateguh.com/verify) menyemak semula ML-DSA-87 dalam pelayar anda; [`docs/threat-model.md`](docs/threat-model.md) |
-| Originality | 15 % | [Apa yang saya temui](#apa-yang-saya-temui-akaun-native-boleh-menjalankan-kontrak-evm); [`docs/findings.md`](docs/findings.md) |
+| Originality | 15 % | [Apa yang baharu](#apa-yang-baharu-berbanding-contoh-bengkel), berbanding contoh bengkel; [Apa yang saya temui](#apa-yang-saya-temui-akaun-native-boleh-menjalankan-kontrak-evm); [`docs/findings.md`](docs/findings.md); [`docs/rec-fields.md`](docs/rec-fields.md) |
 | Clarity, UX and documentation | 15 % | Fail ini dan [README.md](README.md); laman dalam bahasa Inggeris dan Melayu; [`docs/architecture.md`](docs/architecture.md); 47 [rekod keputusan](docs/decisions/), setiap satu dengan cara mengundurnya; [`AI_USAGE.md`](AI_USAGE.md) |
 
 ## Apa yang saya temui: akaun Native boleh menjalankan kontrak EVM
@@ -119,6 +119,41 @@ Kontrak membakar sijil dan jambatan menulis resit di lejar Native, dalam transak
 Setiap "Retire now" di laman kini melalui jalan ini, contohnya
 [`922C6AF2…`](https://explore.qore.network/tx/922C6AF21D20019EB82E332396DA3EC9E696B3BFFF0B6011BA2BFE0415D3F946).
 Butiran dan apa yang tidak saya uji: [`docs/findings.md`](docs/findings.md) (dalam bahasa Inggeris).
+
+## Apa yang baharu, berbanding contoh bengkel
+
+Mentari bermula daripada contoh bengkel 3 fest
+([`workshop-3/02-cross-vm`](https://github.com/qorechain/build-before-qday/tree/main/workshop-3/02-cross-vm)): kontrak EVM
+yang menulis resit ke dalam buku kongsi `qday-receipts` dalam transaksi yang sama, dengan empat hasil yang sama (berjaya,
+sisi EVM berbalik, sisi Native menolak, sasaran tidak diluluskan). Kes A hingga D ialah empat itu. Buku resit itu milik
+bengkel, dan entri lain juga menulis kepadanya. Apa yang Mentari tambah:
+
+- **Sijil hanya datang daripada bacaan meter bertandatangan.** Setiap bacaan ditandatangani ML-DSA-87 dan disemak
+  precompile `pqcVerify` sebelum apa-apa dicetak. [Palsukan bacaan](https://mentari.sasateguh.com/try#forge) menunjukkan
+  kontrak menolak tandatangan sah daripada kunci yang salah.
+- **Sijil hanya berpindah ke akaun yang ada kunci ML-DSA-87 berdaftar dan terbukti** (`pqcKeyStatus`).
+- **Setiap tindakan di laman berjalan dari Native ke EVM**, sebagai satu `MsgCrossVMCall` bertandatangan hibrid tanpa
+  tetingkap EVM. Bengkel menghantar dari sisi EVM melalui tetingkap. Dokumen menyenaraikan arah ini sebagai belum diuji
+  ([apa yang saya temui](#apa-yang-saya-temui-akaun-native-boleh-menjalankan-kontrak-evm)); Haven Ledger, entri Cross-VM
+  lain, kini memakai laluan ini dan memberi kredit kepada kes ini ([`docs/findings.md`](docs/findings.md)).
+- **Bayaran bank dan persaraan dalam satu transaksi Native**, kedua-duanya atau tiada (kes J dan J2).
+- **Serangan yang boleh ditekan**: [cuba curi](#cuba-curi-sendiri) dengan kunci klasik sahaja, dan palsukan bacaan meter.
+- **Medan peribadi kekal dimeterai.** Pemilik dan alamat tapak disulitkan dengan ML-KEM-1024 kepada kunci pendaftar di
+  rantaian, hanya cincangan di rantaian ([butiran tapak dimeterai](#butiran-tapak-dimeterai-kepada-pendaftar)).
+- **Medan dipadankan dengan daftar sebenar**: [`docs/rec-fields.md`](docs/rec-fields.md) memetakan setiap medan sijil
+  kepada piawai I-REC(E) yang digunakan mGATS Malaysia, bersama sumber, termasuk apa yang Mentari tinggalkan.
+
+### Digunakan oleh projek lain
+
+[Imbang](https://imbang.sasateguh.com), projek saya yang lain dalam fest ini, membersarakan sijil Mentari dengan memanggil
+kontrak Mentari yang sudah dideploy: akaun ejennya `0x819Ebb9F7c1b21E2ac3A27E3AB63E5C89dD9714e` memegang persaraan 34, 35
+dan 36 (500 Wh setiap satu, resit Native 119 hingga 121), dari
+`0x1ebbeb0c9fa94e3bffa31a9d4473f014ee3f6150efd54eb0e222b39192adfdca` (blok 11143831),
+`0x176fff58c0095974ff1556a7923f2a2d1419b7b74e405028de380a88d6a70fb0` (blok 11143894) dan
+`0xe4c91851e5fe6801ae1d518d1439b6a068259d799a41a40d12ec2c75e60182ef` (blok 11144620). Sesiapa boleh membacanya dengan
+`retirement(34)` hingga `retirement(36)`. Semakan Imbang sendiri enggan menutup bayaran sehingga persaraan Mentari yang
+dinamakannya milik ejennya dan sepadan dengan watt-jam yang dibayar. Pengarangnya sama, jadi ia menunjukkan kontrak boleh
+dipakai dari luar repo ini, bukan bahawa orang asing telah menggunakannya.
 
 ## Cara ia berfungsi
 

@@ -20,7 +20,8 @@
     "mcp-check": "tsx mcp-check.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
-    "classic-k-key": "tsx classic-k-key.ts"
+    "classic-k-key": "tsx classic-k-key.ts",
+    "registry": "tsx registry.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",
@@ -30,6 +31,7 @@
     "@qorechain/qoreseal": "0.1.0",
     "@qorechain/qorex-wallet-mock": "0.1.0",
     "@qorechain/sdk": "0.14.0",
+    "cosmjs-types": "0.11.0",
     "viem": "2.57.20"
   }
 }

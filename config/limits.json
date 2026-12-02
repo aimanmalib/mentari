@@ -33,7 +33,7 @@
     "retireMemo": "Try it demo",
     "probeNote": "Try it demo",
     "pay": {
-      "_comment": "Pay and retire (decision 0051): one Native transaction from the demo sender, a MsgSend of uqor to the producer and then Mentari.retire(retireWh, memo). Its twin asks for one Wh more than the sender holds, so the retire reverts and the payment is undone. to must be an account no recurring job sends QOR to.",
+      "_comment": "Pay and retire (decision 0052): one Native transaction from the demo sender, a MsgSend of uqor to the producer and then Mentari.retire(retireWh, memo). Its twin asks for one Wh more than the sender holds, so the retire reverts and the payment is undone. to must be an account no recurring job sends QOR to.",
       "to": "qor1ff9rna233t4tmjuq4fxcwggngme76l2prglrg3",
       "uqor": "10000",
       "memo": "Pay and retire demo"
@@ -54,6 +54,10 @@
     "pageSize": 15,
     "maxPages": 6,
     "cacheSeconds": 120
+  },
+  "summary": {
+    "_comment": "GET /api/summary (decision 0052): the contract's counters and the newest accepted reading, for the home page's first paint. cacheSeconds: how long one read is reused.",
+    "cacheSeconds": 15
   },
   "funds": {
     "_comment": "deploy/selftest.sh (decision 0040): one warning when this account holds less than warnQor whole QOR. A press costs 0.12 to 0.45 QOR (measured 2 Dec 2026: grant 0.12, retire 0.195, each failure case 0.225). demo.minSenderBalanceQor closes the buttons before the sender falls below 120 QOR; pnpm fund tops it up to funding.targetsQor (decision 0049). deploy/funds.sh keeps its own lower line in config/app.json funding.lowBalanceQor.",

@@ -41,6 +41,8 @@ export interface ServerConfig {
   explorer: { txTemplate: string; cacheSeconds: number; receiptsBook: string };
   /** `/api/readings` (decision 0037): the contract whose `attest` calls are listed, and how many, how often. */
   readings: Omit<ReadingsConfig, "restOrigin">;
+  /** `/api/summary` (decision 0052): how long the counters are reused. */
+  summary: { cacheSeconds: number };
   /** The demo video copy this server serves (`web.links.videoCopy` + `web.videoCopyFile` of `config/app.json`, decision 0032). */
   videoCopy: VideoCopyConfig;
   /** The live classical-key drill (`classicK` of `config/app.json` with the Native lane gas limits, decision 0044). */
@@ -188,7 +190,7 @@ function demoChain(
   };
 }
 
-/** `demo.pay` of config/limits.json: the payee (`qor1…`), the amount in uqor and the retirement memo (decision 0051). */
+/** `demo.pay` of config/limits.json: the payee (`qor1…`), the amount in uqor and the retirement memo (decision 0052). */
 function payConfig(v: unknown): { to: string; uqor: string; memo: string } {
   const p = obj(v, "config/limits.json demo.pay");
   const to = str(p.to, "demo.pay.to");
@@ -293,6 +295,7 @@ export function loadServerConfig(dir: string = CONFIG_DIR): ServerConfig {
     nativeRoute: nativeRoute(app, network, rest.origin),
     explorer: explorerLinks(app, limits),
     readings: readingsConfig(app, limits),
+    summary: { cacheSeconds: posInt(obj(limits.summary, "config/limits.json summary").cacheSeconds, "summary.cacheSeconds") },
     videoCopy: videoCopy(app),
     steal: stealConfig(app),
   };

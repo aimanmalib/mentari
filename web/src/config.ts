@@ -27,6 +27,10 @@ export interface SiteConfig {
   demoApi: string;
   /** This server's list of the newest accepted meter readings (decision 0037). */
   readingsApi: string;
+  /** This server's cached counters and newest reading, for the home page's first paint (decision 0052). */
+  summaryApi: string;
+  /** UTC time the daily meter run signs the finished day (config/meter.json `daily.runAtUtc`). */
+  meterRunAtUtc: string;
   /** Watt-hours the "Retire now" button retires (config/limits.json `demo.retireWh`). */
   demoRetireWh: number;
   /** Watt-hours the demo account sends to a visitor's wallet (config/limits.json `demo.grantWh`). */
@@ -86,6 +90,8 @@ export const siteConfig: SiteConfig = {
   retirementsPageSize: app.web.retirementsPageSize,
   demoApi: app.web.demoApi,
   readingsApi: app.web.readingsApi,
+  summaryApi: app.web.summaryApi,
+  meterRunAtUtc: meter.daily.runAtUtc,
   demoRetireWh: limits.demo.retireWh,
   demoGrantWh: limits.demo.grantWh,
   wallet: app.web.wallet,

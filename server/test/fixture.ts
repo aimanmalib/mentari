@@ -61,6 +61,7 @@ export function testConfig(over: Partial<ServerConfig["lcd"]> = {}): ServerConfi
     },
     explorer: { txTemplate: "https://explorer.example.test/tx/{hash}", cacheSeconds: 600, receiptsBook: "qor1booktest" },
     readings: { contract: "0xF5cb2c6048a7CE8c5A7ACcc66eB8efc33942a448", max: 2, pageSize: 2, maxPages: 3, cacheSeconds: 60 },
+    summary: { cacheSeconds: 15 },
     videoCopy: { path: "/video/demo.mp4", bytes: VIDEO_BYTES.length, sha256: "ab".repeat(32), cacheSeconds: 600 },
     steal: stealConfig(),
   };

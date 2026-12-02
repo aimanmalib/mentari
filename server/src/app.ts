@@ -7,6 +7,7 @@ import { CidrSet, clientIp, type ClientIpRules } from "./ip.js";
 import { LCD_MOUNT, type LcdProxy } from "./lcd.js";
 import { READINGS_MOUNT, type Readings } from "./readings.js";
 import type { StaticSite } from "./static.js";
+import { SUMMARY_MOUNT, type Summary } from "./summary.js";
 import type { VideoCopy } from "./video.js";
 
 const SECURITY_HEADERS: Record<string, string> = {
@@ -21,6 +22,7 @@ export interface AppParts {
   explorer: ExplorerLinks;
   demo: DemoApi;
   readings: Readings;
+  summary?: Summary | undefined;
   site: StaticSite;
   video: VideoCopy;
 }
@@ -49,6 +51,7 @@ export async function route(info: RequestInfo, parts: AppParts): Promise<Reply> 
   if (isMount(url, RECEIPT_MOUNT)) return parts.explorer.handleReceipt(method, url);
   if (isMount(url, DEMO_MOUNT)) return parts.demo.handle(info);
   if (url === READINGS_MOUNT || url.startsWith(`${READINGS_MOUNT}?`)) return parts.readings.handle(method);
+  if (parts.summary && (url === SUMMARY_MOUNT || url.startsWith(`${SUMMARY_MOUNT}?`))) return parts.summary.handle(method);
   if (isMount(url, "/api")) return notFound();
   if (parts.video.matches(url)) return parts.video.handle(method, info.range);
   return parts.site.handle(method, url);

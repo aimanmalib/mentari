@@ -9,11 +9,11 @@ import { useI18n } from "../i18n/I18n.js";
 /** The home page: the claim, one action and the live ledgers, the video, the problem, the live registry as proof, then how it works and plain answers. */
 export function Registry() {
   const { t } = useI18n();
-  const { state, reload } = useRegistry();
+  const { state, reload, summary } = useRegistry();
   const snap = state.status === "loading" ? null : state.snapshot;
   return (
     <>
-      <HomeHero state={state} />
+      <HomeHero state={state} summary={summary} />
       <Poster />
       <HomeProblem />
       <section className="proof" aria-labelledby="proof-title">
@@ -25,7 +25,7 @@ export function Registry() {
             {snap && <SourceNotice source={snap.source} readAt={snap.readAt} />}
           </div>
         </div>
-        <LedgerSeam state={state} onRetry={reload} />
+        <LedgerSeam state={state} onRetry={reload} summary={summary} />
         <LatestProof snapshot={snap} />
       </section>
       <HomeSteps />

@@ -12,6 +12,8 @@ import { Readings } from "./readings.js";
 import { DailyMeter } from "./meter/daily.js";
 import { liveMeterJob } from "./meter/live.js";
 import { StaticSite } from "./static.js";
+import { contractCounters, Summary } from "./summary.js";
+import { publicClient } from "../../scripts/src/rpc.js";
 import { VideoCopy } from "./video.js";
 
 const cfg = loadServerConfig();
@@ -51,9 +53,17 @@ const demo = new DemoApi(cfg.demo, demoChain, undefined, undefined, steal);
 const lcd = new LcdProxy(cfg);
 const explorer = new ExplorerLinks({ ...cfg.explorer, restOrigin: cfg.restOrigin }, lcd);
 const readings = new Readings({ ...cfg.readings, restOrigin: cfg.restOrigin }, lcd);
+// Counters and the newest reading for the home page's first paint (decision 0052); off until the contract is set.
+const summary = cfg.demoChain.mentari
+  ? new Summary(cfg.summary, {
+      counters: contractCounters(publicClient(cfg.demoChain.evmRpc, cfg.demoChain.evmChainId), cfg.demoChain.mentari),
+      newestReading: () => readings.newest(),
+    })
+  : undefined;
+void summary?.value().catch(() => undefined);
 // The demo video copy is read from a read-only folder outside the image (decision 0032).
 const video = new VideoCopy(cfg.videoCopy, process.env.MENTARI_VIDEO_DIR);
-const server = createServer(createHandler({ cfg, lcd, explorer, demo, readings, site: new StaticSite(webDist), video }));
+const server = createServer(createHandler({ cfg, lcd, explorer, demo, readings, summary, site: new StaticSite(webDist), video }));
 server.listen(port, host, () => {
   console.log(`mentari server on http://${host}:${port} (site ${webDist})`);
 });

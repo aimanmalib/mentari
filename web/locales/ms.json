@@ -50,7 +50,8 @@
       "missing-receipt": "tiada resit",
       "wrong-sender": "resit dari pengirim lain",
       "wrong-note": "nota tidak sepadan"
-    }
+    },
+    "early": "Angka seperti yang dibaca laman ini pada {time} UTC. Pelayar anda sedang menyemak kedua-dua lejar."
   },
   "home": {
     "cta": "Persarakan {wh} Wh sekarang",
@@ -108,7 +109,11 @@
     "frameLabel": "Dua lejar, dibaca dari testnet sekarang",
     "frameCaption": "Dibaca dari testnet setiap kali halaman dimuatkan.",
     "problemTitle": "Masalahnya",
-    "problem": "Sijil solar hanya bernilai jika digunakan sekali. Apabila sijil berada pada satu lejar dan bukti penggunaannya pada lejar lain, pembeli tidak dapat melihat sama ada kedua-duanya masih sepakat."
+    "problem": "Sijil solar hanya bernilai jika digunakan sekali. Apabila sijil berada pada satu lejar dan bukti penggunaannya pada lejar lain, pembeli tidak dapat melihat sama ada kedua-duanya masih sepakat.",
+    "stripEarly": "{n} persaraan (bacaan terakhir laman ini) · menyemak kedua-dua lejar",
+    "pulse": "Meter masih berjalan: bacaan terbaharu, sistem {system} untuk {date}, mencetak {wh} Wh di blok {block}. Yang seterusnya ditandatangani pada {time} UTC.",
+    "pulseLink": "Transaksi Native-nya",
+    "pulseLabel": "Buka transaksi Native bacaan meter yang dicetak di blok {block}"
   },
   "systems": {
     "title": "Sistem solar",

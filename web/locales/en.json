@@ -50,7 +50,8 @@
       "missing-receipt": "no receipt",
       "wrong-sender": "receipt from another sender",
       "wrong-note": "note does not match"
-    }
+    },
+    "early": "Numbers as this site read them at {time} UTC. Your browser is checking both ledgers now."
   },
   "home": {
     "cta": "Retire {wh} Wh now",
@@ -108,7 +109,11 @@
     "frameLabel": "The two ledgers, read from the testnet now",
     "frameCaption": "Read from the testnet when the page loads.",
     "problemTitle": "The problem",
-    "problem": "A solar certificate is worth something only if it is used once. When the certificate sits on one ledger and the proof that it was used sits on another, a buyer cannot see whether the two still agree."
+    "problem": "A solar certificate is worth something only if it is used once. When the certificate sits on one ledger and the proof that it was used sits on another, a buyer cannot see whether the two still agree.",
+    "stripEarly": "{n} retirements (this site's last reading) · checking both ledgers",
+    "pulse": "Meters still running: the newest reading, system {system} for {date}, minted {wh} Wh at block {block}. The next is signed at {time} UTC.",
+    "pulseLink": "Its Native transaction",
+    "pulseLabel": "Open the Native transaction of the meter reading minted at block {block}"
   },
   "systems": {
     "title": "Solar systems",

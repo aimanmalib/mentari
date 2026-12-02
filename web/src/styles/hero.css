@@ -199,3 +199,31 @@
     font-size: 1.125rem;
   }
 }
+
+/* The meters still running, and the site's early numbers while the browser checks (decision 0052). */
+.meter-pulse {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  max-width: 34rem;
+  color: var(--muted);
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+
+.meter-pulse-dot {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--agree);
+  transform: translateY(-0.05rem);
+}
+
+.early-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--step--1);
+  line-height: 1.45;
+}

@@ -1,10 +1,12 @@
 import poster from "../assets/mentari-cover.png";
 import { siteConfig, type SiteConfig } from "../config.js";
 import { pressRequest } from "../data/pressOnOpen.js";
+import type { SiteSummary } from "../data/summary.js";
 import type { RegistryState } from "../data/useRegistry.js";
 import { useI18n } from "../i18n/I18n.js";
 import { Link, navigate, routes } from "../router.js";
 import { HeroLedger, HeroStrip } from "./HeroLedger.js";
+import { MeterPulse } from "./MeterPulse.js";
 
 /**
  * The cover art in a panel frame. With a video link in config it opens the video; without one it is a still. With a
@@ -46,7 +48,7 @@ export function Poster({ video = siteConfig.links.video, copy = siteConfig.video
  * First screen: what Mentari is and who it is for, one action that proves it, and the two ledgers read live (a browser
  * frame on wide screens, one line under the action on a phone). The poster follows the hero on the page.
  */
-export function HomeHero({ state = { status: "loading" } }: { state?: RegistryState }) {
+export function HomeHero({ state = { status: "loading" }, summary = null }: { state?: RegistryState; summary?: SiteSummary | null }) {
   const { t, num } = useI18n();
   const retire = () => navigate(routes.try, { state: pressRequest("retire") });
   return (
@@ -59,8 +61,9 @@ export function HomeHero({ state = { status: "loading" } }: { state?: RegistrySt
           <button type="button" className="hero-cta" onClick={retire}>
             {t("home.cta", { wh: num(siteConfig.demoRetireWh) })}
           </button>
-          <HeroStrip state={state} />
+          <HeroStrip state={state} summary={summary} />
           <p className="hero-cta-sub">{t("home.ctaSub")}</p>
+          <MeterPulse summary={summary} />
           <Link className="hero-how" href={routes.how}>
             {t("home.howLink")}
           </Link>
@@ -69,7 +72,7 @@ export function HomeHero({ state = { status: "loading" } }: { state?: RegistrySt
           </Link>
         </div>
       </div>
-      <HeroLedger state={state} />
+      <HeroLedger state={state} summary={summary} />
     </section>
   );
 }

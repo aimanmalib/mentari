@@ -95,6 +95,11 @@ export class Readings {
     }
   }
 
+  /** The newest accepted reading (for `/api/summary`), or null when the chain lists none. */
+  async newest(): Promise<ReadingTx | null> {
+    return (await this.#list()).readings[0] ?? null;
+  }
+
   /** Reads pages newest first until `max` readings are found, the chain has no more, or `maxPages` is reached. */
   async #list(): Promise<{ readings: ReadingTx[]; complete: boolean }> {
     if (this.#cached && this.#cached.expires > this.#now()) return this.#cached.value;

@@ -6,6 +6,8 @@ import { DemoApi } from "./demo/api.js";
 import { demoSenderAddresses } from "./demo/keys.js";
 import { liveDemoChain, restReceiptsCount } from "./demo/live.js";
 import { liveStealChain } from "./demo/steal.js";
+import { liveV2Chain, noV2Chain } from "./demo/v2demo.js";
+import { loadV2Config } from "../../scripts/src/v2.js";
 import { ExplorerLinks } from "./explorer.js";
 import { LcdProxy } from "./lcd.js";
 import { Readings } from "./readings.js";
@@ -49,7 +51,17 @@ const steal = liveStealChain({
   recipient: demoSenderAddresses(process.env.MENTARI_SECRETS_DIR),
   receipts: restReceiptsCount({ rest: cfg.demoChain.rest, book: cfg.demoChain.receiptsBook, timeoutMs: cfg.demoChain.restTimeoutMs }),
 });
-const demo = new DemoApi(cfg.demo, demoChain, undefined, undefined, steal);
+// The Mentari v2 buttons (decision 0046) send only when config/v2.json demo.enabled is on and the demo sender's key file
+// has its ML-DSA-87 key.
+const v2cfg = loadV2Config();
+const v2 = v2cfg.demo.enabled
+  ? liveV2Chain({
+      cfg: { ...v2cfg.demo, mentariV2: v2cfg.mentariV2, registry: v2cfg.registry, rest: cfg.demoChain.rest, evmRpc: cfg.demoChain.evmRpc, evmChainId: cfg.demoChain.evmChainId },
+      keysDir: process.env.MENTARI_SECRETS_DIR,
+      lane: native.lane,
+    })
+  : noV2Chain;
+const demo = new DemoApi(cfg.demo, demoChain, undefined, undefined, steal, v2);
 const lcd = new LcdProxy(cfg);
 const explorer = new ExplorerLinks({ ...cfg.explorer, restOrigin: cfg.restOrigin }, lcd);
 const readings = new Readings({ ...cfg.readings, restOrigin: cfg.restOrigin }, lcd);

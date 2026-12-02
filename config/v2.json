@@ -19,5 +19,18 @@
     "stockWh": 6000,
     "retireWh": 500,
     "memo": "Mentari v2 proof"
+  },
+  "demo": {
+    "_comment": "The two v2 buttons on Try it (server/src/demo/v2demo.ts). enabled stays false until the registry is allowlisted, bound and the proofs are recorded.",
+    "enabled": false,
+    "systems": [
+      1,
+      2,
+      3
+    ],
+    "gas": 3000000,
+    "retireWh": 500,
+    "memo": "Try it v2",
+    "validitySeconds": 900
   }
 }

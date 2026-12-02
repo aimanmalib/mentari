@@ -22,6 +22,8 @@ export interface V2Config {
   gas: { register: number; attest: number; transfer: number; retire: number };
   /** Certificates the producer gives the buyer before the proofs, and what the proofs retire. */
   proofs: { stockWh: number; retireWh: number; memo: string };
+  /** The v2 buttons on Try it. */
+  demo: { enabled: boolean; systems: number[]; gas: number; retireWh: number; memo: string; validitySeconds: number };
 }
 
 export const V2_JSON = fileURLToPath(new URL("../../config/v2.json", import.meta.url));

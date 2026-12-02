@@ -4,10 +4,12 @@ import type { V2PressResult } from "../../../scripts/src/v2-press.js";
 import { mentariReadAbi } from "./abi.js";
 
 /**
- * Mentari v2 (decision 0047): MentariV2 on the EVM lane and its own Native contract, mentari-registry, which refuses
- * to retire a vintage past what its meter attested. The site shows the recorded proof transactions from
- * `evidence/v2.json` and reads both lanes live. Without that file (v2 not live yet) the section is not shown.
+ * Mentari v2 (decision 0047): two deployments of MentariV2. `registry` writes to Mentari's own Native contract,
+ * mentari-registry, which refuses to retire a vintage past what its meter attested; `receipts` writes to the shared
+ * qday-receipts book and refuses that on the EVM lane. The site shows each deployment's recorded proofs
+ * (`evidence/v2.json`, `evidence/v2-receipts.json`) only once they exist.
  */
+export type V2Target = "registry" | "receipts";
 
 export interface V2Step {
   name: string;
@@ -19,6 +21,10 @@ export interface V2Step {
   day: number;
   accepted: boolean;
   nativeRefusal: string | null;
+  /** The EVM contract's error name when it refused (pnpm v2 prove simulates the call to read it). */
+  evmRefusal: string | null;
+  /** The plain text the holder's key signed, when the step carried a signed message. */
+  signedText: string | null;
   asExpected: boolean;
   cosmosTx: string;
   height: number | null;
@@ -27,7 +33,10 @@ export interface V2Step {
 }
 
 export interface V2Record {
+  target: V2Target;
   mentariV2: string;
+  /** The Native contract the deployment writes to. */
+  nativeTarget: string;
   registry: string;
   registryCodeSha256: string;
   proposals: { store: string; allowlist: string };
@@ -36,7 +45,10 @@ export interface V2Record {
 }
 
 // A glob, unlike an import, builds without the file.
-const recorded = import.meta.glob("../../../evidence/v2.json", { eager: true, import: "default" });
+const recorded: Record<V2Target, unknown> = {
+  registry: Object.values(import.meta.glob("../../../evidence/v2.json", { eager: true, import: "default" }))[0] ?? null,
+  receipts: Object.values(import.meta.glob("../../../evidence/v2-receipts.json", { eager: true, import: "default" }))[0] ?? null,
+};
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
@@ -59,6 +71,8 @@ export function parseV2(raw: unknown): V2Record | null {
         day: isObj(s.args) ? Number(s.args.day ?? 0) : 0,
         accepted: s.accepted === true,
         nativeRefusal: typeof s.native_refusal === "string" ? s.native_refusal : null,
+        evmRefusal: typeof s.evm_refusal === "string" ? s.evm_refusal : null,
+        signedText: typeof s.signed_text === "string" ? s.signed_text : null,
         asExpected: s.as_expected === true,
         cosmosTx: s.cosmos_tx,
         height: typeof s.height === "number" ? s.height : null,
@@ -67,9 +81,13 @@ export function parseV2(raw: unknown): V2Record | null {
       },
     ];
   });
-  if (steps.length === 0 || !str(raw.mentariV2) || !str(raw.registry)) return null;
+  const target: V2Target = raw.target === "receipts" ? "receipts" : "registry";
+  const nativeTarget = str(raw.nativeTarget) || str(raw.registry);
+  if (steps.length === 0 || !str(raw.mentariV2) || !nativeTarget) return null;
   return {
+    target,
     mentariV2: str(raw.mentariV2),
+    nativeTarget,
     registry: str(raw.registry),
     registryCodeSha256: str(raw.registryCodeSha256),
     proposals: { store: str(raw.proposals.store), allowlist: str(raw.proposals.allowlist) },
@@ -78,11 +96,15 @@ export function parseV2(raw: unknown): V2Record | null {
   };
 }
 
-export function recordedV2(): V2Record | null {
-  return parseV2(Object.values(recorded)[0] ?? null);
+export function recordedV2(target: V2Target = "registry"): V2Record | null {
+  return parseV2(recorded[target]);
 }
 
-export const v2Addresses = { mentariV2: v2Config.mentariV2, registry: v2Config.registry };
+export const v2Addresses = {
+  registry: v2Config.deployments.registry.address,
+  receipts: v2Config.deployments.receipts.address,
+  guard: v2Config.guard,
+};
 
 export interface LaneTotals {
   minted: bigint;
@@ -136,10 +158,12 @@ const num = (v: unknown): v is number => typeof v === "number" && Number.isFinit
 
 export function parsePress(raw: unknown): V2Press | null {
   if (!isObj(raw) || (raw.kind !== "retire" && raw.kind !== "over") || typeof raw.cosmosTx !== "string") return null;
+  if (raw.target !== "registry" && raw.target !== "receipts") return null;
   const v = raw.vintage;
   const h = raw.holder;
   if (!isObj(v) || !isObj(h) || !num(v.system) || !num(v.day) || !num(v.retiredBefore) || !num(v.retiredAfter) || !num(raw.wh)) return null;
   return {
+    target: raw.target,
     kind: raw.kind,
     accepted: raw.accepted === true,
     asExpected: raw.asExpected === true,
@@ -147,7 +171,10 @@ export function parsePress(raw: unknown): V2Press | null {
     height: num(raw.height) ? raw.height : 0,
     code: num(raw.code) ? raw.code : -1,
     codespace: str(raw.codespace),
+    refusedBy: raw.refusedBy === "native" || raw.refusedBy === "evm" ? raw.refusedBy : null,
     refusal: typeof raw.refusal === "string" ? raw.refusal : null,
+    signedText: str(raw.signedText),
+    receiptId: num(raw.receiptId) ? raw.receiptId : null,
     wh: raw.wh,
     vintage: { system: v.system, day: v.day, minted: num(v.minted) ? v.minted : 0, retiredBefore: v.retiredBefore, retiredAfter: v.retiredAfter },
     holder: { address: str(h.address), before: str(h.before), after: str(h.after) },
@@ -158,11 +185,12 @@ export function parsePress(raw: unknown): V2Press | null {
 export async function runV2(
   f: (url: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<{ json(): Promise<unknown> }>,
   base: string,
+  target: V2Target,
   kind: "retire" | "over",
 ): Promise<V2Outcome> {
   let body: unknown;
   try {
-    const res = await f(`${base}/v2/${kind}`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    const res = await f(`${base}/v2/${target}/${kind}`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
     body = await res.json();
   } catch {
     return { kind: "fallback", reason: "unreachable" };

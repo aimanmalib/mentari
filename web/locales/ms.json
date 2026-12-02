@@ -313,14 +313,22 @@
         "transfer": "Pengeluar menandatangani pemindahan kepada pembeli",
         "retire": "Pembeli mempersarakan daripada satu vintaj",
         "over-retire": "Pembeli meminta lebih daripada baki vintaj",
-        "over-spend": "Pembeli meminta lebih daripada pegangannya"
+        "over-spend": "Pembeli meminta lebih daripada pegangannya",
+        "forged": "Tuntutan ditandatangani dengan kunci ML-DSA-87 yang salah",
+        "direct-write": "Deployer menulis terus ke daftar"
       },
       "accepted": "Diterima",
       "refusedNative": "Ditolak oleh daftar Native: “{why}”. Pembakaran di lajur EVM dibatalkan bersamanya.",
       "refusedEvm": "Ditolak oleh MentariV2 sebelum panggilan jambatan",
       "where": "Disimpan oleh cadangan tadbir urus #{store}, dimasukkan ke senarai benar jambatan oleh #{allowlist}. Daftar",
       "detail": "{wh} Wh daripada sistem {system}, {date}",
-      "detailTransfer": "{wh} Wh"
+      "detailTransfer": "{wh} Wh",
+      "refusedEvmNamed": "Ditolak oleh kontrak EVM: {name}. Tiada apa bergerak."
+    },
+    "v2r": {
+      "title": "Mentari v2: persaraan dibenarkan oleh tandatangan ML-DSA-87 pemegang",
+      "lede": "MentariV2Receipts mengambil tandatangan ML-DSA-87 pemegang, dalam format mesej teks biasa QoreSign, untuk setiap persaraan dan pemindahan, dan menyemaknya dengan pqcVerify; akaun yang menghantar transaksi bukan kuasanya. Setiap persaraan menulis resit ke buku qday-receipts yang dikongsi dalam transaksi yang sama. Buku itu hanya merekod, jadi kontrak sendiri menolak persaraan yang melebihi apa yang meter vintaj itu tandatangani. Siapa boleh memegang sijil ditentukan oleh pengawal pemegang asset-kit yang pemiliknya telah melepaskan pemilikan.",
+      "guard": "pengawal pemegang (tiada pemilik)"
     }
   },
   "tryit": {
@@ -615,7 +623,10 @@
     "overSub": "Satu transaksi Native bertandatangan hibrid. Daftar Native sepatutnya menolaknya.",
     "retireButton": "Persarakan 500 Wh daripada satu vintaj",
     "running": "Menghantar satu transaksi",
-    "acceptedTitle": "Dipersarakan: {wh} Wh, direkod oleh daftar Native",
+    "acceptedTitle": {
+      "registry": "Dipersarakan: {wh} Wh, direkod oleh daftar Native sebagai #{id}",
+      "receipts": "Dipersarakan: {wh} Wh, resit #{id} dalam buku qday-receipts"
+    },
     "refusedTitle": "Ditolak oleh daftar Native. Tiada apa bergerak.",
     "otherTitle": "Ditolak, tetapi bukan oleh daftar (kod {code})",
     "asked": "Diminta {wh} Wh daripada sistem {system}, {date}.",
@@ -623,6 +634,16 @@
     "vintageRetired": "Dipersarakan daripada sistem {system}, {date} (daftar Native)",
     "holderHolds": "Sijil yang dipegang akaun demo (MentariV2)",
     "minted": "Meter vintaj itu menandatangani {wh} Wh kesemuanya.",
-    "noRoom": "Tiada vintaj dan baki yang membenarkan tekanan ini sekarang."
+    "noRoom": "Tiada vintaj dan baki yang membenarkan tekanan ini sekarang.",
+    "refusedEvmTitle": "Ditolak oleh MentariV2 di lajur EVM. Tiada apa bergerak.",
+    "contractSays": "Kata kontrak itu:",
+    "signedSummary": "Apa yang ditandatangani kunci ML-DSA-87",
+    "signedNote": "Format mesej QoreSign: “qorechain-msg-v1|qorechain-diana|”, kemudian teks ini. Kontrak membina bait yang sama dan menyemak tandatangan dengan pqcVerify terhadap kunci yang akaun itu daftarkan di rantaian.",
+    "signed": {
+      "title": "Persarakan dengan tandatangan pasca-kuantum anda",
+      "lede": "Dalam Mentari v2, persaraan dibenarkan oleh tandatangan ML-DSA-87 pemegang, bukan oleh akaun yang menghantar transaksi. Butang ini menandatangani tuntutan 500 Wh dengan kunci ML-DSA-87 akaun demo, dalam format mesej teks biasa yang QoreX paparkan dan tandatangani, lalu menyampaikannya sebagai satu transaksi Native bertandatangan hibrid tanpa EVM window. MentariV2Receipts menyemak tandatangan dengan pqcVerify, membakar sijil dan menulis resit ke buku qday-receipts dalam transaksi yang sama.",
+      "button": "Persarakan 500 Wh dengan tandatangan ML-DSA-87",
+      "buttonSub": "Satu transaksi Native bertandatangan hibrid. Tandatangan itulah kuasanya."
+    }
   }
 }

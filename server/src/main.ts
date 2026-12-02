@@ -54,14 +54,24 @@ const steal = liveStealChain({
 // The Mentari v2 buttons (decision 0047) send only when config/v2.json demo.enabled is on and the demo sender's key file
 // has its ML-DSA-87 key.
 const v2cfg = loadV2Config();
-const v2 = v2cfg.demo.enabled
-  ? liveV2Chain({
-      cfg: { ...v2cfg.demo, mentariV2: v2cfg.mentariV2, registry: v2cfg.registry, rest: cfg.demoChain.rest, evmRpc: cfg.demoChain.evmRpc, evmChainId: cfg.demoChain.evmChainId },
-      keysDir: process.env.MENTARI_SECRETS_DIR,
-      lane: native.lane,
-    })
-  : noV2Chain;
-const demo = new DemoApi(cfg.demo, demoChain, undefined, undefined, steal, v2);
+const v2Chain = (target: "registry" | "receipts") =>
+  v2cfg.demo.enabled[target]
+    ? liveV2Chain({
+        cfg: {
+          ...v2cfg.demo,
+          target,
+          mentariV2: v2cfg.deployments[target].address,
+          nativeChainId: v2cfg.nativeChainId,
+          firstDay: v2cfg.firstDay,
+          rest: cfg.demoChain.rest,
+          evmRpc: cfg.demoChain.evmRpc,
+          evmChainId: cfg.demoChain.evmChainId,
+        },
+        keysDir: process.env.MENTARI_SECRETS_DIR,
+        lane: native.lane,
+      })
+    : noV2Chain;
+const demo = new DemoApi(cfg.demo, demoChain, undefined, undefined, steal, { registry: v2Chain("registry"), receipts: v2Chain("receipts") });
 const lcd = new LcdProxy(cfg);
 const explorer = new ExplorerLinks({ ...cfg.explorer, restOrigin: cfg.restOrigin }, lcd);
 const readings = new Readings({ ...cfg.readings, restOrigin: cfg.restOrigin }, lcd);

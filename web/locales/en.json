@@ -313,14 +313,22 @@
         "transfer": "The producer signs a transfer to the buyer",
         "retire": "The buyer retires against one vintage",
         "over-retire": "The buyer asks for more than the vintage has left",
-        "over-spend": "The buyer asks for more than they hold"
+        "over-spend": "The buyer asks for more than they hold",
+        "forged": "A claim signed with the wrong ML-DSA-87 key",
+        "direct-write": "The deployer writes to the registry directly"
       },
       "accepted": "Accepted",
       "refusedNative": "Refused by the Native registry: “{why}”. The burn on the EVM lane was undone with it.",
       "refusedEvm": "Refused by MentariV2 before the bridge call",
       "where": "Stored by governance proposal #{store}, put on the bridge allowlist by #{allowlist}. Registry",
       "detail": "{wh} Wh against system {system}, {date}",
-      "detailTransfer": "{wh} Wh"
+      "detailTransfer": "{wh} Wh",
+      "refusedEvmNamed": "Refused by the EVM contract: {name}. Nothing moved."
+    },
+    "v2r": {
+      "title": "Mentari v2: retirements authorised by the holder's ML-DSA-87 signature",
+      "lede": "MentariV2Receipts takes the holder's ML-DSA-87 signature, in QoreSign's plain-text message format, for every retirement and transfer, and checks it with pqcVerify; the account that sends the transaction is not the authority. Each retirement writes a receipt to the shared qday-receipts book in the same transaction. The book only records, so the contract refuses to retire a vintage past what its meter signed for. Who may hold certificates is decided by an asset-kit holder guard whose owner renounced ownership.",
+      "guard": "holder guard (no owner)"
     }
   },
   "tryit": {
@@ -615,7 +623,10 @@
     "overSub": "One hybrid-signed Native transaction. The Native registry should refuse it.",
     "retireButton": "Retire 500 Wh against one vintage",
     "running": "Sending one transaction",
-    "acceptedTitle": "Retired: {wh} Wh, recorded by the Native registry",
+    "acceptedTitle": {
+      "registry": "Retired: {wh} Wh, recorded by the Native registry as #{id}",
+      "receipts": "Retired: {wh} Wh, receipt #{id} in the qday-receipts book"
+    },
     "refusedTitle": "Refused by the Native registry. Nothing moved.",
     "otherTitle": "Refused, but not by the registry (code {code})",
     "asked": "Asked for {wh} Wh against system {system}, {date}.",
@@ -623,6 +634,16 @@
     "vintageRetired": "Retired from system {system}, {date} (Native registry)",
     "holderHolds": "Certificates the demo account holds (MentariV2)",
     "minted": "That vintage's meter signed for {wh} Wh in all.",
-    "noRoom": "No vintage and balance allow this press right now."
+    "noRoom": "No vintage and balance allow this press right now.",
+    "refusedEvmTitle": "Refused by MentariV2 on the EVM lane. Nothing moved.",
+    "contractSays": "The contract says:",
+    "signedSummary": "What the ML-DSA-87 key signed",
+    "signedNote": "QoreSign's message format: “qorechain-msg-v1|qorechain-diana|”, then this text. The contract builds the same bytes and checks the signature with pqcVerify against the key the account registered on chain.",
+    "signed": {
+      "title": "Retire with your post-quantum signature",
+      "lede": "In Mentari v2 a retirement is authorised by the holder's ML-DSA-87 signature, not by the account that sends the transaction. The button signs a claim for 500 Wh with the demo account's ML-DSA-87 key, in the plain-text message format QoreX shows and signs, and relays it as one hybrid-signed Native transaction with no EVM window. MentariV2Receipts checks the signature with pqcVerify, burns the certificates and writes a receipt to the qday-receipts book in the same transaction.",
+      "button": "Retire 500 Wh with an ML-DSA-87 signature",
+      "buttonSub": "One hybrid-signed Native transaction. The signature is the authority."
+    }
   }
 }

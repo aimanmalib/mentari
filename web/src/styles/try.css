@@ -647,3 +647,19 @@
 .v2-buttons .steal-button {
   max-width: 100%;
 }
+
+/* The text an ML-DSA-87 key signed, shown as it was signed (decision 0047). */
+.v2-signed pre {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-small);
+  background: var(--paper);
+  font: var(--step--1) / 1.5 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.v2-signed summary {
+  cursor: pointer;
+  font-weight: 600;
+}

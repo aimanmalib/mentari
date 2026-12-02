@@ -4,7 +4,7 @@ import { jobOf, txField, type ChainState, type DemoAction, type DemoChain, type 
 import { allJobs, jobStatus } from "./lanes.js";
 import { DemoLimiter, type Refusal } from "./limits.js";
 import { noStealChain, unchanged, type StealChain } from "./steal.js";
-import { noV2Chain, type V2DemoChain, type V2Kind } from "./v2demo.js";
+import { noV2Chain, type V2DemoChain, type V2Kind, type V2PressTarget } from "./v2demo.js";
 
 export const DEMO_MOUNT = "/api/demo";
 
@@ -87,7 +87,7 @@ const STEAL_CASE = "K";
 
 const GRANT_PATH = /^\/grant\/(0x[0-9a-fA-F]{40})$/;
 /** The Mentari v2 buttons (decision 0047): retire against a vintage, or ask for more than it has left. */
-const V2_PATH = /^\/v2\/(retire|over)$/;
+const V2_PATH = /^\/v2\/(registry|receipts)\/(retire|over)$/;
 
 /** True when both ledgers moved the way the case says: one more of each on success, no change on revert. */
 export function asExpected(route: Pick<Route, "expect">, sent: SendResult, before: LedgerCounts, after: LedgerCounts): boolean {
@@ -115,7 +115,7 @@ export class DemoApi {
   readonly #limiter: DemoLimiter;
   readonly #now: () => number;
   readonly #steal: StealChain;
-  readonly #v2: V2DemoChain;
+  readonly #v2: Record<V2PressTarget, V2DemoChain>;
   /** The last chain read for the status route, reused for `statusCacheMs`. */
   #cached: { at: number; state: Promise<ChainState | null> } | undefined;
 
@@ -125,10 +125,10 @@ export class DemoApi {
     limiter: DemoLimiter = new DemoLimiter(limits),
     now: () => number = Date.now,
     steal: StealChain = noStealChain,
-    v2: V2DemoChain = noV2Chain,
+    v2: Partial<Record<V2PressTarget, V2DemoChain>> = {},
   ) {
     this.#steal = steal;
-    this.#v2 = v2;
+    this.#v2 = { registry: v2.registry ?? noV2Chain, receipts: v2.receipts ?? noV2Chain };
     this.#limits = limits;
     this.#chain = chain;
     this.#limiter = limiter;
@@ -145,10 +145,11 @@ export class DemoApi {
       if (req.method !== "POST") return methodNotAllowed("POST");
       return isJson(req.contentType) ? this.#drill(req.ip) : json(415, { error: "send content-type: application/json" });
     }
-    const v2Kind = V2_PATH.exec(path)?.[1] as V2Kind | undefined;
-    if (v2Kind !== undefined) {
+    const v2 = V2_PATH.exec(path);
+    if (v2) {
+      const [, v2Target, v2Kind] = v2 as unknown as [string, V2PressTarget, V2Kind];
       if (req.method !== "POST") return methodNotAllowed("POST");
-      return isJson(req.contentType) ? this.#pressV2(req.ip, v2Kind) : json(415, { error: "send content-type: application/json" });
+      return isJson(req.contentType) ? this.#pressV2(req.ip, v2Target, v2Kind) : json(415, { error: "send content-type: application/json" });
     }
     const grantTo = GRANT_PATH.exec(path)?.[1];
     const route = Object.hasOwn(ROUTES, path) ? ROUTES[path] : undefined;
@@ -215,19 +216,20 @@ export class DemoApi {
   }
 
   /**
-   * `POST /api/demo/v2/retire` and `/v2/over`: one signed retirement through MentariV2 into the Native registry. The
+   * `POST /api/demo/v2/<registry|receipts>/<retire|over>`: one signed retirement through MentariV2 into the Native registry. The
    * answer carries the chain's verdict and, for a refusal, the registry's own words. Same limits as the other buttons;
    * the quota is used only when a transaction is about to be sent.
    */
-  #pressV2(ip: string, kind: V2Kind): Promise<Reply> | Reply {
-    if (!this.#v2.ready()) return refuse("unavailable");
+  #pressV2(ip: string, target: V2PressTarget, kind: V2Kind): Promise<Reply> | Reply {
+    const chain = this.#v2[target];
+    if (!chain.ready()) return refuse("unavailable");
     const start = this.#limiter.tryStart(ip);
     if (!start.ok) return refuse(start.reason, { retryAfterSeconds: start.retryAfterSeconds });
     const { ticket } = start;
     const running = (async (): Promise<Reply> => {
-      const r = await this.#v2.press(kind, () => ticket.commit());
+      const r = await chain.press(kind, () => ticket.commit());
       if (!r) return refuse("no-certificates");
-      return json(200, { ok: true, action: `v2-${kind}`, ...r });
+      return json(200, { ok: true, action: `v2-${target}-${kind}`, ...r });
     })().finally(() => ticket.release());
     return withDeadline(running, this.#limits.timeoutMs, (reason) => refuse(reason));
   }

@@ -80,3 +80,49 @@ describe("v2 helpers", () => {
     expect(registryRefusal("execution reverted: InsufficientBalance")).toBeNull();
   });
 });
+
+describe("receiptsChecks", () => {
+  const CONTRACT = "0xa38b5261c463f581d1d721fe2fd4e73f406fe2dc";
+  const GUARD = "0x1b2c6188fab4fb6f9cb7b115b4e917eeb07f1745";
+  const BOOK = "qor1xjayq5ev55tkzpml9klxwyshr7gdrha0nurha9jhm0f0gdckksgs3gltw8";
+  const HOLDER = "0xA931a4936cAE0B3490DBe1e86484eE09F7567d01";
+  const ev = {
+    mentariV2: CONTRACT,
+    nativeTarget: BOOK,
+    guard: GUARD,
+    steps: [
+      { name: "retire", cosmos_tx: "AA", code: 0, accepted: true },
+      { name: "over-retire", cosmos_tx: "BB", code: 14, accepted: false, evm_refusal: "VintageExhausted" },
+    ],
+  };
+  async function reader(over: Partial<import("../src/v2-verify.js").ReceiptsReader> = {}) {
+    const { evmToQor } = await import("@qorechain/sdk");
+    return {
+      guardOwner: async () => "0x0000000000000000000000000000000000000000",
+      contractGuard: async () => GUARD,
+      nativeTarget: async () => BOOK,
+      evmTotals: async () => ({ minted: 1000n, retired: 500n, supply: 500n, count: 1n }),
+      evmRetirement: async () => ({ holder: HOLDER, system: 1, day: 20786, wh: 500n, receiptId: 130n }),
+      bookReceipt: async () => ({ sender: evmToQor(CONTRACT), note: `MTR2 n=1 v=1/20786 wh=500 by=${HOLDER.toLowerCase()} m=Mentari v2 proof` }),
+      tx: async (h: string) => (h === "AA" ? { code: 0, log: "" } : { code: 14, log: "" }),
+      ...over,
+    };
+  }
+
+  it("passes for a guard with no owner, the book target, matching notes and recorded proofs", async () => {
+    const { receiptsChecks } = await import("../src/v2-verify.js");
+    const checks = await receiptsChecks(await reader(), ev);
+    expect(checks.filter((c) => c.outcome !== "pass")).toEqual([]);
+    expect(checks.map((c) => c.name)).toContain("v2 receipts: retirement 1 has receipt 130 in the book");
+  });
+
+  it("fails on a guard owner, another note, another sender or a different chain answer", async () => {
+    const { receiptsChecks } = await import("../src/v2-verify.js");
+    const failing = async (over: Parameters<typeof reader>[0]) =>
+      (await receiptsChecks(await reader(over), ev)).filter((c) => c.outcome === "fail").map((c) => c.name);
+    expect(await failing({ guardOwner: async () => "0x00000000000000000000000000000000000000aa" })).toContain("v2 receipts: holder guard has no owner");
+    expect(await failing({ bookReceipt: async () => ({ sender: "qor1other", note: "MTR2 n=1" }) })).toContain("v2 receipts: retirement 1 has its receipt in the book");
+    expect(await failing({ evmTotals: async () => ({ minted: 1000n, retired: 500n, supply: 400n, count: 0n }) })).toContain("v2 receipts: minted minus retired equals supply");
+    expect(await failing({ tx: async () => ({ code: 0, log: "" }) })).toContain('v2 receipts: proof "over-retire" ended as recorded');
+  });
+});

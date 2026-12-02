@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
 import { SourceNotice } from "../components/Chrome.js";
 import { EvmWindows } from "../components/EvmWindows.js";
-import { NativeRules } from "../components/NativeRules.js";
+import { NativeRules, ReceiptsRules } from "../components/NativeRules.js";
 import { PqRecheck } from "../components/PqRecheck.js";
 import { VerifyResult } from "../components/VerifyReport.js";
 import { siteConfig } from "../config.js";
@@ -133,6 +133,7 @@ export function Verify() {
           <SealedSites />
         </Suspense>
       )}
+      {siteMode === "live" && <ReceiptsRules />}
       {siteMode === "live" && <NativeRules />}
     </>
   );

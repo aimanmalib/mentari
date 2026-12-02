@@ -40,9 +40,9 @@
     "memo": "Mentari v2 proof"
   },
   "demo": {
-    "_comment": "The v2 buttons on Try it (server/src/demo/v2demo.ts): receipts = «Retire with your post-quantum signature», registry = «Ask for one watt-hour too many». Each target turns on when its proofs are recorded.",
+    "_comment": "The v2 buttons on Try it (server/src/demo/v2demo.ts): receipts = \u00abRetire with your post-quantum signature\u00bb, registry = \u00abAsk for one watt-hour too many\u00bb. Each target turns on when its proofs are recorded.",
     "enabled": {
-      "receipts": false,
+      "receipts": true,
       "registry": false
     },
     "systems": [

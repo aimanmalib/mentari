@@ -77,3 +77,57 @@ export async function v2Checks(r: V2Reader, ev: V2Evidence): Promise<Check[]> {
   }
   return out;
 }
+
+export interface ReceiptsReader {
+  guardOwner(): Promise<string>;
+  contractGuard(): Promise<string>;
+  nativeTarget(): Promise<string>;
+  evmTotals(): Promise<{ minted: bigint; retired: bigint; supply: bigint; count: bigint }>;
+  evmRetirement(n: number): Promise<{ holder: string; system: number; day: number; wh: bigint; receiptId: bigint }>;
+  bookReceipt(id: number): Promise<{ sender: string; note: string } | null>;
+  tx(hash: string): Promise<{ code: number; log: string } | null>;
+}
+
+export interface ReceiptsEvidence {
+  mentariV2: string;
+  nativeTarget: string;
+  guard: string;
+  steps: { name: string; cosmos_tx: string; code: number; accepted: boolean; evm_refusal?: string | null }[];
+}
+
+const rok = (name: string, detail?: string): Check => ({ group: "native", name: `v2 receipts: ${name}`, outcome: "pass", ...(detail ? { detail } : {}) });
+const rbad = (name: string, detail: string): Check => ({ group: "native", name: `v2 receipts: ${name}`, outcome: "fail", detail });
+
+/**
+ * `pnpm verify` checks for MentariV2Receipts: the guard has no owner and is the one the contract asks, the contract writes
+ * to the receipts book, minted minus retired is the supply, every retirement has its receipt in the book written by the
+ * contract with the MTR2 note of that retirement, and each recorded proof ended on chain as evidence/v2-receipts.json says.
+ */
+export async function receiptsChecks(r: ReceiptsReader, ev: ReceiptsEvidence): Promise<Check[]> {
+  const out: Check[] = [];
+  const owner = (await r.guardOwner()).toLowerCase();
+  out.push(owner === "0x0000000000000000000000000000000000000000" ? rok("holder guard has no owner, so nobody can be exempted") : rbad("holder guard has no owner", `owner ${owner}`));
+  const g = (await r.contractGuard()).toLowerCase();
+  out.push(g === ev.guard.toLowerCase() ? rok("contract asks that guard") : rbad("contract asks that guard", g));
+  const t = await r.nativeTarget();
+  out.push(t === ev.nativeTarget ? rok("contract writes to the receipts book", t) : rbad("contract writes to the receipts book", t));
+  const tot = await r.evmTotals();
+  out.push(tot.minted - tot.retired === tot.supply ? rok("minted minus retired equals supply", String(tot.supply)) : rbad("minted minus retired equals supply", `${tot.minted} - ${tot.retired} ≠ ${tot.supply}`));
+  const sender = evmToQor(ev.mentariV2);
+  for (let n = 1; n <= Number(tot.count); n++) {
+    const e = await r.evmRetirement(n);
+    const rc = await r.bookReceipt(Number(e.receiptId));
+    const head = `MTR2 n=${n} v=${e.system}/${e.day} wh=${e.wh} by=${e.holder.toLowerCase()} m=`;
+    const match = rc !== null && rc.sender === sender && rc.note.startsWith(head);
+    out.push(match ? rok(`retirement ${n} has receipt ${e.receiptId} in the book`) : rbad(`retirement ${n} has its receipt in the book`, JSON.stringify(rc)));
+  }
+  for (const s of ev.steps) {
+    const tx = await r.tx(s.cosmos_tx);
+    if (!tx) {
+      out.push({ group: "native", name: `v2 receipts: proof "${s.name}" is on chain`, outcome: "unavailable", detail: s.cosmos_tx });
+      continue;
+    }
+    out.push(tx.code === s.code ? rok(`proof "${s.name}" ended as recorded`, s.accepted ? "accepted" : (s.evm_refusal ?? `code ${tx.code}`)) : rbad(`proof "${s.name}" ended as recorded`, `chain code ${tx.code}`));
+  }
+  return out;
+}

@@ -2,7 +2,7 @@ import { siteConfig } from "../config.js";
 import { shorten } from "../data/address.js";
 import { explorer } from "../data/explorer.js";
 import { useLoad } from "../data/useReaders.js";
-import { readV2Live, recordedV2, type V2Live, type V2Record, type V2Step } from "../data/v2.js";
+import { readV2Live, recordedV2, v2Addresses, type V2Live, type V2Record, type V2Step } from "../data/v2.js";
 import { useI18n } from "../i18n/I18n.js";
 import { Seal } from "./LedgerSeam.js";
 import { ExplorerNote } from "./RecordPair.js";
@@ -21,7 +21,9 @@ function StepRow({ step }: { step: V2Step }) {
       ? t("verify.v2.accepted")
       : step.expect === "refused on the Native lane"
         ? t("verify.v2.refusedNative", { why: step.nativeRefusal ?? "" })
-        : t("verify.v2.refusedEvm");
+        : step.evmRefusal
+          ? t("verify.v2.refusedEvmNamed", { name: step.evmRefusal })
+          : t("verify.v2.refusedEvm");
   return (
     <li className="pq-row">
       <p className="pq-head">
@@ -92,10 +94,43 @@ export function NativeRulesView({ record, live }: { record: V2Record; live: Live
   );
 }
 
+/**
+ * Mentari v2 on the shared receipts book: the signed flow that does not wait for governance (decision 0047). Shown on
+ * Verify once `evidence/v2-receipts.json` is recorded.
+ */
+export function ReceiptsRules() {
+  const { t } = useI18n();
+  const record = recordedV2("receipts");
+  if (!record) return null;
+  return (
+    <section className="verify pq" id="pq-signed-rules" aria-labelledby="v2r-title">
+      <h2 id="v2r-title">{t("verify.v2r.title")}</h2>
+      <p className="lede">{t("verify.v2r.lede")}</p>
+      <div className="verify-report">
+        <ul className="pq-list" aria-label={t("verify.v2.listLabel")}>
+          {record.steps.map((s) => (
+            <StepRow key={s.cosmosTx} step={s} />
+          ))}
+        </ul>
+        <p className="v2-where">
+          <a href={links.address(record.mentariV2)} target="_blank" rel="noreferrer">
+            <code>MentariV2Receipts {shorten(record.mentariV2)}</code>
+          </a>{" "}
+          · {t("verify.v2r.guard")}{" "}
+          <a href={links.address(v2Addresses.guard)} target="_blank" rel="noreferrer">
+            <code>{shorten(v2Addresses.guard)}</code>
+          </a>
+        </p>
+        <ExplorerNote />
+      </div>
+    </section>
+  );
+}
+
 /** "Mentari v2: the Native lane enforces": on Verify, only once the v2 proofs are recorded (decision 0047). */
 export function NativeRules() {
   const { t } = useI18n();
-  const record = recordedV2();
+  const record = recordedV2("registry");
   const { state } = useLoad(record ? "v2" : null, () =>
     readV2Live({ evmRpc: siteConfig.evmRpc, lcdBase: siteConfig.lcdBase, mentariV2: record!.mentariV2, registry: record!.registry }),
   );

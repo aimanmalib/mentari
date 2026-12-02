@@ -108,6 +108,7 @@ describe("registryQuery", () => {
 
 describe("V2PressResult and runV2", () => {
   const press = {
+    target: "registry" as const,
     kind: "over" as const,
     accepted: false,
     asExpected: true,
@@ -115,42 +116,56 @@ describe("V2PressResult and runV2", () => {
     height: 9,
     code: 14,
     codespace: "crossvm",
+    refusedBy: "native" as const,
     refusal: "vintage 1/20786 has 100 Wh left to retire, 101 Wh asked",
+    signedText: "Mentari v2: retire certificates\ncontract: 0xa38b\nwatt-hours: 101",
+    receiptId: null,
     wh: 101,
     vintage: { system: 1, day: 20786, minted: 23_000, retiredBefore: 22_900, retiredAfter: 22_900 },
     holder: { address: "0xaa", before: "1000", after: "1000" },
   };
 
-  it("shows the registry's refusal and both rows unchanged", async () => {
+  it("shows the registry's refusal, what the key signed, and both rows unchanged", async () => {
     const { V2PressResult } = await import("../src/components/V2Demo.js");
     const html = render(<V2PressResult press={press} />);
     expect(html).toContain("Refused by the Native registry. Nothing moved.");
     expect(html).toContain("vintage 1/20786 has 100 Wh left to retire, 101 Wh asked");
+    expect(html).toContain("What the ML-DSA-87 key signed");
+    expect(html).toContain("Mentari v2: retire certificates");
     expect(html).toContain("22,900");
     expect(html).toContain("1,000");
-    const ms = render(<V2PressResult press={press} />, "ms");
-    expect(ms).toContain("Ditolak oleh daftar Native");
+    expect(render(<V2PressResult press={press} />, "ms")).toContain("Ditolak oleh daftar Native");
   });
 
-  it("shows an accepted retirement", async () => {
+  it("names an EVM refusal, and shows an accepted retirement with its receipt", async () => {
     const { V2PressResult } = await import("../src/components/V2Demo.js");
-    const ok = { ...press, kind: "retire" as const, accepted: true, refusal: null, code: 0, codespace: "", wh: 500 };
-    expect(render(<V2PressResult press={ok} />)).toContain("Retired: 500 Wh, recorded by the Native registry");
+    const evm = { ...press, target: "receipts" as const, refusedBy: "evm" as const, refusal: "VintageExhausted" };
+    const evmHtml = render(<V2PressResult press={evm} />);
+    expect(evmHtml).toContain("Refused by MentariV2 on the EVM lane. Nothing moved.");
+    expect(evmHtml).toContain("VintageExhausted");
+    const ok = { ...press, target: "receipts" as const, kind: "retire" as const, accepted: true, refusedBy: null, refusal: null, code: 0, codespace: "", wh: 500, receiptId: 131 };
+    expect(render(<V2PressResult press={ok} />)).toContain("Retired: 500 Wh, receipt #131 in the qday-receipts book");
+    const reg = { ...ok, target: "registry" as const, receiptId: 4 };
+    expect(render(<V2PressResult press={reg} />)).toContain("recorded by the Native registry as #4");
   });
 
   it("parses a live answer and turns refusals into fallbacks", async () => {
     const { runV2 } = await import("../src/data/v2.js");
-    const answer = (b: unknown) => async () => ({ json: async () => b });
-    expect(await runV2(answer({ ok: true, ...press }), "/api/demo", "over")).toEqual({ kind: "live", press });
-    expect(await runV2(answer({ ok: false, reason: "ip-limit", retryAfterSeconds: 120 }), "/api/demo", "over")).toEqual({
+    let url = "";
+    const answer = (b: unknown) => async (u: string) => ((url = u), { json: async () => b });
+    expect(await runV2(answer({ ok: true, ...press }), "/api/demo", "registry", "over")).toEqual({ kind: "live", press });
+    expect(url).toBe("/api/demo/v2/registry/over");
+    expect(await runV2(answer({ ok: false, reason: "ip-limit", retryAfterSeconds: 120 }), "/api/demo", "receipts", "retire")).toEqual({
       kind: "fallback",
       reason: "ip-limit",
       retryAfterSeconds: 120,
     });
-    expect(await runV2(answer({ ok: false, reason: "weird" }), "/api/demo", "retire")).toEqual({ kind: "fallback", reason: "unavailable" });
+    expect(url).toBe("/api/demo/v2/receipts/retire");
+    expect(await runV2(answer({ ok: false, reason: "weird" }), "/api/demo", "registry", "retire")).toEqual({ kind: "fallback", reason: "unavailable" });
+    expect(await runV2(answer({ ok: true, ...press, target: "other" }), "/api/demo", "registry", "retire")).toEqual({ kind: "fallback", reason: "unavailable" });
     const broken = async () => {
       throw new Error("offline");
     };
-    expect(await runV2(broken, "/api/demo", "retire")).toEqual({ kind: "fallback", reason: "unreachable" });
+    expect(await runV2(broken, "/api/demo", "registry", "retire")).toEqual({ kind: "fallback", reason: "unreachable" });
   });
 });

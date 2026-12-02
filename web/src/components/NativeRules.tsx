@@ -20,7 +20,7 @@ function StepRow({ step }: { step: V2Step }) {
     step.expect === "accepted"
       ? t("verify.v2.accepted")
       : step.expect === "refused on the Native lane"
-        ? t("verify.v2.refusedNative", { why: step.nativeRefusal ?? "" })
+        ? t(step.name === "direct-write" ? "verify.v2.refusedDirect" : "verify.v2.refusedNative", { why: step.nativeRefusal ?? "" })
         : step.evmRefusal
           ? t("verify.v2.refusedEvmNamed", { name: step.evmRefusal })
           : t("verify.v2.refusedEvm");

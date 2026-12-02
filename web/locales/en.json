@@ -319,6 +319,7 @@
       },
       "accepted": "Accepted",
       "refusedNative": "Refused by the Native registry: “{why}”. The burn on the EVM lane was undone with it.",
+      "refusedDirect": "Refused by the Native registry: “{why}”. Nothing changed.",
       "refusedEvm": "Refused by MentariV2 before the bridge call",
       "where": "Stored by governance proposal #{store}, put on the bridge allowlist by #{allowlist}. Registry",
       "detail": "{wh} Wh against system {system}, {date}",

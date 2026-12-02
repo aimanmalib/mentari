@@ -319,6 +319,7 @@
       },
       "accepted": "Diterima",
       "refusedNative": "Ditolak oleh daftar Native: “{why}”. Pembakaran di lajur EVM dibatalkan bersamanya.",
+      "refusedDirect": "Ditolak oleh daftar Native: “{why}”. Tiada apa yang berubah.",
       "refusedEvm": "Ditolak oleh MentariV2 sebelum panggilan jambatan",
       "where": "Disimpan oleh cadangan tadbir urus #{store}, dimasukkan ke senarai benar jambatan oleh #{allowlist}. Daftar",
       "detail": "{wh} Wh daripada sistem {system}, {date}",

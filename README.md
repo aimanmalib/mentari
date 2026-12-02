@@ -301,7 +301,7 @@ cd contracts && forge test
 
 ## Tests
 
-Counted on 2 December 2026 from the public CI run [46920461866](https://github.com/aimanmalib/mentari/actions/runs/46920461866) on commit `35621a0` (the commits after it change documents only): 160 Foundry tests, 14 Rust tests for `mentari-registry`, 829 vitest tests and 30 Playwright tests, with line coverage of `contracts/src` at 99 %. The CI log prints one vitest total and the scripts count; the server and site counts come from local runs of the same commit and add up to that total. CI runs the same steps on every push; `bash scripts/gerbang-ujian.sh` runs them locally. Earlier counts (115, 694 and 16 on 1 December; 728 and 22 for release 1.2.0) are in [CHANGELOG.md](CHANGELOG.md).
+Counted on 2 December 2026 from the public CI run [46933771867](https://github.com/aimanmalib/mentari/actions/runs/46933771867) on commit `9623984`: 160 Foundry tests, 14 Rust tests for `mentari-registry`, 829 vitest tests and 30 Playwright tests, with line coverage of `contracts/src` at 99 %. The CI log prints one vitest total and the scripts count; the server and site counts come from local runs of the same commit and add up to that total. CI runs the same steps on every push; `bash scripts/gerbang-ujian.sh` runs them locally. Earlier counts (115, 694 and 16 on 1 December; 728 and 22 for release 1.2.0) are in [CHANGELOG.md](CHANGELOG.md).
 
 | Suite | Result | What it covers |
 | --- | --- | --- |

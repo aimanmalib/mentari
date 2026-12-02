@@ -237,7 +237,7 @@ pnpm build && pnpm start        # laman di http://localhost:8080, membaca testne
 
 ## Ujian
 
-Dikira pada 2 Disember 2026 daripada larian CI awam [46920461866](https://github.com/aimanmalib/mentari/actions/runs/46920461866) pada komit `35621a0` (komit selepasnya mengubah dokumen sahaja): 160 ujian Foundry, 14 ujian Rust untuk `mentari-registry`, 829 ujian vitest dan 30 ujian Playwright, dengan liputan baris `contracts/src` 99 %. Log CI mencetak satu jumlah vitest dan kiraan skrip; kiraan pelayan dan laman datang daripada larian tempatan komit yang sama dan menjumlahkan angka itu. CI menjalankan langkah yang sama pada setiap tolakan; `bash scripts/gerbang-ujian.sh` menjalankannya secara tempatan. Kiraan terdahulu (115, 694 dan 16 pada 1 Disember; 728 dan 22 untuk keluaran 1.2.0) ada dalam [CHANGELOG.md](CHANGELOG.md).
+Dikira pada 2 Disember 2026 daripada larian CI awam [46933771867](https://github.com/aimanmalib/mentari/actions/runs/46933771867) pada komit `9623984`: 160 ujian Foundry, 14 ujian Rust untuk `mentari-registry`, 829 ujian vitest dan 30 ujian Playwright, dengan liputan baris `contracts/src` 99 %. Log CI mencetak satu jumlah vitest dan kiraan skrip; kiraan pelayan dan laman datang daripada larian tempatan komit yang sama dan menjumlahkan angka itu. CI menjalankan langkah yang sama pada setiap tolakan; `bash scripts/gerbang-ujian.sh` menjalankannya secara tempatan. Kiraan terdahulu (115, 694 dan 16 pada 1 Disember; 728 dan 22 untuk keluaran 1.2.0) ada dalam [CHANGELOG.md](CHANGELOG.md).
 
 | Suite | Hasil |
 | --- | --- |

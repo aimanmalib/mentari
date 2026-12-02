@@ -17,24 +17,23 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { generatePqcKeypair } from "@qorechain/sdk";
-import { encodeFunctionData, getAddress, keccak256, type Address, type Hex } from "viem";
+import { getAddress, type Address, type Hex } from "viem";
 import { accountsPath, readAccountsFile } from "./src/accounts.js";
 import { bookReader } from "./src/book.js";
 import { loadArtifact } from "./src/chain.js";
 import {
   bankSendMsg,
   classicKEntry,
-  evmAttempt,
   keyFingerprint,
   keyReplaceMsg,
   nativeAttempt,
+  tryEvm,
   windowOpenMsg,
   type Action,
   type Attempt,
   type ClassicKConfig,
   type KState,
 } from "./src/classic-k.js";
-import { nodeMessage } from "./src/classic-only.js";
 import { loadAppConfig, type AppConfig } from "./src/config.js";
 import { writeEvidence } from "./src/evidence.js";
 import { closeWindow, feeFor, feeForGas, fundAccounts, registerKey, type EncodeObject, type GasKind, type NativeSettings } from "./src/native.js";
@@ -120,39 +119,13 @@ async function main(): Promise<void> {
     }
   };
 
-  const evm = async (action: Action, functionName: "retire" | "transfer", args: readonly unknown[]): Promise<Attempt> => {
-    const nonce = await pub.getTransactionCount({ address: holderEvm, blockTag: "pending" });
-    const raw = await wallet.signTransaction({
-      account: wallet.account,
-      chain: wallet.chain,
-      type: "legacy",
-      to: mentari.address,
-      data: encodeFunctionData({ abi: mentari.abi, functionName, args } as never),
-      gas: BigInt(cfg.evmGas),
-      gasPrice,
-      nonce,
-      value: 0n,
-    });
-    const hash = keccak256(raw);
-    let rpcError: string | null = null;
-    try {
-      await pub.request({ method: "eth_sendRawTransaction", params: [raw] });
-    } catch (err) {
-      rpcError = nodeMessage(err);
-    }
-    let receipt: { status: "success" | "reverted"; block: number } | null = null;
-    const tries = rpcError === null ? Math.max(1, Math.ceil(cfg.waitSeconds / app.nativeLane.pollSeconds)) : 1;
-    for (let i = 0; i < tries && !receipt; i++) {
-      try {
-        const r = await pub.getTransactionReceipt({ hash });
-        receipt = { status: r.status, block: Number(r.blockNumber) };
-      } catch {
-        if (i + 1 < tries) await new Promise((r) => setTimeout(r, app.nativeLane.pollSeconds * 1000));
-      }
-    }
-    const shown = args.map((a) => (typeof a === "string" && a.startsWith("0x") ? a : typeof a === "string" ? JSON.stringify(a) : String(a)));
-    return evmAttempt(action, `Mentari.${functionName}(${shown.join(", ")})`, { hash, rpcError, receipt });
-  };
+  const evm = (action: Action, functionName: "retire" | "transfer", args: readonly unknown[]): Promise<Attempt> =>
+    tryEvm(
+      { pub, wallet, to: mentari.address, abi: mentari.abi, gas: BigInt(cfg.evmGas), gasPrice, waitSeconds: cfg.waitSeconds, pollSeconds: app.nativeLane.pollSeconds },
+      action,
+      functionName,
+      args,
+    );
 
   const before = await state();
   console.log(`before: ${JSON.stringify(before)}`);

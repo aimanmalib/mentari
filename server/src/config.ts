@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { validateMeterConfig, type MeterConfig } from "../../scripts/src/meter.js";
 import { parseRunAt, type DailySchedule } from "./meter/daily.js";
 import type { DemoChainConfig } from "./demo/live.js";
+import type { StealConfig } from "./demo/steal.js";
 import type { MeterChain } from "./meter/live.js";
 import { EXPLORER_MOUNT, RECEIPT_MOUNT } from "./explorer.js";
 import type { NativeLaneConfig } from "./native.js";
@@ -42,6 +43,8 @@ export interface ServerConfig {
   readings: Omit<ReadingsConfig, "restOrigin">;
   /** The demo video copy this server serves (`web.links.videoCopy` + `web.videoCopyFile` of `config/app.json`, decision 0032). */
   videoCopy: VideoCopyConfig;
+  /** The live classical-key drill (`classicK` of `config/app.json` with the Native lane gas limits, decision 0044). */
+  steal: StealConfig;
 }
 
 export interface NativeRoute {
@@ -78,6 +81,8 @@ export interface DemoLimits {
   grantWh: number;
   /** Longest a visitor waits for one send; the slot stays taken until the chain call settles. */
   timeoutMs: number;
+  /** Longest a visitor waits for the classical-key drill (five attempts and two state reads). */
+  stealTimeoutMs: number;
   /** How long `/api/demo/status` reuses one read of the chain (balance, certificates, EVM window). */
   statusCacheMs: number;
 }
@@ -120,6 +125,7 @@ function demoLimits(v: unknown): DemoLimits {
     retireWh: n("retireWh"),
     grantWh: n("grantWh"),
     timeoutMs: n("timeoutMs"),
+    stealTimeoutMs: n("stealTimeoutMs"),
     statusCacheMs: n("statusCacheSeconds") * 1000,
   };
 }
@@ -277,6 +283,31 @@ export function loadServerConfig(dir: string = CONFIG_DIR): ServerConfig {
     explorer: explorerLinks(app, limits),
     readings: readingsConfig(app, limits),
     videoCopy: videoCopy(app),
+    steal: stealConfig(app),
+  };
+}
+
+/** What the classical-key drill sends, from case K's own settings (`classicK`) and the Native lane's gas limits. */
+function stealConfig(app: Record<string, unknown>): StealConfig {
+  const k = obj(app.classicK, "config/app.json classicK");
+  const w = obj(k.window, "config/app.json classicK.window");
+  const gas = obj(obj(app.nativeLane, "config/app.json nativeLane").gas, "config/app.json nativeLane.gas");
+  const qor = (v: unknown, where: string) => {
+    if (typeof v !== "string" || !/^\d+(\.\d+)?$/.test(v)) throw new Error(`${where}: expected a decimal string`);
+    return v;
+  };
+  const sendUqor = str(k.sendUqor, "config/app.json classicK.sendUqor");
+  if (!/^[1-9]\d*$/.test(sendUqor)) throw new Error("config/app.json classicK.sendUqor: expected a whole number of uqor");
+  return {
+    retireWh: posInt(k.retireWh, "classicK.retireWh"),
+    transferWh: posInt(k.transferWh, "classicK.transferWh"),
+    sendUqor,
+    memo: memo(k.memo, "classicK.memo"),
+    window: { blocks: posInt(w.blocks, "classicK.window.blocks"), maxTxs: posInt(w.maxTxs, "classicK.window.maxTxs"), maxValueQor: qor(w.maxValueQor, "config/app.json classicK.window.maxValueQor") },
+    evmGas: posInt(k.evmGas, "classicK.evmGas"),
+    waitSeconds: posInt(k.waitSeconds, "classicK.waitSeconds"),
+    decimals: posInt(obj(app.nativeLane, "config/app.json nativeLane").decimals, "nativeLane.decimals"),
+    gas: { send: posInt(gas.send, "nativeLane.gas.send"), openWindow: posInt(gas.openWindow, "nativeLane.gas.openWindow"), registerKey: posInt(gas.registerKey, "nativeLane.gas.registerKey") },
   };
 }
 

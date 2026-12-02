@@ -332,7 +332,8 @@
       "ip-limit": "You have used this hour's live sends.",
       "timeout": "The testnet did not confirm in time.",
       "send-failed": "The transaction could not be sent.",
-      "unreachable": "The demo server did not answer."
+      "unreachable": "The demo server did not answer.",
+      "not-keyed": "The target account has no ML-DSA-87 key registered, so the drill would prove nothing."
     },
     "retryAfter": "Try again in about {minutes} min.",
     "recordedIntro": "Here is recorded testnet case {id} instead:",
@@ -406,5 +407,75 @@
     "kicker": "Build Before Q-Day · Cross-VM on QoreChain",
     "tagline": "Solar certificates you can retire only once: burn and public receipt land together, or not at all.",
     "shotAlt": "The live Mentari registry page."
+  },
+  "steal": {
+    "title": "Steal it with the classical key",
+    "lede": "This server holds one key of a funded testnet account: its secp256k1 key, the one a large quantum computer could work out from the public key. The account's ML-DSA-87 key is not on this server. Press the button and the server tries five things with the classical key alone. Each answer below is the chain's own words.",
+    "why": "Wallets today sign with secp256k1, so whoever recovers that key owns the account. On QoreChain this account has an ML-DSA-87 key registered, and from then on the chain asks for that signature as well.",
+    "button": "Try to steal it",
+    "buttonSub": "Five attempts, signed with secp256k1 only",
+    "running": "Trying…",
+    "verdictSafe": "Nothing moved. The chain refused all five.",
+    "verdictBreach": "{n} of 5 accepted by the chain. Shown here exactly as it answered.",
+    "verdictMoved": "No attempt was accepted, but the account changed during the run.",
+    "target": "Target account:",
+    "openAccount": "Open account {address} in the explorer",
+    "refused": "Refused",
+    "accepted": "Accepted",
+    "action": {
+      "bank-send": {
+        "label": "Send its QOR away",
+        "what": "A bank transfer on the Native side"
+      },
+      "evm-retire": {
+        "label": "Retire its certificates",
+        "what": "An EVM transaction"
+      },
+      "evm-transfer": {
+        "label": "Move its certificates",
+        "what": "An EVM transaction to another account"
+      },
+      "evm-window-open": {
+        "label": "Open an EVM window",
+        "what": "So EVM transactions would get through"
+      },
+      "pq-key-replace": {
+        "label": "Swap in an attacker's ML-DSA-87 key",
+        "what": "A key made for this press, with a valid proof of possession"
+      }
+    },
+    "stage": {
+      "check": "Refused before any block, so no fee was charged.",
+      "rpc": "Refused by the EVM node. It never reached a block.",
+      "block": "Included at block {height}.",
+      "receipt": "Mined at block {height}.",
+      "no-answer": "The chain gave no answer in time."
+    },
+    "chainSays": "The chain said:",
+    "hashIncluded": "Transaction:",
+    "hashNotIncluded": "Hash (never in a block, so the explorer has no page for it):",
+    "stateTitle": "The account before and after",
+    "colField": "Field",
+    "colBefore": "Before",
+    "colAfter": "After",
+    "colVerdict": "Result",
+    "field": {
+      "balanceUqor": "Balance (uqor)",
+      "certificates": "Certificates (Wh)",
+      "pqcRegisteredSha256": "Registered ML-DSA-87 key (SHA-256)",
+      "windowLive": "EVM window open",
+      "sequence": "Native sequence",
+      "evmNonce": "EVM nonce",
+      "retirementsCount": "EVM retirements, all accounts",
+      "receiptsBook": "Native receipts, all accounts"
+    },
+    "sharedNote": "The last two rows count every account, so another visitor can move them during a run. They are not part of the result.",
+    "same": "Same",
+    "changed": "Changed",
+    "yes": "Yes",
+    "no": "No",
+    "noKey": "None",
+    "recordedIntro": "Here is the recorded run from {date} instead (case K):",
+    "homeLink": "Try to steal an account with only its classical key"
   }
 }

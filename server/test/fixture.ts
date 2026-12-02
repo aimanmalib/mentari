@@ -1,5 +1,6 @@
 import type { MeterConfig } from "../../scripts/src/meter.js";
 import type { DemoLimits, ServerConfig } from "../src/config.js";
+import type { StealConfig } from "../src/demo/steal.js";
 import type { ChainState, DemoAction, DemoChain, LedgerCounts, SendResult } from "../src/demo/chain.js";
 
 export const ORIGIN = "https://rest.example.test";
@@ -60,6 +61,7 @@ export function testConfig(over: Partial<ServerConfig["lcd"]> = {}): ServerConfi
     explorer: { txTemplate: "https://explorer.example.test/tx/{hash}", cacheSeconds: 600, receiptsBook: "qor1booktest" },
     readings: { contract: "0xF5cb2c6048a7CE8c5A7ACcc66eB8efc33942a448", max: 2, pageSize: 2, maxPages: 3, cacheSeconds: 60 },
     videoCopy: { path: "/video/demo.mp4", bytes: VIDEO_BYTES.length, sha256: "ab".repeat(32), cacheSeconds: 600 },
+    steal: stealConfig(),
   };
 }
 
@@ -77,6 +79,21 @@ export function meterModel(): MeterConfig {
   };
 }
 
+/** Frozen classical-key drill settings, independent of `config/app.json`. */
+export function stealConfig(): StealConfig {
+  return {
+    retireWh: 500,
+    transferWh: 100,
+    sendUqor: "1000",
+    memo: "Case K",
+    window: { blocks: 100, maxTxs: 5, maxValueQor: "0.5" },
+    evmGas: 1500000,
+    waitSeconds: 1,
+    decimals: 6,
+    gas: { send: 400000, openWindow: 400000, registerKey: 500000 },
+  };
+}
+
 /** Frozen demo limits for tests, independent of `config/limits.json`. */
 export function demoLimits(over: Partial<DemoLimits> = {}): DemoLimits {
   return {
@@ -88,6 +105,7 @@ export function demoLimits(over: Partial<DemoLimits> = {}): DemoLimits {
     retireWh: 500,
     grantWh: 500,
     timeoutMs: 1000,
+    stealTimeoutMs: 1000,
     statusCacheMs: 15000,
     ...over,
   };

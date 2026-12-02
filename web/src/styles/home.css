@@ -289,3 +289,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.hero-steal {
+  font-weight: 600;
+  color: var(--alarm);
+}

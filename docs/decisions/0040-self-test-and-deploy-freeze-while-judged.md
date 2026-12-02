@@ -24,7 +24,7 @@ sent, so a deploy then must be a deliberate exception.
   `funds.warnQor` (20) warns once at the first run, since a balance does not blip. All values are in `config/limits.json`.
 - Cron runs with `PATH=/usr/bin:/bin`, where `node` is version 18. The script takes `MENTARI_NODE_BIN` from
   `deploy/hos.env` or the newest Node under `~/.nvm`, checks the version is 22 or newer, and fails loudly otherwise.
-- `deploy/deploy.sh` refuses a new deploy from `deploy.freezeAfter` (2026-12-02T17:59:00Z) on, before it reads any host
+- `deploy/deploy.sh` refuses a new deploy from `deploy.freezeAfter` (2026-12-02T17:59:00Z at first; 2026-12-02T21:30:00Z since decision 0044) on, before it reads any host
   file. `MENTARI_JURI_MINTA='<what the judges asked>'` lets one through. `--rollback` and `--status` stay open, because
   going back to the previous image is how a broken demo is repaired while judges look at it.
 

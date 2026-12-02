@@ -64,6 +64,9 @@ export function HomeHero({ state = { status: "loading" } }: { state?: RegistrySt
           <Link className="hero-how" href={routes.how}>
             {t("home.howLink")}
           </Link>
+          <Link className="hero-steal" href={`${routes.try}#steal`}>
+            {t("steal.homeLink")}
+          </Link>
         </div>
       </div>
       <HeroLedger state={state} />

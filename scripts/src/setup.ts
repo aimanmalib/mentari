@@ -176,3 +176,14 @@ export function writeDemoKey(
 ): string {
   return writeKeyFile(dir, repoRoot, DEMO_KEY_FILE, { privateKey, ...(pqc ? pqcFields(pqc) : {}) });
 }
+
+/** The live classical-key drill's file (`server/src/demo/steal.ts`, decision 0044). */
+export const CLASSIC_K_KEY_FILE = "classic-k.json";
+
+/**
+ * The case K holder's secp256k1 key, and nothing else: the server's drill must hold only what a quantum attacker
+ * could recover. Its ML-DSA-87 key never goes into the key folder.
+ */
+export function writeClassicKey(dir: string, repoRoot: string, privateKey: Hex): string {
+  return writeKeyFile(dir, repoRoot, CLASSIC_K_KEY_FILE, { privateKey });
+}

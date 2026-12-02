@@ -1,9 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { DemoResult } from "../components/DemoResult.js";
+import { StealDemo } from "../components/StealDemo.js";
 import { siteConfig } from "../config.js";
 import { DEMO_ACTIONS, knownFallback, readStatus, runDemo, type DemoAction, type DemoOutcome, type DemoStatus } from "../data/demo.js";
 import { recheckCase, type EvidenceCase, type Recheck } from "../data/evidence.js";
-import { evidenceCases } from "../data/evidenceSource.js";
+import { evidenceCases, recordedSteal } from "../data/evidenceSource.js";
 import { takePressRequest } from "../data/pressOnOpen.js";
 import { getReaders, siteMode } from "../data/useReaders.js";
 import { useI18n } from "../i18n/I18n.js";
@@ -14,6 +15,7 @@ const WalletPanel = lazy(() => import("../wallet/WalletPanel.js"));
 
 const FAILURES = DEMO_ACTIONS.filter((a) => a.expect === "revert");
 const cases = evidenceCases(siteMode);
+const stealRecord = recordedSteal(siteMode);
 const browserFetch = (url: string, init?: RequestInit) => fetch(url, init);
 
 /** One line under the guide: whether live sends are possible right now, and how many are left. */
@@ -122,6 +124,8 @@ export function TryIt() {
           </p>
         )}
       </div>
+
+      <StealDemo recorded={stealRecord} />
 
       <Suspense fallback={null}>
         <WalletPanel />

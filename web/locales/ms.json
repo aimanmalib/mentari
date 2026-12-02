@@ -332,7 +332,8 @@
       "ip-limit": "Anda sudah guna hantaran langsung jam ini.",
       "timeout": "Testnet tidak mengesahkan dalam masa.",
       "send-failed": "Transaksi tidak dapat dihantar.",
-      "unreachable": "Pelayan demo tidak menjawab."
+      "unreachable": "Pelayan demo tidak menjawab.",
+      "not-keyed": "Akaun sasaran tiada kunci ML-DSA-87 berdaftar, jadi latihan ini tidak membuktikan apa-apa."
     },
     "retryAfter": "Cuba lagi dalam kira-kira {minutes} min.",
     "recordedIntro": "Ini kes testnet {id} yang dirakam:",
@@ -406,5 +407,75 @@
     "kicker": "Build Before Q-Day · Cross-VM di QoreChain",
     "tagline": "Sijil solar yang hanya boleh dibersarakan sekali: pembakaran dan resit awam berlaku bersama, atau tidak langsung.",
     "shotAlt": "Halaman daftar Mentari yang hidup."
+  },
+  "steal": {
+    "title": "Curi dengan kunci klasik",
+    "lede": "Pelayan ini memegang satu kunci bagi akaun testnet yang berdana: kunci secp256k1nya, iaitu kunci yang boleh dikira oleh komputer kuantum yang besar daripada kunci awam. Kunci ML-DSA-87 akaun itu tiada di pelayan ini. Tekan butang dan pelayan mencuba lima perkara dengan kunci klasik sahaja. Setiap jawapan di bawah ialah kata-kata rantaian itu sendiri.",
+    "why": "Dompet hari ini menandatangani dengan secp256k1, jadi sesiapa yang mendapat kunci itu memiliki akaun. Di QoreChain, akaun ini mempunyai kunci ML-DSA-87 berdaftar, dan sejak itu rantaian juga meminta tandatangan tersebut.",
+    "button": "Cuba curi",
+    "buttonSub": "Lima percubaan, ditandatangani dengan secp256k1 sahaja",
+    "running": "Mencuba…",
+    "verdictSafe": "Tiada apa yang berubah. Rantaian menolak kelima-limanya.",
+    "verdictBreach": "{n} daripada 5 diterima rantaian. Dipaparkan tepat seperti jawapannya.",
+    "verdictMoved": "Tiada percubaan diterima, tetapi akaun berubah semasa larian.",
+    "target": "Akaun sasaran:",
+    "openAccount": "Buka akaun {address} dalam penjelajah",
+    "refused": "Ditolak",
+    "accepted": "Diterima",
+    "action": {
+      "bank-send": {
+        "label": "Hantar QOR-nya keluar",
+        "what": "Pindahan bank di bahagian Native"
+      },
+      "evm-retire": {
+        "label": "Persarakan sijilnya",
+        "what": "Transaksi EVM"
+      },
+      "evm-transfer": {
+        "label": "Pindahkan sijilnya",
+        "what": "Transaksi EVM ke akaun lain"
+      },
+      "evm-window-open": {
+        "label": "Buka tetingkap EVM",
+        "what": "Supaya transaksi EVM boleh lepas"
+      },
+      "pq-key-replace": {
+        "label": "Tukar kepada kunci ML-DSA-87 penyerang",
+        "what": "Kunci yang dibuat untuk tekanan ini, dengan bukti pemilikan yang sah"
+      }
+    },
+    "stage": {
+      "check": "Ditolak sebelum masuk blok, jadi tiada yuran dikenakan.",
+      "rpc": "Ditolak oleh nod EVM. Ia tidak pernah sampai ke blok.",
+      "block": "Dimasukkan di blok {height}.",
+      "receipt": "Dilombong di blok {height}.",
+      "no-answer": "Rantaian tidak menjawab dalam masa."
+    },
+    "chainSays": "Kata rantaian:",
+    "hashIncluded": "Transaksi:",
+    "hashNotIncluded": "Hash (tidak pernah masuk blok, jadi penjelajah tiada halaman untuknya):",
+    "stateTitle": "Akaun sebelum dan selepas",
+    "colField": "Medan",
+    "colBefore": "Sebelum",
+    "colAfter": "Selepas",
+    "colVerdict": "Keputusan",
+    "field": {
+      "balanceUqor": "Baki (uqor)",
+      "certificates": "Sijil (Wh)",
+      "pqcRegisteredSha256": "Kunci ML-DSA-87 berdaftar (SHA-256)",
+      "windowLive": "Tetingkap EVM terbuka",
+      "sequence": "Jujukan Native",
+      "evmNonce": "Nonce EVM",
+      "retirementsCount": "Persaraan EVM, semua akaun",
+      "receiptsBook": "Resit Native, semua akaun"
+    },
+    "sharedNote": "Dua baris terakhir mengira semua akaun, jadi pelawat lain boleh mengubahnya semasa larian. Ia bukan sebahagian daripada keputusan.",
+    "same": "Sama",
+    "changed": "Berubah",
+    "yes": "Ya",
+    "no": "Tidak",
+    "noKey": "Tiada",
+    "recordedIntro": "Ini larian yang dirakam pada {date} sebagai ganti (kes K):",
+    "homeLink": "Cuba curi akaun dengan kunci klasiknya sahaja"
   }
 }

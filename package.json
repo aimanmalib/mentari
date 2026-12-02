@@ -14,6 +14,7 @@
     "native-entry": "pnpm --filter @mentari/scripts native-entry",
     "classic-only": "pnpm --filter @mentari/scripts classic-only",
     "classic-k": "pnpm --filter @mentari/scripts classic-k",
+    "classic-k-key": "pnpm --filter @mentari/scripts classic-k-key",
     "bank-fee": "pnpm --filter @mentari/scripts bank-fee",
     "wallet-run": "pnpm --filter @mentari/scripts wallet-run",
     "verify": "pnpm --filter @mentari/scripts verify",

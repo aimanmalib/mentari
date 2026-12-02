@@ -298,3 +298,199 @@
   max-width: 62ch;
   font-size: var(--step--1);
 }
+
+/* Steal it with the classical key: one attacker button, then each refusal in the chain's own words. */
+.steal {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lane);
+  background: var(--paper);
+  scroll-margin-top: var(--space-7);
+}
+
+.steal-intro {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--measure);
+}
+
+.steal-intro h2 {
+  font-size: var(--step-3);
+  font-stretch: 86%;
+}
+
+.steal-why {
+  color: var(--muted);
+}
+
+.steal-button {
+  display: grid;
+  gap: 2px;
+  justify-self: start;
+  min-height: 44px;
+  padding: var(--space-4) var(--space-6);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 -5px 0 var(--alarm);
+}
+
+.steal-button span {
+  font: 700 var(--step-2) / 1.1 var(--font-display);
+  font-stretch: 86%;
+}
+
+.steal-button small {
+  color: var(--silicon-text);
+  font-size: var(--step--1);
+}
+
+.steal-button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.steal-out:focus {
+  outline: none;
+}
+
+.steal-out {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.steal-result {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.steal-attempts {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steal-attempt {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--rule);
+  border-left: 6px solid var(--agree);
+  border-radius: var(--radius-small);
+  background: var(--daylight);
+}
+
+.steal-attempt.steal-accepted {
+  border-left-color: var(--alarm);
+  background: var(--alarm-wash);
+}
+
+.steal-attempt-head {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.steal-badge {
+  flex: none;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-small);
+  background: var(--agree-wash);
+  color: var(--agree);
+  font: 700 var(--step--1) / 1.4 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.steal-accepted .steal-badge {
+  background: var(--alarm);
+  color: var(--paper);
+}
+
+.steal-attempt-title {
+  font-weight: 700;
+}
+
+.steal-attempt-what,
+.steal-stage,
+.steal-says,
+.steal-hash,
+.steal-note {
+  color: var(--muted);
+  font-size: var(--step--1);
+  overflow-wrap: anywhere;
+}
+
+.steal-log {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--busbar);
+  background: var(--paper);
+  font: 400 var(--step--1) / 1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.steal-code {
+  color: var(--muted);
+}
+
+.steal-state {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.steal-state h3 {
+  font-size: var(--step-1);
+}
+
+.steal-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.steal-state table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+}
+
+.steal-state th,
+.steal-state td {
+  padding: var(--space-2);
+  border-bottom: var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.steal-state td {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.steal-state tr.steal-moved td {
+  color: var(--alarm);
+  font-weight: 700;
+}
+
+@media (max-width: 40rem) {
+  .steal {
+    padding: var(--space-4);
+  }
+
+  .steal-button {
+    justify-self: stretch;
+  }
+}

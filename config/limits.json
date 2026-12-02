@@ -29,6 +29,7 @@
     "retireWh": 500,
     "grantWh": 500,
     "timeoutMs": 60000,
+    "stealTimeoutMs": 90000,
     "retireMemo": "Try it demo",
     "probeNote": "Try it demo",
     "revertCaseGas": 1500000,
@@ -64,6 +65,6 @@
   },
   "deploy": {
     "_comment": "deploy/deploy.sh refuses to build or run a new image from freezeAfter on (the entry is judged as submitted). Only when the judges ask for a change: MENTARI_JURI_MINTA='<what they asked>' bash deploy/deploy.sh. --rollback and --status still work.",
-    "freezeAfter": "2026-12-02T17:59:00Z"
+    "freezeAfter": "2026-12-02T21:30:00Z"
   }
 }

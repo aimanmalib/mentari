@@ -3,7 +3,9 @@ import { fileURLToPath } from "node:url";
 import { createHandler } from "./app.js";
 import { loadServerConfig } from "./config.js";
 import { DemoApi } from "./demo/api.js";
-import { liveDemoChain } from "./demo/live.js";
+import { demoSenderAddresses } from "./demo/keys.js";
+import { liveDemoChain, restReceiptsCount } from "./demo/live.js";
+import { liveStealChain } from "./demo/steal.js";
 import { ExplorerLinks } from "./explorer.js";
 import { LcdProxy } from "./lcd.js";
 import { Readings } from "./readings.js";
@@ -33,7 +35,19 @@ const demoChain = liveDemoChain({
     revertCodespace: native.revertCodespace,
   },
 });
-const demo = new DemoApi(cfg.demo, demoChain);
+// The classical-key drill (decision 0044) runs once the case K holder's secp256k1 key file is in the key folder.
+// Its bank send and transfer name the demo sender as recipient.
+const steal = liveStealChain({
+  cfg: cfg.steal,
+  keysDir: process.env.MENTARI_SECRETS_DIR,
+  lane: native.lane,
+  evmRpc: cfg.demoChain.evmRpc,
+  evmChainId: cfg.demoChain.evmChainId,
+  mentari: cfg.demoChain.mentari,
+  recipient: demoSenderAddresses(process.env.MENTARI_SECRETS_DIR),
+  receipts: restReceiptsCount({ rest: cfg.demoChain.rest, book: cfg.demoChain.receiptsBook, timeoutMs: cfg.demoChain.restTimeoutMs }),
+});
+const demo = new DemoApi(cfg.demo, demoChain, undefined, undefined, steal);
 const lcd = new LcdProxy(cfg);
 const explorer = new ExplorerLinks({ ...cfg.explorer, restOrigin: cfg.restOrigin }, lcd);
 const readings = new Readings({ ...cfg.readings, restOrigin: cfg.restOrigin }, lcd);

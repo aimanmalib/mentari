@@ -3,6 +3,7 @@ import { json, methodNotAllowed, notFound, type Reply } from "../http.js";
 import { jobOf, txField, type ChainState, type DemoAction, type DemoChain, type DemoJob, type LedgerCounts, type SendResult } from "./chain.js";
 import { allJobs, jobStatus } from "./lanes.js";
 import { DemoLimiter, type Refusal } from "./limits.js";
+import { noStealChain, unchanged, type StealChain } from "./steal.js";
 
 export const DEMO_MOUNT = "/api/demo";
 
@@ -27,7 +28,7 @@ export interface DemoRequest {
   contentType?: string | undefined;
 }
 
-type FallbackReason = Refusal | "unavailable" | "low-funds" | "window-closed" | "no-certificates" | "timeout" | "send-failed" | "not-quantum-ready";
+type FallbackReason = Refusal | "unavailable" | "low-funds" | "window-closed" | "no-certificates" | "timeout" | "send-failed" | "not-quantum-ready" | "not-keyed";
 
 // Cloudflare sits in front of the site and replaces the body of a 502 or 504 answer with its own text, so the page
 // would lose the reason and the transaction hash. Failed and timed-out sends answer 503, which it passes through.
@@ -43,9 +44,26 @@ const STATUS: Record<FallbackReason, number> = {
   timeout: 503,
   "send-failed": 503,
   "not-quantum-ready": 409,
+  "not-keyed": 409,
 };
 
 class TimedOut extends Error {}
+
+/** `running`, or the refusal `onFail` builds when it throws or outlives `ms`. */
+async function withDeadline(running: Promise<Reply>, ms: number, onFail: (reason: "timeout" | "send-failed") => Reply): Promise<Reply> {
+  let timer: NodeJS.Timeout | undefined;
+  const deadline = new Promise<never>((_ok, fail) => {
+    timer = setTimeout(() => fail(new TimedOut()), ms);
+  });
+  try {
+    return await Promise.race([running, deadline]);
+  } catch (err) {
+    running.catch(() => undefined);
+    return onFail(err instanceof TimedOut ? "timeout" : "send-failed");
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 interface RefusalExtra {
   retryAfterSeconds?: number | undefined;
@@ -60,6 +78,9 @@ function refuse(reason: FallbackReason, extra: RefusalExtra = {}, evidenceCase?:
   const fallback = evidenceCase === undefined ? {} : { fallback: { evidenceCase } };
   return json(STATUS[reason], { ok: false, reason, ...extra, ...fallback }, headers);
 }
+
+/** The recorded case the classical-key drill shows when it cannot run live. */
+const STEAL_CASE = "K";
 
 const GRANT_PATH = /^\/grant\/(0x[0-9a-fA-F]{40})$/;
 
@@ -76,8 +97,8 @@ function isJson(contentType: string | undefined): boolean {
 }
 
 /**
- * `/api/demo/*`: the "Retire now" button, the three failure buttons and the wallet grant. One visitor request = one
- * transaction from the demo account. Ledger sends report the counts before and after, and every refusal of one names
+ * `/api/demo/*`: the "Retire now" button, the three failure buttons, the wallet grant and the classical-key drill
+ * (`/steal`). One visitor request = one transaction from the demo account, or one drill of five refused attempts. Ledger sends report the counts before and after, and every refusal of one names
  * the recorded case to show instead.
  */
 export class DemoApi {
@@ -85,10 +106,18 @@ export class DemoApi {
   readonly #chain: DemoChain;
   readonly #limiter: DemoLimiter;
   readonly #now: () => number;
+  readonly #steal: StealChain;
   /** The last chain read for the status route, reused for `statusCacheMs`. */
   #cached: { at: number; state: Promise<ChainState | null> } | undefined;
 
-  constructor(limits: DemoLimits, chain: DemoChain, limiter: DemoLimiter = new DemoLimiter(limits), now: () => number = Date.now) {
+  constructor(
+    limits: DemoLimits,
+    chain: DemoChain,
+    limiter: DemoLimiter = new DemoLimiter(limits),
+    now: () => number = Date.now,
+    steal: StealChain = noStealChain,
+  ) {
+    this.#steal = steal;
     this.#limits = limits;
     this.#chain = chain;
     this.#limiter = limiter;
@@ -100,6 +129,10 @@ export class DemoApi {
     const path = (q === -1 ? req.url : req.url.slice(0, q)).slice(DEMO_MOUNT.length);
     if (path === "/status") {
       return req.method === "GET" || req.method === "HEAD" ? this.#status(req.ip) : methodNotAllowed("GET, HEAD");
+    }
+    if (path === "/steal") {
+      if (req.method !== "POST") return methodNotAllowed("POST");
+      return isJson(req.contentType) ? this.#drill(req.ip) : json(415, { error: "send content-type: application/json" });
     }
     const grantTo = GRANT_PATH.exec(path)?.[1];
     const route = Object.hasOwn(ROUTES, path) ? ROUTES[path] : undefined;
@@ -141,19 +174,28 @@ export class DemoApi {
       );
     })().finally(() => ticket.release());
 
-    let timer: NodeJS.Timeout | undefined;
-    const deadline = new Promise<never>((_ok, fail) => {
-      timer = setTimeout(() => fail(new TimedOut()), this.#limits.timeoutMs);
-    });
-    try {
-      return await Promise.race([running, deadline]);
-    } catch (err) {
-      running.catch(() => undefined);
-      const reason = err instanceof TimedOut ? "timeout" : "send-failed";
-      return refuse(reason, sentTx === undefined ? {} : txField(sentTx), evidenceCase);
-    } finally {
-      clearTimeout(timer);
-    }
+    return withDeadline(running, this.#limits.timeoutMs, (reason) => refuse(reason, sentTx === undefined ? {} : txField(sentTx), evidenceCase));
+  }
+
+  /**
+   * `POST /api/demo/steal`: the case K drill, live (decision 0044). Five attempts on the case K holder signed with its
+   * secp256k1 key alone; the answer carries the chain's words for each and the holder's state before and after.
+   * Counts against the same limits as the other buttons. It never refuses to show an accepted attempt.
+   */
+  #drill(ip: string): Promise<Reply> | Reply {
+    if (!this.#steal.ready()) return refuse("unavailable", {}, STEAL_CASE);
+    const start = this.#limiter.tryStart(ip);
+    if (!start.ok) return refuse(start.reason, { retryAfterSeconds: start.retryAfterSeconds }, STEAL_CASE);
+    const { ticket } = start;
+    const running = (async (): Promise<Reply> => {
+      // Without a registered ML-DSA-87 key the holder is an ordinary classical account, and a refusal would prove nothing.
+      if (!(await this.#steal.keyed())) return refuse("not-keyed", {}, STEAL_CASE);
+      ticket.commit();
+      const run = await this.#steal.run();
+      const accepted = run.attempts.filter((a) => a.accepted).map((a) => a.action);
+      return json(200, { ok: true, action: "steal", ...run, accepted, unchanged: unchanged(run), evidenceCase: STEAL_CASE });
+    })().finally(() => ticket.release());
+    return withDeadline(running, this.#limits.stealTimeoutMs, (reason) => refuse(reason, {}, STEAL_CASE));
   }
 
   #send(ip: string, route: Route): Promise<Reply> {

@@ -14,7 +14,8 @@
     "wallet-run": "tsx wallet-run.ts",
     "verify": "tsx verify.ts",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "classic-k-key": "tsx classic-k-key.ts"
   },
   "dependencies": {
     "@qorechain/qorex-wallet-mock": "0.1.0",

@@ -8,6 +8,9 @@ import {
   type PqcKeypair,
   type PqcStatus,
 } from "@qorechain/sdk";
+import { encodeFunctionData, keccak256, type Abi, type Address, type PublicClient } from "viem";
+import type { Wallet } from "./chain.js";
+import { nodeMessage } from "./classic-only.js";
 import type { Submitted } from "./lane.js";
 import { toUqor, type EncodeObject } from "./native.js";
 
@@ -164,4 +167,56 @@ export function classicKEntry(e: Omit<ClassicKEntry, "id" | "title">): ClassicKE
   const names = e.attempts.map((a) => a.action);
   if (names.join() !== ACTIONS.join()) throw new Error(`case K needs the attempts ${ACTIONS.join(", ")}; got ${names.join(", ")}`);
   return { id: "K", title: TITLE, ...e };
+}
+
+/** What one EVM attempt needs: a public client, the holder's wallet (secp256k1 key only) and fixed gas terms. */
+export interface EvmTry {
+  pub: Pick<PublicClient, "getTransactionCount" | "request" | "getTransactionReceipt">;
+  wallet: Wallet;
+  to: Address;
+  abi: Abi;
+  gas: bigint;
+  gasPrice: bigint;
+  waitSeconds: number;
+  pollSeconds: number;
+  sleep?: (ms: number) => Promise<void>;
+}
+
+/**
+ * Sign one legacy EVM transaction with the secp256k1 key alone, send it raw (no estimate, no retry), and look for a
+ * receipt for `waitSeconds` when the node took it. Used by `pnpm classic-k` and by the site's live drill.
+ */
+export async function tryEvm(d: EvmTry, action: Action, functionName: "retire" | "transfer", args: readonly unknown[]): Promise<Attempt> {
+  const sleep = d.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const nonce = await d.pub.getTransactionCount({ address: d.wallet.account.address, blockTag: "pending" });
+  const raw = await d.wallet.signTransaction({
+    account: d.wallet.account,
+    chain: d.wallet.chain,
+    type: "legacy",
+    to: d.to,
+    data: encodeFunctionData({ abi: d.abi, functionName, args } as never),
+    gas: d.gas,
+    gasPrice: d.gasPrice,
+    nonce,
+    value: 0n,
+  } as never);
+  const hash = keccak256(raw);
+  let rpcError: string | null = null;
+  try {
+    await d.pub.request({ method: "eth_sendRawTransaction", params: [raw] } as never);
+  } catch (err) {
+    rpcError = nodeMessage(err);
+  }
+  let receipt: { status: "success" | "reverted"; block: number } | null = null;
+  const tries = rpcError === null ? Math.max(1, Math.ceil(d.waitSeconds / d.pollSeconds)) : 1;
+  for (let i = 0; i < tries && !receipt; i++) {
+    try {
+      const r = await d.pub.getTransactionReceipt({ hash });
+      receipt = { status: r.status, block: Number(r.blockNumber) };
+    } catch {
+      if (i + 1 < tries) await sleep(d.pollSeconds * 1000);
+    }
+  }
+  const shown = args.map((a) => (typeof a === "string" && a.startsWith("0x") ? a : typeof a === "string" ? JSON.stringify(a) : String(a)));
+  return evmAttempt(action, `Mentari.${functionName}(${shown.join(", ")})`, { hash, rpcError, receipt });
 }

@@ -1,5 +1,6 @@
-import type { PqcKeypair } from "@qorechain/sdk";
-import type { Hex } from "viem";
+import { addressesFrom20, type PqcKeypair } from "@qorechain/sdk";
+import { hexToBytes, type Hex } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
 import { evmKey, keyFileObject, readKeyFile } from "../keyfile.js";
 import { pqcKeypair } from "../native.js";
 
@@ -35,4 +36,16 @@ export function parseDemoKey(raw: string): DemoKey {
   const privateKey = evmKey(o.privateKey, `${DEMO_KEY_FILE} privateKey`);
   const hasPqc = o.pqcSecretKey !== undefined || o.pqcPublicKey !== undefined;
   return { privateKey, pqc: hasPqc ? pqcKeypair(o, DEMO_KEY_FILE) : null };
+}
+
+/** The demo sender's two public addresses, or null when its key file is missing or wrong. */
+export function demoSenderAddresses(dir: string | undefined): { cosmos: string; evm: string } | null {
+  try {
+    const key = readDemoKey(dir);
+    if (!key) return null;
+    const evm = privateKeyToAccount(key.privateKey).address;
+    return { cosmos: addressesFrom20(hexToBytes(evm)).cosmos, evm };
+  } catch {
+    return null;
+  }
 }

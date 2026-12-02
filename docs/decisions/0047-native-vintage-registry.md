@@ -1,4 +1,4 @@
-# 0047. Mentari v2: an own Native contract that enforces vintages, next to v1
+# 0047. Mentari v2: the holder's signature is the authority, and an own Native contract enforces vintages
 
 Date: 2026-12-02. Status: accepted. Builds on decisions 0026 and 0030 (Native lane), changes nothing in v1.
 
@@ -61,3 +61,25 @@ QoreLease store proposal #61 named). `native/artifacts/checksums.txt` holds the 
 ## Way back
 
 Nothing in v1 depends on v2. Dropping v2 means leaving the registry unused; the site and README point at v1 again.
+
+## Update, 2 December 15:00 UTC: two deployments, QoreSign, asset-kit
+
+Ordered by the coordinator (12:25 and 12:30 UTC): the signed flow must not wait for the governance vote, and the kits must
+be the real ones.
+
+- **One core, two deployments.** `MentariV2Core` holds everything both share. `MentariV2` writes to `mentari-registry`
+  (as above). `MentariV2Receipts` writes `MTR2` notes to the shared `qday-receipts` book, which is already allowlisted,
+  and enforces the vintage rule on the EVM lane, since the book only records. Same claims, same tests; the difference
+  is which lane refuses an over-retirement.
+- **QoreSign's message format.** Holders sign plain text, `qorechain-msg-v1|<chain id>|<text>`, the bytes QoreX shows
+  and signs, instead of packed binary. The contract builds the bytes; `@qorechain/qoresign` signs, and the scripts refuse
+  to send when the two differ. A wallet user can read every field before signing.
+- **asset-kit's holder guard.** `QoreChainHybridHolderGuard` (unmodified, with the OpenZeppelin files it imports) decides
+  who may hold certificates. Mentari deployed its own and renounced ownership in the next transaction, so the exemption
+  list stays empty forever. The guard calls `pqcKeyStatus` with 50,000 gas; the tests use a seeded key mock because a
+  storage-backed mock needs more than that, which the real precompile (a flat 2,500) does not.
+- The first MentariV2 (`0x055ce4c7…575e`) predates both and was never bound; the registry will be bound to
+  `0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3`.
+
+Way back for this update: `config/v2.json` `demo.enabled` turns each Try it button off; the site hides a deployment's
+sections when its evidence file is absent.

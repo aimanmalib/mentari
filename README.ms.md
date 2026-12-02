@@ -107,7 +107,7 @@ panggilan kontrak selepasnya berbalik ([keputusan 0041](docs/decisions/0041-bank
 | --- | --- | --- |
 | Works as described | 25 % | [Try it](https://mentari.sasateguh.com/try) di laman hidup; [`pnpm demo`](#semak-dalam-3-langkah) dan [`verify.json`](evidence/verify.json) (123 daripada 123); tekanan dalam [`live.json`](evidence/live.json); [jadual bukti](#bukti-di-testnet) |
 | QoreChain tech usage, verified in the repo and on chain | 25 % | [Kit dan ciri rangkaian](README.md#kits-and-network-features) (dalam bahasa Inggeris): jambatan, `pqcVerify`, `pqcKeyStatus`, `MsgCrossVMCall`, `@qorechain/sdk`, QoreX; pindahan bank dan panggilan kontrak dalam satu transaksi (kes J); alamat qor1 dalam [jadual trek](#keperluan-trek-cross-vm-dan-di-mana-ia-dipenuhi) |
-| Post-quantum correctness and security | 20 % | [Cuba curi sendiri](#cuba-curi-sendiri): tekan secara langsung, rantaian menolak kunci klasik dan kontrak menolak tandatangan ML-DSA-87 yang sah daripada kunci yang salah; [Apa ditandatangani, dan di mana](#pasca-kuantum-apa-ditandatangani-dan-di-mana); kes I dan [K](#kes-k-lima-tindakan-dengan-kunci-klasik-sahaja); [Verify](https://mentari.sasateguh.com/verify) menyemak semula ML-DSA-87 dalam pelayar anda; [`docs/threat-model.md`](docs/threat-model.md); [`docs/AUDIT.md`](docs/AUDIT.md): dua larian audit QCAI atas sumber yang sama (skor 82 dan 78), setiap dapatan dijawab dengan kod dan ujiannya, dan setiap semakan `pqcVerify`/`pqcKeyStatus` |
+| Post-quantum correctness and security | 20 % | [Mentari v2](#mentari-v2-tandatangan-ml-dsa-87-pemegang-ialah-kuasanya): persaraan memerlukan tandatangan ML-DSA-87 pemegang, bukan `msg.sender`, hidup di [Try it](https://mentari.sasateguh.com/try#pq-retire); [Cuba curi sendiri](#cuba-curi-sendiri): tekan secara langsung, rantaian menolak kunci klasik dan kontrak menolak tandatangan ML-DSA-87 yang sah daripada kunci yang salah; [Apa ditandatangani, dan di mana](#pasca-kuantum-apa-ditandatangani-dan-di-mana); kes I dan [K](#kes-k-lima-tindakan-dengan-kunci-klasik-sahaja); [Verify](https://mentari.sasateguh.com/verify) menyemak semula ML-DSA-87 dalam pelayar anda; [`docs/threat-model.md`](docs/threat-model.md); [`docs/AUDIT.md`](docs/AUDIT.md): dua larian audit QCAI atas sumber yang sama (skor 82 dan 78), setiap dapatan dijawab dengan kod dan ujiannya, dan setiap semakan `pqcVerify`/`pqcKeyStatus` |
 | Originality | 15 % | [Apa yang baharu](#apa-yang-baharu-berbanding-contoh-bengkel), berbanding contoh bengkel; [Apa yang saya temui](#apa-yang-saya-temui-akaun-native-boleh-menjalankan-kontrak-evm); [`docs/findings.md`](docs/findings.md); [`docs/rec-fields.md`](docs/rec-fields.md) |
 | Clarity, UX and documentation | 15 % | Fail ini dan [README.md](README.md); laman dalam bahasa Inggeris dan Melayu; [`docs/architecture.md`](docs/architecture.md); 52 [rekod keputusan](docs/decisions/), setiap satu dengan cara mengundurnya; [`AI_USAGE.md`](AI_USAGE.md) |
 
@@ -157,6 +157,37 @@ dan 36 (500 Wh setiap satu, resit Native 119 hingga 121), dari
 `retirement(34)` hingga `retirement(36)`. Semakan Imbang sendiri enggan menutup bayaran sehingga persaraan Mentari yang
 dinamakannya milik ejennya dan sepadan dengan watt-jam yang dibayar. Pengarangnya sama, jadi ia menunjukkan kontrak boleh
 dipakai dari luar repo ini, bukan bahawa orang asing telah menggunakannya.
+
+## Mentari v2: tandatangan ML-DSA-87 pemegang ialah kuasanya
+
+Mentari v2 berjalan di sebelah v1; v1, alamatnya dan kes A hingga K tidak berubah
+([keputusan 0047](docs/decisions/0047-native-vintage-registry.md)). Dalam v2, persaraan atau pemindahan dibenarkan oleh
+tandatangan ML-DSA-87 pemegang ke atas tuntutan teks biasa dalam format mesej QoreSign (`qorechain-msg-v1|qorechain-diana|`
+diikuti teks itu), iaitu bait yang QoreX paparkan dan tandatangani. Kontrak membina bait yang sama dan menyemaknya dengan
+`pqcVerify` terhadap kunci yang pemegang daftarkan di rantaian, dengan nonce dan tarikh luput. `msg.sender` bukan kuasanya,
+jadi kunci klasik sahaja tidak menggerakkan apa-apa, sama ada EVM window terbuka atau tidak. Setiap tuntutan menamakan
+vintajnya (satu sistem, satu hari UTC), dan tiada vintaj boleh dipersarakan melebihi apa yang meternya tandatangani. Siapa
+boleh memegang sijil ditentukan oleh `QoreChainHybridHolderGuard` daripada asset-kit, yang pemiliknya telah melepaskan
+pemilikan supaya tiada sesiapa boleh mengecualikan akaun.
+
+| Deployment | Bahagian Native | Keadaan |
+| --- | --- | --- |
+| [`MentariV2Receipts`](contracts/src/MentariV2Receipts.sol) `0xa38b5261c463f581d1d721fe2fd4e73f406fe2dc` | buku `qday-receipts` yang dikongsi (sudah dalam senarai benar jambatan); kontrak EVM menolak persaraan berlebihan | hidup, direkod di bawah |
+| [`MentariV2`](contracts/src/MentariV2.sol) `0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3` | kontrak CosmWasm milik Mentari sendiri, [`mentari-registry`](native/contracts/mentari-registry/src/lib.rs), yang sendiri menolak persaraan berlebihan | menunggu tadbir urus: cadangan simpan kod [#70](https://api-testnet.qore.host/cosmos/gov/v1/proposals/70) (undian tamat 16:45 UTC, 2 Disember), kemudian cadangan senarai benar; ia tidak berbuat apa-apa sehingga kedua-duanya lulus |
+
+Direkod di testnet, setiap satu dihantar sebagai satu transaksi Native bertandatangan hibrid tanpa EVM window
+([`evidence/v2-receipts.json`](evidence/v2-receipts.json), dibaca semula oleh `pnpm verify`):
+
+| Dihantar | Jawapan rantaian | Transaksi |
+| --- | --- | --- |
+| Kunci ML-DSA-87 pengeluar menandatangani pemindahan 25,851 Wh kepada pembeli | diterima | [`9ACA4089…`](https://explore.qore.network/tx/9ACA4089D06AD67E9097ABE2F71DC3260A1B34499648E423CC7AC1D6F60DC282?network=testnet) |
+| Kunci pembeli menandatangani persaraan 500 Wh daripada vintaj 1/20786 | diterima, resit #130 dalam qday-receipts | [`15C4C613…`](https://explore.qore.network/tx/15C4C613134CA0E1F73B1FB5276A9198CF44720445421D592C2AD8A28C1C6F0B?network=testnet) |
+| Pembeli meminta 24,851 Wh, satu lebih daripada baki vintaj | ditolak oleh kontrak EVM: `VintageExhausted`; tiada apa bergerak | [`BFE60C14…`](https://explore.qore.network/tx/BFE60C1474769D251EAB4FC8CE3E1FF6398C7315F0333E995F14FEB19304EE38?network=testnet) |
+| Tuntutan sijil pembeli ditandatangani dengan kunci pengeluar | ditolak oleh kontrak EVM: `BadSignature`; tiada apa bergerak | [`8C005180…`](https://explore.qore.network/tx/8C0051806EF14019B37E352146AEE55743BAC3C1AC814D5F8318FC67F410FCEE?network=testnet) |
+
+Tekan sendiri: [Try it → "Retire with your post-quantum signature"](https://mentari.sasateguh.com/try#pq-retire). Halaman
+itu menunjukkan teks tepat yang ditandatangani oleh kunci akaun demo. Huraian penuh (dalam bahasa Inggeris):
+[`docs/v2-native-registry.md`](docs/v2-native-registry.md).
 
 ## Cara ia berfungsi
 

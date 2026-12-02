@@ -104,7 +104,7 @@ ran being undone when the contract call after it reverts ([decision 0041](docs/d
 | --- | --- | --- |
 | Works as described | 25 % | [Try it](https://mentari.sasateguh.com/try) on the live site; [`pnpm demo`](#check-it-in-3-steps) and [`verify.json`](evidence/verify.json) (123 of 123); the presses in [`live.json`](evidence/live.json); the [proof table](#proof-on-testnet) |
 | QoreChain tech usage, verified in the repo and on chain | 25 % | [Kits and network features](#kits-and-network-features): the bridge, `pqcVerify`, `pqcKeyStatus`, `MsgCrossVMCall`, `@qorechain/sdk`, QoreX; a bank transfer and a contract call in one transaction (case J); the qor1 addresses in the [track table](#cross-vm-track-requirements-and-where-they-are-met) |
-| Post-quantum correctness and security | 20 % | [Try to steal it](#try-to-steal-it-yourself): press it live, the chain refuses the classical key and the contract refuses a valid ML-DSA-87 signature from the wrong key; [What is signed, and where](#post-quantum-what-is-signed-and-where); cases I and [K](#case-k-five-actions-with-the-classical-key-alone); [Verify](https://mentari.sasateguh.com/verify) re-checks ML-DSA-87 in your browser; [`docs/threat-model.md`](docs/threat-model.md); [`docs/AUDIT.md`](docs/AUDIT.md): two QCAI audit runs on the same source (scores 82 and 78), every finding answered with its code and tests, and every `pqcVerify`/`pqcKeyStatus` check |
+| Post-quantum correctness and security | 20 % | [Mentari v2](#mentari-v2-the-holders-ml-dsa-87-signature-is-the-authority): retiring takes the holder's ML-DSA-87 signature, never `msg.sender`, live on [Try it](https://mentari.sasateguh.com/try#pq-retire); [Try to steal it](#try-to-steal-it-yourself): press it live, the chain refuses the classical key and the contract refuses a valid ML-DSA-87 signature from the wrong key; [What is signed, and where](#post-quantum-what-is-signed-and-where); cases I and [K](#case-k-five-actions-with-the-classical-key-alone); [Verify](https://mentari.sasateguh.com/verify) re-checks ML-DSA-87 in your browser; [`docs/threat-model.md`](docs/threat-model.md); [`docs/AUDIT.md`](docs/AUDIT.md): two QCAI audit runs on the same source (scores 82 and 78), every finding answered with its code and tests, and every `pqcVerify`/`pqcKeyStatus` check |
 | Originality | 15 % | [What is new here](#what-is-new-here-next-to-the-workshop-example), next to the workshop example; [What I found](#what-i-found-a-native-account-can-run-the-evm-contract); [`docs/findings.md`](docs/findings.md); [`docs/rec-fields.md`](docs/rec-fields.md) |
 | Clarity, UX and documentation | 15 % | This file and [README.ms.md](README.ms.md); the site in English and Malay; [`docs/architecture.md`](docs/architecture.md); 52 [decision records](docs/decisions/), each with how to undo it; [`AI_USAGE.md`](AI_USAGE.md) |
 
@@ -155,6 +155,35 @@ retirements 34, 35 and 36 (500 Wh each, Native receipts 119 to 121), from
 `retirement(34)` to `retirement(36)`. Imbang's own check refuses to close a payment until the Mentari retirement it names
 belongs to its agent and matches the paid watt-hours. It is the same author, so it shows the contract is usable from
 outside this repository, not that a stranger adopted it.
+
+## Mentari v2: the holder's ML-DSA-87 signature is the authority
+
+Mentari v2 runs next to v1; v1, its addresses and cases A to K are unchanged
+([decision 0047](docs/decisions/0047-native-vintage-registry.md)). In v2 a retirement or a transfer is authorised by
+the holder's ML-DSA-87 signature over a plain-text claim in QoreSign's message format (`qorechain-msg-v1|qorechain-diana|`
+then the text), the bytes QoreX shows and signs. The contract builds the same bytes and checks them with `pqcVerify`
+against the key the holder registered on chain, with a nonce and a deadline. `msg.sender` is never the authority, so a
+classical key alone moves nothing, inside an open EVM window or not. Every claim names its vintage (one system, one UTC
+day), and no vintage can be retired past what its meter signed for. Who may hold certificates is decided by asset-kit's
+`QoreChainHybridHolderGuard`, deployed with its ownership renounced so nobody can exempt an account.
+
+| Deployment | Native side | State |
+| --- | --- | --- |
+| [`MentariV2Receipts`](contracts/src/MentariV2Receipts.sol) `0xa38b5261c463f581d1d721fe2fd4e73f406fe2dc` | the shared `qday-receipts` book (already on the bridge allowlist); the EVM contract refuses over-retirement | live, recorded below |
+| [`MentariV2`](contracts/src/MentariV2.sol) `0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3` | Mentari's own CosmWasm contract [`mentari-registry`](native/contracts/mentari-registry/src/lib.rs), which refuses over-retirement itself | waiting for governance: store proposal [#70](https://api-testnet.qore.host/cosmos/gov/v1/proposals/70) (voting ends 16:45 UTC, 2 December), then an allowlist proposal; it does nothing until both pass |
+
+Recorded on testnet, each sent as one hybrid-signed Native transaction with no EVM window
+([`evidence/v2-receipts.json`](evidence/v2-receipts.json), re-read by `pnpm verify`):
+
+| Sent | Chain answer | Transaction |
+| --- | --- | --- |
+| The producer's ML-DSA-87 key signs a transfer of 25,851 Wh to the buyer | accepted | [`9ACA4089…`](https://explore.qore.network/tx/9ACA4089D06AD67E9097ABE2F71DC3260A1B34499648E423CC7AC1D6F60DC282?network=testnet) |
+| The buyer's key signs a retirement of 500 Wh against vintage 1/20786 | accepted, receipt #130 in qday-receipts | [`15C4C613…`](https://explore.qore.network/tx/15C4C613134CA0E1F73B1FB5276A9198CF44720445421D592C2AD8A28C1C6F0B?network=testnet) |
+| The buyer asks for 24,851 Wh, one more than the vintage has left | refused by the EVM contract: `VintageExhausted`; nothing moved | [`BFE60C14…`](https://explore.qore.network/tx/BFE60C1474769D251EAB4FC8CE3E1FF6398C7315F0333E995F14FEB19304EE38?network=testnet) |
+| A claim for the buyer's certificates signed with the producer's key | refused by the EVM contract: `BadSignature`; nothing moved | [`8C005180…`](https://explore.qore.network/tx/8C0051806EF14019B37E352146AEE55743BAC3C1AC814D5F8318FC67F410FCEE?network=testnet) |
+
+Press it yourself: [Try it → "Retire with your post-quantum signature"](https://mentari.sasateguh.com/try#pq-retire). The
+page shows the exact text the demo account's key signed. Write-up: [`docs/v2-native-registry.md`](docs/v2-native-registry.md).
 
 ## How it works
 
@@ -227,6 +256,8 @@ This is what the code uses, and where.
 | KEM key registry, `MsgRegisterKEMKey` | `/qorechain.pqc.v1.MsgRegisterKEMKey`, read at `/qorechain/pqc/v1/kem/{address}` | the registrar's ML-KEM-1024 key, registered at block 11146882 ([sealed site details](#site-details-sealed-to-the-registrar)) |
 | `@qorechain/evm` | 0.14.0 (pinned) | [`web/src/data/forge.ts`](web/src/data/forge.ts): `precompiles.pqcVerify` asks the chain whether the forger's signature is valid in "Forge a meter reading"; [`scripts/src/rpc.ts`](scripts/src/rpc.ts): `qorechainTestnet` gives every script's EVM client the chain's id, name, currency and explorer |
 | `@qorechain/qorescan` | 0.1.0 (pinned, dev) | [`scripts/cbom.sh`](scripts/cbom.sh) (`pnpm cbom`): the CycloneDX CBOM in [`docs/cbom/`](docs/cbom/README.md) of the contracts, the site's TLS and the PQC keys of all 9 Mentari accounts; CI runs it on every push as a step that cannot fail the build |
+| `@qorechain/qoresign` | 0.2.0 (pinned) | [`scripts/src/v2-sign.ts`](scripts/src/v2-sign.ts): `signMessage` signs every Mentari v2 retirement and transfer claim in QoreSign's message format, and `messagePqSignBytes` must equal the contract's own bytes before anything is sent ([v2](#mentari-v2-the-holders-ml-dsa-87-signature-is-the-authority)) |
+| asset-kit `QoreChainHybridHolderGuard` | `0x1b2c6188fab4fb6f9cb7b115b4e917eeb07f1745`, ownership renounced | [`contracts/vendor/asset-kit/`](contracts/vendor/README.md), unmodified from qorechain/qorechain-asset-kit: Mentari v2 asks it who may hold certificates |
 
 ### The two Solidity PQC features, for a check by hand
 

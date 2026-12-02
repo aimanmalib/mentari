@@ -6,6 +6,32 @@ contract is a new deployment, listed here with its new address.
 
 ## [Unreleased]
 
+### Added
+
+- Mentari v2 next to v1 (decision 0047; v1, its addresses and evidence cases A to K are unchanged).
+  `MentariV2Core` takes the holder's ML-DSA-87 signature for every retirement and transfer, over plain text in
+  QoreSign's message format (`qorechain-msg-v1|qorechain-diana|…`), checked with `pqcVerify`, with a nonce and a
+  deadline; `msg.sender` is never the authority. Every claim names its vintage (one system, one UTC day). Holders are
+  checked by asset-kit's `QoreChainHybridHolderGuard` at `0x1b2c6188fab4fb6f9cb7b115b4e917eeb07f1745`, whose ownership
+  was renounced (vendored unmodified in `contracts/vendor/`).
+- `MentariV2Receipts` at `0xa38b5261c463f581d1d721fe2fd4e73f406fe2dc`: writes an `MTR2` note to the shared
+  `qday-receipts` book in the same transaction and refuses over-retirement on the EVM lane. Proofs in
+  `evidence/v2-receipts.json`: a signed transfer, a signed retirement (receipt 130), an over-retirement refused
+  (`VintageExhausted`) and a claim signed with the wrong key refused (`BadSignature`).
+- `MentariV2` at `0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3` and Mentari's own CosmWasm contract
+  `native/contracts/mentari-registry` (sha256 `6959d5a3…bbe7`, reproducible with `native/scripts/build.sh`), which
+  refuses to retire a vintage past what its meter attested. Waiting for governance: store proposal #70, then an
+  allowlist proposal.
+- Try it: "Retire with your post-quantum signature" (`/try#pq-retire`) shows the exact text the demo account's
+  ML-DSA-87 key signed, and the receipt it wrote. `POST /api/demo/v2/<registry|receipts>/<retire|over>`, each target off
+  until its proofs are recorded (`config/v2.json` `demo.enabled`).
+- Verify lists each v2 deployment's recorded proofs; `pnpm verify` checks the receipts deployment from public endpoints
+  (guard without owner, book target, totals, each retirement's `MTR2` receipt, each proof's result).
+- `pnpm v2` (deploy, register, attest, prove, stock-demo) and `pnpm registry` (governance proposals, instantiate2, bind).
+  The test gate runs the registry's Rust tests (`cargo test --locked`).
+- `@qorechain/qoresign` 0.2.0 in `scripts/`.
+
+
 ## [1.2.0] - 2026-12-02
 
 Two buttons that let a visitor play the attacker on the live testnet. The contracts and their addresses are the same

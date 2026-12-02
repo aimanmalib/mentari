@@ -8,7 +8,8 @@
     "evmDecimals": 18,
     "symbol": "QOR",
     "crossVmBridge": "0x0000000000000000000000000000000000000901",
-    "pqcKeyRegistry": "0x0000000000000000000000000000000000000a02"
+    "pqcKeyRegistry": "0x0000000000000000000000000000000000000a02",
+    "pqcVerify": "0x0000000000000000000000000000000000000a01"
   },
   "accounts": {
     "0": "funder and deployer",

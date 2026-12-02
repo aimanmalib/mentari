@@ -11,6 +11,8 @@ export interface SiteConfig {
   bridge: string;
   /** The chain's post-quantum key registry precompile (`pqcKeyStatus`), read for the in-browser signature check. */
   pqcKeyRegistry: string;
+  /** The chain's ML-DSA-87 verification precompile (`pqcVerify`), called by "Forge a meter reading". */
+  pqcVerify: string;
   nativePrefix: string;
   contract: string;
   probe: string;
@@ -66,6 +68,7 @@ export const siteConfig: SiteConfig = {
   receiptsBook: app.native.receiptsBook,
   bridge: app.network.crossVmBridge,
   pqcKeyRegistry: app.network.pqcKeyRegistry,
+  pqcVerify: app.network.pqcVerify,
   nativePrefix: app.web.nativeAddressPrefix,
   contract: app.contracts.mentari,
   probe: app.contracts.atomicityProbe,

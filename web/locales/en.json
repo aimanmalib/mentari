@@ -477,5 +477,37 @@
     "noKey": "None",
     "recordedIntro": "Here is the recorded run from {date} instead (case K):",
     "homeLink": "Try to steal an account with only its classical key"
+  },
+  "forge": {
+    "title": "Forge a meter reading",
+    "lede": "Certificates are minted only from readings signed by a solar system's meter. Here your browser plays the forger: it makes a new ML-DSA-87 key, signs a reading for a real system and day claiming the most that system may report, and asks the contract to accept it. It runs as a read-only call: no wallet, no transaction, nothing is sent.",
+    "button": "Forge a reading",
+    "buttonSub": "Made and signed in this browser",
+    "running": "Forging…",
+    "failed": "The testnet could not be read just now. Try again in a minute.",
+    "verdict": {
+      "refused": "Forgery refused. A valid ML-DSA-87 signature is not enough.",
+      "accepted": "The contract would have accepted this forged reading.",
+      "other": "The contract refused, but before the signature check."
+    },
+    "verdictSub": "The contract checks the signature against the meter key registered on chain for that system, not against any key that verifies.",
+    "step": {
+      "real": "1. The newest reading the chain accepted",
+      "sign": "2. Your browser forges one for the same system and day",
+      "pqc": "3. The chain's ML-DSA-87 precompile, pqcVerify, on the forger's key",
+      "attest": "4. Mentari.attest with the forged signature, run at block {block}"
+    },
+    "realLine": "System {system}, {date}: {wh} Wh, accepted at block {block} in",
+    "signLine": "A new ML-DSA-87 key made in this browser signs the contract's own attest message for system {system}, {date}, claiming {wh} Wh.",
+    "forgerKey": "Forger's key (SHA-256)",
+    "meterKey": "Meter's registered key (SHA-256)",
+    "messageMatches": "The message is the one Mentari.attestMessage returns on chain.",
+    "messageDiffers": "Warning: the message differs from Mentari.attestMessage on chain.",
+    "pqcValid": "Valid. The signature is good for the forger's key.",
+    "pqcInvalid": "Not valid.",
+    "attestRefused": "Refused:",
+    "attestAccepted": "No revert: it would have minted.",
+    "whyBlock": "Every past day is already attested, so the call runs on the chain one block before the real reading, when that day was still open. The only check left was the signature.",
+    "dayClosed": "Warning: the day was already attested at this block."
   }
 }

@@ -477,5 +477,37 @@
     "noKey": "Tiada",
     "recordedIntro": "Ini larian yang dirakam pada {date} sebagai ganti (kes K):",
     "homeLink": "Cuba curi akaun dengan kunci klasiknya sahaja"
+  },
+  "forge": {
+    "title": "Palsukan bacaan meter",
+    "lede": "Sijil hanya dicetak daripada bacaan yang ditandatangani meter sistem solar. Di sini pelayar anda menjadi pemalsu: ia membuat kunci ML-DSA-87 baharu, menandatangani bacaan untuk sistem dan hari sebenar dengan nilai tertinggi yang dibenarkan, dan meminta kontrak menerimanya. Ia berjalan sebagai panggilan baca sahaja: tiada dompet, tiada transaksi, tiada apa yang dihantar.",
+    "button": "Palsukan bacaan",
+    "buttonSub": "Dibuat dan ditandatangani dalam pelayar ini",
+    "running": "Memalsukan…",
+    "failed": "Testnet tidak dapat dibaca sekarang. Cuba lagi seminit lagi.",
+    "verdict": {
+      "refused": "Pemalsuan ditolak. Tandatangan ML-DSA-87 yang sah tidak memadai.",
+      "accepted": "Kontrak akan menerima bacaan palsu ini.",
+      "other": "Kontrak menolak, tetapi sebelum semakan tandatangan."
+    },
+    "verdictSub": "Kontrak menyemak tandatangan dengan kunci meter yang didaftarkan di rantaian untuk sistem itu, bukan dengan mana-mana kunci yang sah.",
+    "step": {
+      "real": "1. Bacaan terbaharu yang diterima rantaian",
+      "sign": "2. Pelayar anda memalsukan satu untuk sistem dan hari yang sama",
+      "pqc": "3. Prakompil ML-DSA-87 rantaian, pqcVerify, dengan kunci pemalsu",
+      "attest": "4. Mentari.attest dengan tandatangan palsu, dijalankan di blok {block}"
+    },
+    "realLine": "Sistem {system}, {date}: {wh} Wh, diterima di blok {block} dalam",
+    "signLine": "Kunci ML-DSA-87 baharu yang dibuat dalam pelayar ini menandatangani mesej attest kontrak itu sendiri untuk sistem {system}, {date}, dengan dakwaan {wh} Wh.",
+    "forgerKey": "Kunci pemalsu (SHA-256)",
+    "meterKey": "Kunci meter berdaftar (SHA-256)",
+    "messageMatches": "Mesej ini sama dengan yang dipulangkan Mentari.attestMessage di rantaian.",
+    "messageDiffers": "Amaran: mesej ini berbeza daripada Mentari.attestMessage di rantaian.",
+    "pqcValid": "Sah. Tandatangan itu betul untuk kunci pemalsu.",
+    "pqcInvalid": "Tidak sah.",
+    "attestRefused": "Ditolak:",
+    "attestAccepted": "Tiada pembalikan: ia akan mencetak sijil.",
+    "whyBlock": "Setiap hari yang lepas sudah diattest, jadi panggilan ini dijalankan pada rantaian satu blok sebelum bacaan sebenar, semasa hari itu masih terbuka. Satu-satunya semakan yang tinggal ialah tandatangan.",
+    "dayClosed": "Amaran: hari itu sudah diattest di blok ini."
   }
 }

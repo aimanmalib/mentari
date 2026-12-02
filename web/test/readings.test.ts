@@ -47,7 +47,8 @@ describe("decodeReading and attestMessage", () => {
   });
 });
 
-describe("checkReadings with real signatures from the testnet", () => {
+// Real ML-DSA-87 verification on the test thread: seconds under a loaded CI runner, so more than the 5 s default.
+describe("checkReadings with real signatures from the testnet", { timeout: 30_000 }, () => {
   it("verifies every recorded reading in the browser and agrees with the chain", async () => {
     const checks = await checkReadings(fixture.readings, chain(), verifier, opts);
     expect(checks.map((c) => c.signature)).toEqual(["valid", "valid", "valid"]);

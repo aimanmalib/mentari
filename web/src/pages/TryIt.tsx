@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { DemoResult } from "../components/DemoResult.js";
+import { ForgeDemo } from "../components/ForgeDemo.js";
 import { StealDemo } from "../components/StealDemo.js";
 import { siteConfig } from "../config.js";
 import { DEMO_ACTIONS, knownFallback, readStatus, runDemo, type DemoAction, type DemoOutcome, type DemoStatus } from "../data/demo.js";
@@ -126,6 +127,8 @@ export function TryIt() {
       </div>
 
       <StealDemo recorded={stealRecord} />
+
+      {siteMode === "live" && <ForgeDemo />}
 
       <Suspense fallback={null}>
         <WalletPanel />

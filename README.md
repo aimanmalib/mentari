@@ -172,7 +172,7 @@ deployed with its ownership renounced.
 | Deployment | Native side | State |
 | --- | --- | --- |
 | [`MentariV2Receipts`](contracts/src/MentariV2Receipts.sol) `0xa38b5261c463f581d1d721fe2fd4e73f406fe2dc` | the shared `qday-receipts` book (already on the bridge allowlist); the EVM contract refuses over-retirement | live, recorded below |
-| [`MentariV2`](contracts/src/MentariV2.sol) `0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3` | Mentari's own CosmWasm contract [`mentari-registry`](native/contracts/mentari-registry/src/lib.rs), which refuses over-retirement itself | not on chain yet: store proposal [#70](https://api-testnet.qore.host/cosmos/gov/v1/proposals/70) got no votes (closed 16:45 UTC, 2 December); the QoreChain team resubmitted the same Wasm as [#71](https://api-testnet.qore.host/cosmos/gov/v1/proposals/71), voting until 20:50 UTC. The registry also needs a bridge allowlist entry; until both, this contract does nothing. Its code, tests and reproducible build are in the repo |
+| [`MentariV2`](contracts/src/MentariV2.sol) `0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3` | Mentari's own CosmWasm contract [`mentari-registry`](native/contracts/mentari-registry/src/lib.rs), which refuses over-retirement itself | not on chain yet: store proposal [#70](https://api-testnet.qore.host/cosmos/gov/v1/proposals/70) got no votes (closed 16:45 UTC, 2 December); the QoreChain team resubmitted the same Wasm as [#71](https://api-testnet.qore.host/cosmos/gov/v1/proposals/71), voting until 20:50 UTC, and proposed its bridge allowlist entry as [#72](https://api-testnet.qore.host/cosmos/gov/v1/proposals/72), voting until 21:15 UTC; until both pass, this contract does nothing. Its code, tests and reproducible build are in the repo |
 
 Recorded on testnet, each sent as one hybrid-signed Native transaction with no EVM window
 ([`evidence/v2-receipts.json`](evidence/v2-receipts.json), re-read by `pnpm verify`):
@@ -441,7 +441,8 @@ Full version with sources: [`docs/threat-model.md`](docs/threat-model.md).
   have no value.
 - **The Native side records, it does not enforce, in v1 and in `MentariV2Receipts`.** `qday-receipts` is the shared
   workshop book; Mentari's receipts are the ones its contracts sent. Mentari's own enforcing contract is built and tested
-  but not on chain yet: #70 got no votes, and the QoreChain team's resubmission (#71) closes at 20:50 UTC. v1 `retire`
+  but not on chain yet: #70 got no votes; the QoreChain team's resubmission (#71) and its allowlist entry (#72) close
+  at 20:50 and 21:15 UTC. v1 `retire`
   and `transfer` act for `msg.sender` (the chain keeps a classical key alone out: cases I and K); v2 takes the holder's
   ML-DSA-87 signature instead.
 - **The wallet path ran once with the real QoreX extension, by script, not by a person's hands.** "Retire from your own

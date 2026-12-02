@@ -176,7 +176,7 @@ pemilikan supaya tiada sesiapa boleh mengecualikan akaun.
 | Deployment | Bahagian Native | Keadaan |
 | --- | --- | --- |
 | [`MentariV2Receipts`](contracts/src/MentariV2Receipts.sol) `0xa38b5261c463f581d1d721fe2fd4e73f406fe2dc` | buku `qday-receipts` yang dikongsi (sudah dalam senarai benar jambatan); kontrak EVM menolak persaraan berlebihan | hidup, direkod di bawah |
-| [`MentariV2`](contracts/src/MentariV2.sol) `0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3` | kontrak CosmWasm milik Mentari sendiri, [`mentari-registry`](native/contracts/mentari-registry/src/lib.rs), yang sendiri menolak persaraan berlebihan | belum di rantaian: cadangan simpan kod [#70](https://api-testnet.qore.host/cosmos/gov/v1/proposals/70) tidak mendapat undi (ditutup 16:45 UTC, 2 Disember); pasukan QoreChain menghantar semula Wasm yang sama sebagai [#71](https://api-testnet.qore.host/cosmos/gov/v1/proposals/71), undian hingga 20:50 UTC. Daftar itu juga perlu disenarai benar pada jambatan; sehingga kedua-duanya, kontrak ini tidak berbuat apa-apa. Kod, ujian dan binaan boleh-ulangnya ada dalam repo |
+| [`MentariV2`](contracts/src/MentariV2.sol) `0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3` | kontrak CosmWasm milik Mentari sendiri, [`mentari-registry`](native/contracts/mentari-registry/src/lib.rs), yang sendiri menolak persaraan berlebihan | belum di rantaian: cadangan simpan kod [#70](https://api-testnet.qore.host/cosmos/gov/v1/proposals/70) tidak mendapat undi (ditutup 16:45 UTC, 2 Disember); pasukan QoreChain menghantar semula Wasm yang sama sebagai [#71](https://api-testnet.qore.host/cosmos/gov/v1/proposals/71), undian hingga 20:50 UTC, dan mencadangkan entri senarai benar jambatannya sebagai [#72](https://api-testnet.qore.host/cosmos/gov/v1/proposals/72), undian hingga 21:15 UTC; sehingga kedua-duanya lulus, kontrak ini tidak berbuat apa-apa. Kod, ujian dan binaan boleh-ulangnya ada dalam repo |
 
 Direkod di testnet, setiap satu dihantar sebagai satu transaksi Native bertandatangan hibrid tanpa EVM window
 ([`evidence/v2-receipts.json`](evidence/v2-receipts.json), dibaca semula oleh `pnpm verify`):
@@ -383,7 +383,8 @@ Versi penuh dengan sumber (dalam bahasa Inggeris): [`docs/threat-model.md`](docs
 - **Pihak Native merekod, bukan menguatkuasa, dalam v1 dan dalam `MentariV2Receipts`.** `qday-receipts` ialah buku resit
   kongsi dari bengkel. Sesiapa boleh menulis kepadanya; resit Mentari ialah yang pengirimnya kontrak Mentari. Kontrak Native
   milik Mentari sendiri, yang menguatkuasa peraturan vintaj, sudah dibina dan diuji tetapi belum di rantaian: #70 tidak mendapat
-  undi, dan penghantaran semula oleh pasukan QoreChain (#71) ditutup pada 20:50 UTC
+  undi; penghantaran semula oleh pasukan QoreChain (#71) dan entri senarai benarnya (#72) ditutup pada 20:50
+  dan 21:15 UTC
   ([v2](#mentari-v2-tandatangan-ml-dsa-87-pemegang-ialah-kuasanya)).
 - **`retire` dan `transfer` v1 bertindak untuk `msg.sender`.** Rantaian menghalang kunci klasik sahaja daripada
   menggunakannya (tiada EVM window, kes I dan K). Dalam v2, tandatangan ML-DSA-87 pemegang diperlukan.

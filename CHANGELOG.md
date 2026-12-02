@@ -28,8 +28,9 @@ checks at EVM block 11,154,992 (`evidence/verify-2026-12-02.json`).
   (`VintageExhausted`) and a claim signed with the wrong key refused (`BadSignature`).
 - `MentariV2` at `0x1a26e74203f7a06abb4d67bc1ac68e9ce0c4efd3` and Mentari's own CosmWasm contract
   `native/contracts/mentari-registry` (sha256 `6959d5a3…bbe7`, reproducible with `native/scripts/build.sh`), which
-  refuses to retire a vintage past what its meter attested. Not on chain: store proposal #70 closed on 2 December,
-  16:45 UTC, with no votes cast, so the allowlist proposal was not sent and `MentariV2` was never bound.
+  refuses to retire a vintage past what its meter attested. Not on chain yet: store proposal #70 closed on
+  2 December, 16:45 UTC, with no votes cast, so the allowlist proposal was not sent and `MentariV2` is unbound. The
+  QoreChain team resubmitted the same Wasm as #71 (voting until 20:50 UTC).
 - Try it: "Retire with your post-quantum signature" (`/try#pq-retire`) shows the exact text the demo account's
   ML-DSA-87 key signed, and the receipt it wrote. `POST /api/demo/v2/<registry|receipts>/<retire|over>`, each target off
   until its proofs are recorded (`config/v2.json` `demo.enabled`).

@@ -25,7 +25,7 @@
   "registryCodeSha256": "6959d5a36d8f1379734ef7c9d00e1e194f8507c4caf4292207b8d1209cdfbbe7",
   "firstDay": 20786,
   "proposals": {
-    "store": "70",
+    "store": "71",
     "allowlist": ""
   },
   "gas": {

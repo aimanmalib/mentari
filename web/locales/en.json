@@ -329,7 +329,7 @@
       "title": "Mentari v2: retirements authorised by the holder's ML-DSA-87 signature",
       "lede": "MentariV2Receipts takes the holder's ML-DSA-87 signature, in QoreSign's plain-text message format, for every retirement and transfer, and checks it with pqcVerify; the account that sends the transaction is not the authority. Each retirement writes a receipt to the shared qday-receipts book in the same transaction. The book only records, so the contract refuses to retire a vintage past what its meter signed for. Who may hold certificates is decided by an asset-kit holder guard whose owner renounced ownership.",
       "guard": "holder guard (no owner)",
-      "registry": "Mentari's own Native contract, mentari-registry, would refuse an over-retirement on the Native lane itself. It was submitted to governance as store proposal #{id}, and the testnet's validators cast no votes on it, so it is not on chain, and v2 runs through MentariV2Receipts.",
+      "registry": "Mentari's own Native contract, mentari-registry, would refuse an over-retirement on the Native lane itself. Store proposal #70 got no votes; the QoreChain team resubmitted the same code as #{id}, voting until 20:50 UTC on 2 December. Until it is stored and on the bridge allowlist, v2 runs through MentariV2Receipts.",
       "registrySource": "Its source and reproducible build",
       "registryProposal": "Proposal #{id} on chain (JSON)"
     }

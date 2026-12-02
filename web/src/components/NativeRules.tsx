@@ -121,6 +121,7 @@ export function ReceiptsRules() {
             <code>{shorten(v2Addresses.guard)}</code>
           </a>
         </p>
+        <ExplorerNote />
         {!recordedV2("registry") && v2RegistryProposal.id && (
           <p className="v2-detail v2-registry-note">
             {t("verify.v2r.registry", { id: v2RegistryProposal.id })}{" "}
@@ -133,7 +134,6 @@ export function ReceiptsRules() {
             </a>
           </p>
         )}
-        <ExplorerNote />
       </div>
     </section>
   );

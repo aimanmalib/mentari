@@ -24,10 +24,10 @@ pasca-kuantum.
 Dibina untuk **Build Before Q-Day: The QoreChain Developer Fest**, trek Cross-VM. Saya membinanya semasa fest: komit
 pertama ialah [`6012d2b`](https://github.com/aimanmalib/mentari/commit/6012d2b) pada 21 November 2026.
 
-> **Keadaan hari ini** (dibaca dari [`evidence/`](evidence/)):
-> - 927,016 Wh dicetak daripada bacaan meter, setiap tandatangan ML-DSA-87 disemak di rantai ([`deploy.json`](evidence/deploy.json), [keputusan 0031](docs/decisions/0031-daily-meter-attest-gas.md), dalam bahasa Inggeris).
-> - 28 persaraan dan 14,000 Wh dibersarakan, setiap satu sepadan dengan resit Native-nya.
-> - `pnpm verify` lulus 123 daripada 123 semakan ([`verify.json`](evidence/verify.json)).
+> **Keadaan hari ini** (dibaca dari testnet oleh `pnpm verify` pada 15:56 UTC 2 Disember 2026, blok EVM 11,154,992, [`verify-2026-12-02.json`](evidence/verify-2026-12-02.json)):
+> - 1,417,797 Wh dicetak daripada bacaan meter, setiap tandatangan ML-DSA-87 disemak di rantai ([keputusan 0031](docs/decisions/0031-daily-meter-attest-gas.md), dalam bahasa Inggeris).
+> - 45 persaraan dan 22,500 Wh dibersarakan, setiap satu sepadan dengan resit Native-nya.
+> - `pnpm verify` lulus 167 daripada 167 semakan, termasuk v2 dan sembilan EVM window (123 daripada 123 pada 28 November: [`verify.json`](evidence/verify.json)).
 > - Kes A hingga K direkod di testnet bersama transaksinya ([`testnet.json`](evidence/testnet.json)).
 > - 13 tekanan direkod di laman awam, 7 daripadanya "Retire now" berturut-turut, setiap satu menaikkan kedua-dua lejar satu ([`live.json`](evidence/live.json)).
 
@@ -107,7 +107,7 @@ panggilan kontrak selepasnya berbalik ([keputusan 0041](docs/decisions/0041-bank
 
 | Kriteria (kata rasmi) | Berat | Di mana menyemaknya |
 | --- | --- | --- |
-| Works as described | 25 % | [Try it](https://mentari.sasateguh.com/try) di laman hidup; [`pnpm demo`](#laluan-juri-semak-dalam-3-langkah) dan [`verify.json`](evidence/verify.json) (123 daripada 123); tekanan dalam [`live.json`](evidence/live.json); [jadual bukti](#bukti-di-testnet) |
+| Works as described | 25 % | [Try it](https://mentari.sasateguh.com/try) di laman hidup; [`pnpm demo`](#laluan-juri-semak-dalam-3-langkah) dan [`verify-2026-12-02.json`](evidence/verify-2026-12-02.json) (167 daripada 167); tekanan dalam [`live.json`](evidence/live.json); [jadual bukti](#bukti-di-testnet) |
 | QoreChain tech usage, verified in the repo and on chain | 25 % | [Kit dan ciri rangkaian](README.md#kits-and-network-features) (dalam bahasa Inggeris): jambatan, `pqcVerify`, `pqcKeyStatus`, `MsgCrossVMCall`, `@qorechain/sdk`, QoreX; pindahan bank dan panggilan kontrak dalam satu transaksi (kes J); alamat qor1 dalam [jadual trek](#keperluan-trek-cross-vm-dan-di-mana-ia-dipenuhi) |
 | Post-quantum correctness and security | 20 % | [Mentari v2](#mentari-v2-tandatangan-ml-dsa-87-pemegang-ialah-kuasanya): persaraan memerlukan tandatangan ML-DSA-87 pemegang, bukan `msg.sender`, hidup di [Try it](https://mentari.sasateguh.com/try#pq-retire); [Cuba curi sendiri](#cuba-curi-sendiri): tekan secara langsung, rantaian menolak kunci klasik dan kontrak menolak tandatangan ML-DSA-87 yang sah daripada kunci yang salah; [Apa ditandatangani, dan di mana](#pasca-kuantum-apa-ditandatangani-dan-di-mana); kes I dan [K](#kes-k-lima-tindakan-dengan-kunci-klasik-sahaja); [Verify](https://mentari.sasateguh.com/verify) menyemak semula ML-DSA-87 dalam pelayar anda; [`docs/threat-model.md`](docs/threat-model.md); [`docs/AUDIT.md`](docs/AUDIT.md): dua larian audit QCAI atas sumber yang sama (skor 82 dan 78), setiap dapatan dijawab dengan kod dan ujiannya, dan setiap semakan `pqcVerify`/`pqcKeyStatus` |
 | Originality | 15 % | [Apa yang baharu](#apa-yang-baharu-berbanding-contoh-bengkel), berbanding contoh bengkel; [Apa yang saya temui](#apa-yang-saya-temui-akaun-native-boleh-menjalankan-kontrak-evm); [`docs/findings.md`](docs/findings.md); [`docs/rec-fields.md`](docs/rec-fields.md) |
@@ -156,7 +156,8 @@ dan 36 (500 Wh setiap satu, resit Native 119 hingga 121), dari
 `0x1ebbeb0c9fa94e3bffa31a9d4473f014ee3f6150efd54eb0e222b39192adfdca` (blok 11143831),
 `0x176fff58c0095974ff1556a7923f2a2d1419b7b74e405028de380a88d6a70fb0` (blok 11143894) dan
 `0xe4c91851e5fe6801ae1d518d1439b6a068259d799a41a40d12ec2c75e60182ef` (blok 11144620). Sesiapa boleh membacanya dengan
-`retirement(34)` hingga `retirement(36)`. Semakan Imbang sendiri enggan menutup bayaran sehingga persaraan Mentari yang
+`retirement(34)` hingga `retirement(36)`. Akaun ejen yang sama juga memegang persaraan 43, 44 dan 45 (500 Wh setiap satu,
+resit 129, 131 dan 132, 14:54 hingga 15:06 UTC 2 Disember). Semakan Imbang sendiri enggan menutup bayaran sehingga persaraan Mentari yang
 dinamakannya milik ejennya dan sepadan dengan watt-jam yang dibayar. Pengarangnya sama, jadi ia menunjukkan kontrak boleh
 dipakai dari luar repo ini, bukan bahawa orang asing telah menggunakannya.
 
@@ -236,19 +237,16 @@ pnpm build && pnpm start        # laman di http://localhost:8080, membaca testne
 
 ## Ujian
 
-Dikira pada 1 Disember 2026 daripada larian CI awam [46578519682](https://github.com/aimanmalib/mentari/actions/runs/46578519682) pada komit `2e9a57f`: 115 ujian Foundry, 694 ujian vitest dan 16 ujian Playwright. Log CI mencetak satu jumlah vitest, jadi pecahan ikut folder di bawah datang daripada larian tempatan komit yang sama; ketiga-tiga suite menjumlahkan angka itu. CI menjalankan langkah yang sama pada setiap tolakan; `bash scripts/gerbang-ujian.sh` menjalankannya secara tempatan.
-
-Keluaran 1.2.0 (2 Disember) menambah ujian untuk dua butang penyerang. Larian CI awam [46869144094](https://github.com/aimanmalib/mentari/actions/runs/46869144094) pada komit `2dc63ac` melaporkan 115 ujian Foundry, 728 vitest (246 pelayan, 286 laman, 196 skrip) dan 22 ujian Playwright. Jadual di bawah ialah kiraan 1 Disember.
-
-Mentari v2 (2 Disember, [keputusan 0047](docs/decisions/0047-native-vintage-registry.md)), dikira secara tempatan sebelum ia masuk ke `main`: 158 ujian Foundry (39 daripadanya dalam `contracts/test/v2`: unit, fuzz, empat invarian atas mock yang mengikut peraturan daftar satu demi satu, dan teks tepat yang ditandatangani), 14 ujian Rust untuk `mentari-registry` (`cd native && cargo test`, kini satu langkah gerbang ujian), 826 vitest (263 pelayan, 324 laman, 239 skrip) dan 30 ujian Playwright (4 untuk v2). Larian CI awam pada `main` mengiranya semula.
+Dikira pada 2 Disember 2026 daripada larian CI awam [46920461866](https://github.com/aimanmalib/mentari/actions/runs/46920461866) pada komit `35621a0` (komit selepasnya mengubah dokumen sahaja): 160 ujian Foundry, 14 ujian Rust untuk `mentari-registry`, 829 ujian vitest dan 30 ujian Playwright, dengan liputan baris `contracts/src` 99 %. Log CI mencetak satu jumlah vitest dan kiraan skrip; kiraan pelayan dan laman datang daripada larian tempatan komit yang sama dan menjumlahkan angka itu. CI menjalankan langkah yang sama pada setiap tolakan; `bash scripts/gerbang-ujian.sh` menjalankannya secara tempatan. Kiraan terdahulu (115, 694 dan 16 pada 1 Disember; 728 dan 22 untuk keluaran 1.2.0) ada dalam [CHANGELOG.md](CHANGELOG.md).
 
 | Suite | Hasil |
 | --- | --- |
-| Foundry, `contracts/test/` | 115 lulus: 98 ujian unit, 16 ujian fuzz (512 larian setiap satu) dan satu suite invarian yang memegang 4 invarian (forge mengira suite itu sekali, jadi 98 + 16 + 1 = 115); liputan baris `contracts/src` 99 % |
-| vitest, `server/test/` | 230 lulus |
-| vitest, `web/test/` | 268 lulus |
-| vitest, `scripts/test/` | 196 lulus |
-| Playwright, `web/e2e/` | 16 lulus: halaman utama dan tindakan Retire now, serta laluan dompet dengan dompet tiruan QoreX (persaraan lorong Native, pendaftaran kunci, tiada dana, sandaran EVM, permintaan ditolak, bahasa Melayu), 8 kes dalam Chromium dan WebKit sebagai iPhone 13 |
+| Foundry, `contracts/test/` | 160 lulus: ujian unit, ujian fuzz (512 larian setiap satu) dan suite invarian untuk v1 dan v2, ujian regresi untuk kedua-dua larian audit QCAI (`contracts/test/audit/`); liputan baris `contracts/src` 99 % |
+| Rust, `native/` | 14 lulus |
+| vitest, `server/test/` | 263 lulus |
+| vitest, `web/test/` | 327 lulus |
+| vitest, `scripts/test/` | 239 lulus |
+| Playwright, `web/e2e/` | 30 lulus: 15 kes dalam Chromium dan WebKit sebagai iPhone 13 |
 
 Empat invarian: dicetak tolak dibersara sama dengan bekalan; bilangan persaraan sama dengan bilangan resit yang jambatan
 terima daripada kontrak; id resit setiap persaraan unik dan menaik; tiada baki pada alamat tanpa kunci pasca-kuantum.
@@ -306,7 +304,7 @@ bawah dengan kunci secp256k1nya sahaja
 | `pq-key-replace` | Kunci ML-DSA-87 baharu menggantikan kunci berdaftar, dengan bukti pemilikan yang sah bagi kunci baharu itu | "PQC key maintenance from a keyed account needs the hybrid signature" | `pqc` 234 |
 
 Kelima-limanya berhenti sebelum sebarang blok, jadi tiada yuran dibayar. Sebelum dan selepas sama: urutan 1, nonce EVM
-1, 1,200,000 uqor, kunci yang sama, 1,000 Wh, 28 persaraan, 74 resit. `pnpm verify` menyemaknya semula tanpa kunci:
+1, 1,200,000 uqor, kunci yang sama, 1,000 Wh, 28 persaraan, 74 resit (pada 28 November). `pnpm verify` menyemaknya semula tanpa kunci:
 tiada satu pun daripada lima hash itu dalam blok, dan hari ini pemegang masih memegang kunci yang didaftarkannya,
 urutan dan nonce yang sama, tiada tetingkap, dan uqor atau sijil tidak berkurang. Kata-kata penuh rantai ada dalam
 [`testnet.json`](evidence/testnet.json).

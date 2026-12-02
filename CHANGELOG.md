@@ -6,6 +6,14 @@ contract is a new deployment, listed here with its new address.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-02
+
+Mentari v2 next to v1, Pay and retire, the "No EVM window is open" panel, the QCAI audit answered, and the numbers
+of 2 December. Mentari v1 and AtomicityProbe are unchanged at their addresses; `evidence/` only gained files. Public CI run
+[46920461866](https://github.com/aimanmalib/mentari/actions/runs/46920461866): 160 Foundry, 14 Rust, 829 vitest (263
+server, 327 site, 239 scripts) and 30 browser tests, line coverage of `contracts/src` 99 %. `pnpm verify`: 167 of 167
+checks at EVM block 11,154,992 (`evidence/verify-2026-12-02.json`).
+
 ### Added
 
 - Mentari v2 next to v1 (decision 0047; v1, its addresses and evidence cases A to K are unchanged).
@@ -41,13 +49,18 @@ contract is a new deployment, listed here with its new address.
 - `evidence/qorex-real.json` and ADR 0042: retirement 38 signed by the real QoreX 0.4.6 extension.
 - `pnpm fund` tops the demo account up to its QOR and certificate targets (`funding.demoRoles`, `funding.certificates`).
 - The self-test also fails when the newest meter reading is more than about 36 hours old (`selftest.meterMaxAgeBlocks`).
-- A "Built on QoreChain" badge in both READMEs.
+- A "Built on QoreChain" badge in both READMEs, a timed video link and a "Judges in 3 minutes" heading at the top.
+- `evidence/verify-2026-12-02.json`: the `pnpm verify` run of 2 December (167 of 167).
 
 ### Changed
 
 - Demo budget for the judging days (decision 0049): `demo.perDay` 40 → 150, `demo.minSenderBalanceQor` 8 → 120,
   `funds.warnQor` 20 → 130. Per-IP and concurrency limits unchanged.
 - Every explorer link, on the site and in both READMEs, opens on Testnet (`?network=testnet`).
+- Verify and Retirements ask eight `Retired` log windows at once and stop after 8 s: 92 s and 81 s before any data on a
+  phone became 12 s and 16 s (decision 0053).
+- README, README.ms, AI_USAGE.md and the slides carry the chain and test numbers of 2 December; the README screenshots
+  were captured again.
 
 
 ## [1.2.0] - 2026-12-02

@@ -23,10 +23,10 @@ happens. Every certificate starts as a solar meter reading signed with ML-DSA-87
 Built for **Build Before Q-Day: The QoreChain Developer Fest**, Cross-VM track. I built it during the fest: the first
 commit is [`6012d2b`](https://github.com/aimanmalib/mentari/commit/6012d2b) on 21 November 2026.
 
-> **Where it stands today** (read from [`evidence/`](evidence/)):
-> - 927,016 Wh minted from meter readings, each ML-DSA-87 signature checked on chain ([`deploy.json`](evidence/deploy.json), [decision 0031](docs/decisions/0031-daily-meter-attest-gas.md)).
-> - 28 retirements and 14,000 Wh retired, each matched to its Native receipt.
-> - `pnpm verify` passed 123 of 123 checks ([`verify.json`](evidence/verify.json)).
+> **Where it stands today** (read from the testnet by `pnpm verify` at 15:56 UTC on 2 December 2026, EVM block 11,154,992, [`verify-2026-12-02.json`](evidence/verify-2026-12-02.json)):
+> - 1,417,797 Wh minted from meter readings, each ML-DSA-87 signature checked on chain ([decision 0031](docs/decisions/0031-daily-meter-attest-gas.md)).
+> - 45 retirements and 22,500 Wh retired, each matched to its Native receipt.
+> - `pnpm verify` passed 167 of 167 checks, v2 and the nine EVM windows included (123 of 123 on 28 November: [`verify.json`](evidence/verify.json)).
 > - Cases A to K recorded on testnet with their transactions ([`testnet.json`](evidence/testnet.json)).
 > - 13 recorded presses on the public site, 7 of them "Retire now" in a row, each moving both ledgers by one ([`live.json`](evidence/live.json)).
 
@@ -104,7 +104,7 @@ ran being undone when the contract call after it reverts ([decision 0041](docs/d
 
 | Criterion (official wording) | Weight | Where to check it |
 | --- | --- | --- |
-| Works as described | 25 % | [Try it](https://mentari.sasateguh.com/try) on the live site; [`pnpm demo`](#judges-in-3-minutes-check-it-in-3-steps) and [`verify.json`](evidence/verify.json) (123 of 123); the presses in [`live.json`](evidence/live.json); the [proof table](#proof-on-testnet) |
+| Works as described | 25 % | [Try it](https://mentari.sasateguh.com/try) on the live site; [`pnpm demo`](#judges-in-3-minutes-check-it-in-3-steps) and [`verify-2026-12-02.json`](evidence/verify-2026-12-02.json) (167 of 167); the presses in [`live.json`](evidence/live.json); the [proof table](#proof-on-testnet) |
 | QoreChain tech usage, verified in the repo and on chain | 25 % | [Kits and network features](#kits-and-network-features): the bridge, `pqcVerify`, `pqcKeyStatus`, `MsgCrossVMCall`, `@qorechain/sdk`, QoreX; a bank transfer and a contract call in one transaction (case J); the qor1 addresses in the [track table](#cross-vm-track-requirements-and-where-they-are-met) |
 | Post-quantum correctness and security | 20 % | [Mentari v2](#mentari-v2-the-holders-ml-dsa-87-signature-is-the-authority): retiring takes the holder's ML-DSA-87 signature, never `msg.sender`, live on [Try it](https://mentari.sasateguh.com/try#pq-retire); [Try to steal it](#try-to-steal-it-yourself): press it live, the chain refuses the classical key and the contract refuses a valid ML-DSA-87 signature from the wrong key; [What is signed, and where](#post-quantum-what-is-signed-and-where); cases I and [K](#case-k-five-actions-with-the-classical-key-alone); [Verify](https://mentari.sasateguh.com/verify) re-checks ML-DSA-87 in your browser; [`docs/threat-model.md`](docs/threat-model.md); [`docs/AUDIT.md`](docs/AUDIT.md): two QCAI audit runs on the same source (scores 82 and 78), every finding answered with its code and tests, and every `pqcVerify`/`pqcKeyStatus` check |
 | Originality | 15 % | [What is new here](#what-is-new-here-next-to-the-workshop-example), next to the workshop example; [What I found](#what-i-found-a-native-account-can-run-the-evm-contract); [`docs/findings.md`](docs/findings.md); [`docs/rec-fields.md`](docs/rec-fields.md) |
@@ -154,7 +154,8 @@ retirements 34, 35 and 36 (500 Wh each, Native receipts 119 to 121), from
 `0x1ebbeb0c9fa94e3bffa31a9d4473f014ee3f6150efd54eb0e222b39192adfdca` (block 11143831),
 `0x176fff58c0095974ff1556a7923f2a2d1419b7b74e405028de380a88d6a70fb0` (block 11143894) and
 `0xe4c91851e5fe6801ae1d518d1439b6a068259d799a41a40d12ec2c75e60182ef` (block 11144620). Anyone can read them with
-`retirement(34)` to `retirement(36)`. Imbang's own check refuses to close a payment until the Mentari retirement it names
+`retirement(34)` to `retirement(36)`. The same agent account also holds retirements 43, 44 and 45 (500 Wh each,
+receipts 129, 131 and 132, 14:54 to 15:06 UTC on 2 December). Imbang's own check refuses to close a payment until the Mentari retirement it names
 belongs to its agent and matches the paid watt-hours. It is the same author, so it shows the contract is usable from
 outside this repository, not that a stranger adopted it.
 
@@ -300,19 +301,16 @@ cd contracts && forge test
 
 ## Tests
 
-Counted on 1 December 2026 from the public CI run [46578519682](https://github.com/aimanmalib/mentari/actions/runs/46578519682) on commit `2e9a57f`: 115 Foundry tests, 694 vitest tests and 16 Playwright tests. The CI log prints one vitest total, so the split by folder below comes from local runs of the same commit; the three suites add up to that total. CI runs the same steps on every push; `bash scripts/gerbang-ujian.sh` runs them locally.
-
-Release 1.2.0 (2 December) adds the tests for the two attacker buttons. Public CI run [46869144094](https://github.com/aimanmalib/mentari/actions/runs/46869144094) on commit `2dc63ac` reported 115 Foundry, 728 vitest (246 server, 286 site, 196 scripts) and 22 Playwright tests. The table below is the count of 1 December.
-
-Mentari v2 (2 December, [decision 0047](docs/decisions/0047-native-vintage-registry.md)), counted locally before it joined `main`: 158 Foundry tests (39 of them in `contracts/test/v2`: unit, fuzz, four invariants over a mock that follows the registry rule for rule, and the exact signed text), 14 Rust tests for `mentari-registry` (`cd native && cargo test`, now a step of the test gate), 826 vitest (263 server, 324 site, 239 scripts) and 30 Playwright tests (4 for v2). The public CI run on `main` counts them again.
+Counted on 2 December 2026 from the public CI run [46920461866](https://github.com/aimanmalib/mentari/actions/runs/46920461866) on commit `35621a0` (the commits after it change documents only): 160 Foundry tests, 14 Rust tests for `mentari-registry`, 829 vitest tests and 30 Playwright tests, with line coverage of `contracts/src` at 99 %. The CI log prints one vitest total and the scripts count; the server and site counts come from local runs of the same commit and add up to that total. CI runs the same steps on every push; `bash scripts/gerbang-ujian.sh` runs them locally. Earlier counts (115, 694 and 16 on 1 December; 728 and 22 for release 1.2.0) are in [CHANGELOG.md](CHANGELOG.md).
 
 | Suite | Result | What it covers |
 | --- | --- | --- |
-| Foundry, `contracts/test/` | 115 passed, 0 failed | 98 unit tests, 16 fuzz tests (512 runs each) and one invariant suite holding 4 invariants (128 sequences of 64 calls; forge counts the suite once, so 98 + 16 + 1 = 115); line coverage of `contracts/src` 99 % |
-| vitest, `server/test/` | 230 passed | the `/lcd` allowlist, client IP behind Cloudflare, demo rate limits, the off switch, fallbacks, the wallet grant, the live demo sender on a local node, the hybrid-signed Native route for "Retire now", the daily meter run and its chain job, the `/go/tx` and `/go/receipt` explorer redirects, the failure buttons sent on the Native lane and the honest demo status |
-| vitest, `web/test/` | 268 passed | the "both ledgers agree" check, the ML-DSA-87 re-check in the browser against real testnet signatures and a one-byte change, the home page story, the Native-lane finding, the link preview tags, preview and cover image sizes, the slide counts match this table, each of the five judging criteria heads a slide, the session counts in AI_USAGE.md add up and match the slides, its test counts match this table, the slide PDF is the one printed from the slide source, address encoding, the receipts reader, both languages have the same keys, wallet errors, the event search split into ranges the public node accepts, the stale phrases guard, the README numbers and links |
-| vitest, `scripts/test/` | 196 passed | account derivation, the wallet messages the site encodes against the SDK, balances, funding, key registration and EVM windows on the Native lane, the Native-entry experiment (case H), simulated meter readings and the bytes a meter signs, deploy, registration and attestation on a local node, the one-command testnet setup, the health watch, the low-funds watch, the account evidence file, the live Try it record, the test counter, the classic-key refusal (case I), the five classical-key attempts and their re-check (case K), the bank transfer and retire in one transaction (cases J and J2), the live self-test, the deploy freeze |
-| Playwright, `web/e2e/` | 16 passed | the home page and its Retire now action, and the wallet path with the QoreX wallet mock (Native lane retire, key registration, no funds, EVM fallback, a declined request, Malay): 8 cases in Chromium and in WebKit as an iPhone 13 |
+| Foundry, `contracts/test/` | 160 passed, 0 failed | unit tests, fuzz tests (512 runs each) and invariant suites for v1 and v2, the regression tests for both QCAI audit runs (`contracts/test/audit/`), and v2's exact signed text; line coverage of `contracts/src` 99 % |
+| Rust, `native/` | 14 passed | `mentari-registry`: a vintage cannot be retired past what its meter attested, and only the bound contract may write |
+| vitest, `server/test/` | 263 passed | the `/lcd` allowlist, client IP behind Cloudflare, demo rate limits and budget, the off switch, fallbacks, the wallet grant, the live demo sender on a local node, the hybrid-signed Native route for every button, Pay and retire with its payee's balance, the classical-key drill, the v2 buttons, the daily meter run, the explorer redirects and the honest demo status |
+| vitest, `web/test/` | 327 passed | the "both ledgers agree" check, the ML-DSA-87 re-check in the browser against real testnet signatures and a one-byte change, the forged reading, the "No EVM window is open" panel, Pay and retire, the home page story, the link preview tags, the slide counts match this table, the AI_USAGE.md counts, the slide PDF is the one printed from the slide source, both languages have the same keys, the bounded event search, the stale phrases guard, the README numbers and links |
+| vitest, `scripts/test/` | 239 passed | account derivation, the wallet messages the site encodes, funding, key registration and EVM windows on the Native lane, the cases A to K and their re-check, the nine EVM windows in `pnpm verify`, the sealed site details, the v2 proofs, the health, funds and self-test watches with the meter check, the deploy freeze |
+| Playwright, `web/e2e/` | 30 passed | the home page and Retire now, the wallet path with the QoreX wallet mock, the classical-key drill, the forged reading, Pay and retire with its twin, the EVM window panel and the v2 sections: 15 cases in Chromium and in WebKit as an iPhone 13 |
 
 The four invariants hold after every random call:
 
@@ -369,7 +367,7 @@ account no recurring job uses, with a registered ML-DSA-87 key, 1.2 QOR and 1,00
 | `pq-key-replace` | A new ML-DSA-87 key over the registered one, with a valid proof of possession for the new key | "PQC key maintenance from a keyed account needs the hybrid signature" | `pqc` 234 |
 
 All five stopped before any block, so no fee was paid. Before and after are the same: sequence 1, EVM nonce 1,
-1,200,000 uqor, the same key, 1,000 Wh, 28 retirements, 74 receipts. `pnpm verify` checks it again with no keys: none
+1,200,000 uqor, the same key, 1,000 Wh, 28 retirements, 74 receipts (on 28 November). `pnpm verify` checks it again with no keys: none
 of the five hashes is in a block, and today the holder still has the key it registered, the same sequence and nonce,
 no window, and no less uqor or certificates. The chain's full words are in [`testnet.json`](evidence/testnet.json).
 

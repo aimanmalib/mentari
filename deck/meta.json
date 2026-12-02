@@ -6,20 +6,20 @@
     "href": "https://mentari.sasateguh.com/",
     "x": 128,
     "y": 930.40625,
-    "w": 342,
-    "h": 31
+    "w": 370.8125,
+    "h": 30
    },
    {
     "href": "https://github.com/aimanmalib/mentari",
-    "x": 482,
+    "x": 521.703125,
     "y": 930.40625,
-    "w": 442,
-    "h": 31
+    "w": 473.390625,
+    "h": 30
    }
   ]
  },
  {
-  "text": "Mentari · Build Before Q-Day · Cross-VM track\nWorks as described · 25 %\nOne press, and both ledgers move\n\n\"Retire now\" sends one hybrid-signed Native transaction that runs the EVM contract. The receipt count on both ledgers goes up by one. Each failure button makes a cross-VM call that must fail, and neither ledger moves.\n\n28 retirements and 14,000 Wh retired, each matched to its Native receipt.\n13 recorded presses on the public site, 7 of them \"Retire now\" in a row, each moving both ledgers by one.\npnpm verify passed 123 of 123 checks. It needs no key: pnpm demo in a fresh clone runs the same checks.\nThe Try it page on the public site\n\nevidence/verify.json · evidence/live.json · README.md: Proof on testnet",
+  "text": "Mentari · Build Before Q-Day · Cross-VM track\nWorks as described · 25 %\nOne press, and both ledgers move\n\n\"Retire now\" sends one hybrid-signed Native transaction that runs the EVM contract. The receipt count on both ledgers goes up by one. Each failure button makes a cross-VM call that must fail, and neither ledger moves.\n\n45 retirements and 22,500 Wh retired by 2 December, each matched to its Native receipt.\n13 recorded presses on the public site, 7 of them \"Retire now\" in a row, each moving both ledgers by one.\npnpm verify passed 167 of 167 checks on 2 December. It needs no key: pnpm demo in a fresh clone runs the same checks.\nThe Try it page on the public site\n\nevidence/verify.json · evidence/live.json · README.md: Proof on testnet",
   "links": []
  },
  {
@@ -39,7 +39,7 @@
   "links": []
  },
  {
-  "text": "Mentari · Build Before Q-Day · Cross-VM track\nClarity, UX and documentation · 15 %\nTested, then broken on purpose\n115\nFoundry tests, including fuzz and invariants\n99 %\nline coverage of contracts/src\n230\nserver tests (vitest)\n268\nsite tests (vitest)\n16\nbrowser tests, Chromium and WebKit\n\nFour invariants hold after every random call, and I broke Mentari.sol on purpose for each one: each break turned its invariant red.\n\nThe site and the README are in English and Bahasa Melayu. 43 decision records, each with how to undo it. README.md: Tests",
+  "text": "Mentari · Build Before Q-Day · Cross-VM track\nClarity, UX and documentation · 15 %\nTested, then broken on purpose\n160\nFoundry tests, including fuzz and invariants\n99 %\nline coverage of contracts/src\n263\nserver tests (vitest)\n327\nsite tests (vitest)\n30\nbrowser tests, Chromium and WebKit\n\nFour invariants hold after every random call, and I broke Mentari.sol on purpose for each one: each break turned its invariant red.\n\nThe site and the README are in English and Bahasa Melayu. 53 decision records, each with how to undo it. README.md: Tests",
   "links": []
  },
  {
@@ -51,17 +51,17 @@
   "links": [
    {
     "href": "https://mentari.sasateguh.com/try",
-    "x": 362,
-    "y": 231.078125,
-    "w": 543,
-    "h": 44
+    "x": 380.71875,
+    "y": 232.078125,
+    "w": 584.203125,
+    "h": 42
    },
    {
     "href": "https://github.com/aimanmalib/mentari",
     "x": 128,
     "y": 930.40625,
-    "w": 442,
-    "h": 31
+    "w": 473.390625,
+    "h": 30
    }
   ]
  }

@@ -24,9 +24,9 @@
       "kriteria": "Works as described · 25 %",
       "lead": "\"Retire now\" sends one hybrid-signed Native transaction that runs the EVM contract. The receipt count on both ledgers goes up by one. Each failure button makes a cross-VM call that must fail, and neither ledger moves.",
       "poin": [
-        "28 retirements and 14,000 Wh retired, each matched to its Native receipt.",
+        "45 retirements and 22,500 Wh retired by 2 December, each matched to its Native receipt.",
         "13 recorded presses on the public site, 7 of them \"Retire now\" in a row, each moving both ledgers by one.",
-        "pnpm verify passed 123 of 123 checks. It needs no key: pnpm demo in a fresh clone runs the same checks."
+        "pnpm verify passed 167 of 167 checks on 2 December. It needs no key: pnpm demo in a fresh clone runs the same checks."
       ],
       "gambar": "img/try-it.png",
       "kapsyen": "The Try it page on the public site",
@@ -103,7 +103,7 @@
       "kriteria": "Clarity, UX and documentation · 15 %",
       "angka": [
         {
-          "nilai": "115",
+          "nilai": "160",
           "label": "Foundry tests, including fuzz and invariants"
         },
         {
@@ -111,21 +111,21 @@
           "label": "line coverage of contracts/src"
         },
         {
-          "nilai": "230",
+          "nilai": "263",
           "label": "server tests (vitest)"
         },
         {
-          "nilai": "268",
+          "nilai": "327",
           "label": "site tests (vitest)"
         },
         {
-          "nilai": "16",
+          "nilai": "30",
           "label": "browser tests, Chromium and WebKit"
         }
       ],
       "kaki": [
         "Four invariants hold after every random call, and I broke Mentari.sol on purpose for each one: each break turned its invariant red.",
-        "The site and the README are in English and Bahasa Melayu. 43 decision records, each with how to undo it. README.md: Tests"
+        "The site and the README are in English and Bahasa Melayu. 53 decision records, each with how to undo it. README.md: Tests"
       ]
     },
     {

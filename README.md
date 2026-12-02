@@ -303,6 +303,8 @@ Counted on 1 December 2026 from the public CI run [46578519682](https://github.c
 
 Release 1.2.0 (2 December) adds the tests for the two attacker buttons. Public CI run [46869144094](https://github.com/aimanmalib/mentari/actions/runs/46869144094) on commit `2dc63ac` reported 115 Foundry, 728 vitest (246 server, 286 site, 196 scripts) and 22 Playwright tests. The table below is the count of 1 December.
 
+Mentari v2 (2 December, [decision 0047](docs/decisions/0047-native-vintage-registry.md)), counted locally before it joined `main`: 158 Foundry tests (39 of them in `contracts/test/v2`: unit, fuzz, four invariants over a mock that follows the registry rule for rule, and the exact signed text), 14 Rust tests for `mentari-registry` (`cd native && cargo test`, now a step of the test gate), 826 vitest (263 server, 324 site, 239 scripts) and 30 Playwright tests (4 for v2). The public CI run on `main` counts them again.
+
 | Suite | Result | What it covers |
 | --- | --- | --- |
 | Foundry, `contracts/test/` | 115 passed, 0 failed | 98 unit tests, 16 fuzz tests (512 runs each) and one invariant suite holding 4 invariants (128 sequences of 64 calls; forge counts the suite once, so 98 + 16 + 1 = 115); line coverage of `contracts/src` 99 % |

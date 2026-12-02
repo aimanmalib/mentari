@@ -23,7 +23,7 @@ export function explorerHashes(text: string): string[] {
   return [...text.matchAll(/https:\/\/explore\.qore\.network\/tx\/([^)\s"'>?]+)/g)].map((m) => m[1] ?? "");
 }
 
-/** Every Cosmos transaction hash recorded in evidence/testnet.json and evidence/live.json. */
+/** Every Cosmos transaction hash recorded in evidence/ (cases, live presses, seal, QoreX, Mentari v2). */
 function recordedCosmosHashes(): Set<string> {
   const found = new Set<string>();
   const walk = (value: unknown, key = ""): void => {
@@ -33,6 +33,8 @@ function recordedCosmosHashes(): Set<string> {
   };
   walk(json("evidence/testnet.json"));
   walk(json("evidence/live.json"));
+  // Mentari v2 (decision 0047): each deployment's recorded proofs, once they exist.
+  for (const f of ["evidence/v2-receipts.json", "evidence/v2.json"]) if (existsSync(new URL(f, root))) walk(json(f));
   const seal = json("evidence/seal.json") as { registrar: { registerTx: string | null }; anchor: { tx: string } };
   if (seal.registrar.registerTx) found.add(seal.registrar.registerTx);
   found.add(seal.anchor.tx);

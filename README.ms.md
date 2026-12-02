@@ -238,6 +238,8 @@ Dikira pada 1 Disember 2026 daripada larian CI awam [46578519682](https://github
 
 Keluaran 1.2.0 (2 Disember) menambah ujian untuk dua butang penyerang. Larian CI awam [46869144094](https://github.com/aimanmalib/mentari/actions/runs/46869144094) pada komit `2dc63ac` melaporkan 115 ujian Foundry, 728 vitest (246 pelayan, 286 laman, 196 skrip) dan 22 ujian Playwright. Jadual di bawah ialah kiraan 1 Disember.
 
+Mentari v2 (2 Disember, [keputusan 0047](docs/decisions/0047-native-vintage-registry.md)), dikira secara tempatan sebelum ia masuk ke `main`: 158 ujian Foundry (39 daripadanya dalam `contracts/test/v2`: unit, fuzz, empat invarian atas mock yang mengikut peraturan daftar satu demi satu, dan teks tepat yang ditandatangani), 14 ujian Rust untuk `mentari-registry` (`cd native && cargo test`, kini satu langkah gerbang ujian), 826 vitest (263 pelayan, 324 laman, 239 skrip) dan 30 ujian Playwright (4 untuk v2). Larian CI awam pada `main` mengiranya semula.
+
 | Suite | Hasil |
 | --- | --- |
 | Foundry, `contracts/test/` | 115 lulus: 98 ujian unit, 16 ujian fuzz (512 larian setiap satu) dan satu suite invarian yang memegang 4 invarian (forge mengira suite itu sekali, jadi 98 + 16 + 1 = 115); liputan baris `contracts/src` 99 % |

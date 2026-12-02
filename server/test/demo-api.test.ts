@@ -37,6 +37,25 @@ describe("DemoApi sends", () => {
     expect(chain.sends).toEqual([{ action: "retire", retireWh: 500 }]);
   });
 
+  it("Pay and retire and its twin answer with the payee's balance around the transaction (decision 0051)", async () => {
+    const { api, chain } = setup();
+    let paid = 0n;
+    chain.onSend = async (action) => {
+      const ok = action === "pay";
+      if (ok) chain.ledgers = { receipts: chain.ledgers.receipts + 1, retirements: chain.ledgers.retirements + 1 };
+      const before = 2_000_000n + paid;
+      if (ok) paid += 10_000n;
+      return { cosmosTx: "D".repeat(64), status: ok ? "success" : "reverted", payment: { to: "qor1producer", uqor: "10000", before: String(before), after: String(2_000_000n + paid) } };
+    };
+    const pay = body(await api.handle(req("/api/demo/pay")));
+    expect(pay).toMatchObject({ ok: true, action: "pay", expect: "success", txStatus: "success", asExpected: true, evidenceCase: "J" });
+    expect(pay.payment).toEqual({ to: "qor1producer", uqor: "10000", before: "2000000", after: "2010000" });
+    const twin = body(await api.handle(req("/api/demo/pay/fail")));
+    expect(twin).toMatchObject({ ok: true, action: "pay-fail", expect: "revert", txStatus: "reverted", asExpected: true, evidenceCase: "J2" });
+    expect(twin.payment).toMatchObject({ before: "2010000", after: "2010000" });
+    expect(chain.sends.map((s) => s.action)).toEqual(["pay", "pay-fail"]);
+  });
+
   it.each(["b", "c", "d"])("runs failure case %s and shows the ledgers unchanged", async (c) => {
     const { api, chain } = setup();
     const out = body(await api.handle(req(`/api/demo/case/${c}`)));

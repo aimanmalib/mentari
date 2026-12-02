@@ -10,6 +10,7 @@ import {
 import { hexToBytes, isHex, type Abi, type Address, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { restLane, type Fetch } from "../../scripts/src/lane.js";
+import { bankSendMsg } from "../../scripts/src/classic-k.js";
 import { crossVmCallMsg } from "../../scripts/src/native-entry.js";
 import { feeForGas } from "../../scripts/src/native.js";
 
@@ -43,6 +44,8 @@ export interface NativeCall {
   args: readonly unknown[];
   /** Gas limit. The fee is this limit at the configured price, whatever the call uses. */
   gas: number;
+  /** A MsgSend of `uqor` to `to`, placed before the call in the same transaction (decision 0051). */
+  pay?: { to: string; uqor: string } | undefined;
 }
 
 /** A call that was put in a block. `reverted` = the EVM call failed there and changed nothing. */
@@ -128,9 +131,10 @@ export function nativeCaller(
       const seq = await lane.account(account.cosmos);
       if (!seq) throw new Error(`${account.cosmos} has no funds`);
       const msg = crossVmCallMsg(account.cosmos, c.contract, c.abi, c.functionName, c.args);
+      const pay = c.pay ? [bankSendMsg(account.cosmos, c.pay.to, cfg.denom, c.pay.uqor)] : [];
       const { txRawBytes } = signer.sign({
         chainId: cfg.chainId,
-        messages: [msg],
+        messages: [...pay, msg],
         fee: feeForGas(cfg, BigInt(c.gas)),
         accountNumber: seq.accountNumber,
         sequence: seq.sequence,

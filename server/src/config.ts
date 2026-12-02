@@ -184,7 +184,18 @@ function demoChain(
     probeNote: memo(d.probeNote, "demo.probeNote"),
     revertCaseGas: posInt(d.revertCaseGas, "demo.revertCaseGas"),
     caseDTarget: target,
+    pay: payConfig(d.pay),
   };
+}
+
+/** `demo.pay` of config/limits.json: the payee (`qor1…`), the amount in uqor and the retirement memo (decision 0051). */
+function payConfig(v: unknown): { to: string; uqor: string; memo: string } {
+  const p = obj(v, "config/limits.json demo.pay");
+  const to = str(p.to, "demo.pay.to");
+  if (!/^qor1[02-9ac-hj-np-z]{38}$/.test(to)) throw new Error("demo.pay.to: expected a qor1 address");
+  const uqor = str(p.uqor, "demo.pay.uqor");
+  if (!/^[1-9][0-9]*$/.test(uqor)) throw new Error("demo.pay.uqor: expected a whole number of uqor");
+  return { to, uqor, memo: memo(p.memo, "demo.pay.memo") };
 }
 
 function meterJob(meter: Record<string, unknown>, app: Record<string, unknown>, network: Record<string, unknown>) {

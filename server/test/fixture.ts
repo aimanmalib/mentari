@@ -43,6 +43,7 @@ export function testConfig(over: Partial<ServerConfig["lcd"]> = {}): ServerConfi
       probeNote: "fixture note",
       revertCaseGas: 3000000,
       caseDTarget: "",
+      pay: { to: "qor1ff9rna233t4tmjuq4fxcwggngme76l2prglrg3", uqor: "10000", memo: "fixture pay" },
     },
     meter: { enabled: true, runAtMinute: 20, retryMinutes: 30 },
     meterJob: { model: meterModel(), windowDays: 1, chain: { evmRpc: "https://evm.example.test/", evmChainId: 9800, mentari: "" } },

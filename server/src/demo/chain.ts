@@ -1,5 +1,5 @@
 /** What a visitor can ask the demo sender to do. Each maps to one recorded case in `evidence/testnet.json`. */
-export type DemoAction = "retire" | "case-b" | "case-c" | "case-d";
+export type DemoAction = "retire" | "case-b" | "case-c" | "case-d" | "pay" | "pay-fail";
 
 /** The three jobs the demo account does, each with its own route switch in `config/app.json nativeRoute`. */
 export type DemoJob = "retire" | "cases" | "grant";
@@ -8,7 +8,7 @@ export type DemoJob = "retire" | "cases" | "grant";
 export type DemoLane = "native" | "evm-window";
 
 export function jobOf(action: DemoAction): Exclude<DemoJob, "grant"> {
-  return action === "retire" ? "retire" : "cases";
+  return action === "retire" || action === "pay" ? "retire" : "cases";
 }
 
 /** The demo account's EVM window as the chain reports it. `untilBlock` is null when no window is stored. */
@@ -31,7 +31,18 @@ export interface ChainState {
  * One sent transaction: an EVM transaction, or a Native one (`MsgCrossVMCall`, decision 0026) that ran the EVM
  * call inside it. `status` is the mined status; a failure case is expected to come back `reverted`.
  */
-export type SendResult = { evmTx: string; status: "success" | "reverted" } | { cosmosTx: string; status: "success" | "reverted" };
+export type SendResult = ({ evmTx: string; status: "success" | "reverted" } | { cosmosTx: string; status: "success" | "reverted" }) & {
+  /** Pay and retire (decision 0051): the payee's bank balance in uqor before and after the transaction. */
+  payment?: Payment | undefined;
+};
+
+/** The payment in a Pay and retire transaction, and the payee's balance around it (uqor, as decimal strings). */
+export interface Payment {
+  to: string;
+  uqor: string;
+  before: string;
+  after: string;
+}
 
 /** The hash field of a result, as the API answers it. */
 export function txField(sent: SendResult): { evmTx: string } | { cosmosTx: string } {

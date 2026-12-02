@@ -14,7 +14,8 @@ import { Link, routes } from "../router.js";
 // wagmi and RainbowKit load only when the page is shown, so the rest of the site stays light.
 const WalletPanel = lazy(() => import("../wallet/WalletPanel.js"));
 
-const FAILURES = DEMO_ACTIONS.filter((a) => a.expect === "revert");
+const FAILURES = DEMO_ACTIONS.filter((a) => a.action.startsWith("case-"));
+const PAY = DEMO_ACTIONS.filter((a) => a.action.startsWith("pay"));
 const cases = evidenceCases(siteMode);
 const stealRecord = recordedSteal(siteMode);
 const browserFetch = (url: string, init?: RequestInit) => fetch(url, init);
@@ -56,7 +57,7 @@ export function TryIt() {
     setRunning(null);
     refreshStatus();
     resultRef.current?.focus();
-    if (rec) {
+    if (rec && rec.evm_tx) {
       setRecheck("checking");
       const readers = await getReaders().catch(() => null);
       setRecheck(await recheckCase(rec, readers ? readers.txStatus : null));
@@ -70,6 +71,7 @@ export function TryIt() {
     if (asked) void press(asked);
   }, [status]);
 
+  const payQor = num(Number(siteConfig.payUqor) / 1e6);
   const steps = [
     t("tryit.step1", { wh: num(siteConfig.demoRetireWh) }),
     t("tryit.step2"),
@@ -109,6 +111,20 @@ export function TryIt() {
                 <button type="button" className="fail-button" onClick={() => press(f.action)} disabled={running !== null}>
                   <span>{running === f.action ? t("tryit.sending") : t(`tryit.fail.${f.action}.label`)}</span>
                   <small>{t(`tryit.fail.${f.action}.what`)}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="demo-fails demo-pay" id="pay">
+          <h2>{t("tryit.payTitle")}</h2>
+          <p>{t("tryit.payLede", { qor: payQor, wh: num(siteConfig.demoRetireWh) })}</p>
+          <ul>
+            {PAY.map((f) => (
+              <li key={f.action}>
+                <button type="button" className={`fail-button ${f.expect === "success" ? "pay-button-ok" : ""}`} onClick={() => press(f.action)} disabled={running !== null}>
+                  <span>{running === f.action ? t("tryit.sending") : t(`tryit.pay.${f.action}.label`)}</span>
+                  <small>{t(`tryit.pay.${f.action}.what`, { qor: payQor })}</small>
                 </button>
               </li>
             ))}

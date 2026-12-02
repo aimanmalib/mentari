@@ -370,7 +370,24 @@
       "sample": "Kes data tempatan dari pembangunan. Ia tiada transaksi testnet untuk disemak."
     },
     "noRecord": "Belum ada kes dirakam.",
-    "idle": "Hasil muncul di sini. Untuk mencari persaraan lepas, guna"
+    "idle": "Hasil muncul di sini. Untuk mencari persaraan lepas, guna",
+    "payTitle": "Bayar dan bersarakan, semua atau tiada",
+    "payLede": "Satu transaksi Native dengan dua mesej: MsgSend {qor} QOR daripada akaun demo kepada pengeluar solar, kemudian Mentari.retire {wh} Wh di EVM, yang menulis resit kembali di lejar Native. Sama ada semuanya bergerak atau tiada apa-apa.",
+    "pay": {
+      "pay": {
+        "label": "Bayar dan bersarakan",
+        "what": "Membayar pengeluar {qor} QOR dan bersarakan: baki pengeluar dan kedua-dua lejar bergerak"
+      },
+      "pay-fail": {
+        "label": "Bayar dan bersarakan terlalu banyak",
+        "what": "Dua mesej yang sama, tetapi meminta 1 Wh lebih daripada pegangan akaun: kontrak menolak (InsufficientBalance) dan bayaran {qor} QOR dibatalkan"
+      }
+    },
+    "payeeCount": "QOR pengeluar (bayaran {qor})",
+    "payeePaid": "+{qor} QOR",
+    "payeeUnchanged": "Tidak berubah: bayaran dibatalkan",
+    "payRoute": "Satu transaksi, ditandatangani dengan secp256k1 dan ML-DSA-87: penghantaran bank dahulu, kemudian retire di EVM, kemudian resit Native. Ketiga-tiganya dalam blok yang sama.",
+    "payRouteRevert": "Satu transaksi, ditandatangani dengan secp256k1 dan ML-DSA-87. Penghantaran bank berjalan dahulu; kemudian kontrak menolak retire dengan InsufficientBalance, dan rantaian membatalkan bayaran bersamanya. Baki pengeluar dan kedua-dua lejar kekal di tempat asal."
   },
   "wallet": {
     "preview": "Lorong Native: QoreX menandatangani dengan kunci ML-DSA-87 anda",

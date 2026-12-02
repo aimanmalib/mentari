@@ -19,6 +19,8 @@ const ROUTES: Record<string, Route> = {
   "/case/b": { action: "case-b", expect: "revert", evidenceCase: "B" },
   "/case/c": { action: "case-c", expect: "revert", evidenceCase: "C" },
   "/case/d": { action: "case-d", expect: "revert", evidenceCase: "D" },
+  "/pay": { action: "pay", expect: "success", evidenceCase: "J" },
+  "/pay/fail": { action: "pay-fail", expect: "revert", evidenceCase: "J2" },
 };
 
 export interface DemoRequest {
@@ -86,10 +88,13 @@ const GRANT_PATH = /^\/grant\/(0x[0-9a-fA-F]{40})$/;
 
 /** True when both ledgers moved the way the case says: one more of each on success, no change on revert. */
 export function asExpected(route: Pick<Route, "expect">, sent: SendResult, before: LedgerCounts, after: LedgerCounts): boolean {
+  // Pay and retire: the payee gains the payment exactly when the retirement goes through, and nothing otherwise.
+  const p = sent.payment;
+  const paid = p === undefined || BigInt(p.after) === BigInt(p.before) + (route.expect === "success" ? BigInt(p.uqor) : 0n);
   if (route.expect === "success") {
-    return sent.status === "success" && after.receipts === before.receipts + 1 && after.retirements === before.retirements + 1;
+    return paid && sent.status === "success" && after.receipts === before.receipts + 1 && after.retirements === before.retirements + 1;
   }
-  return sent.status === "reverted" && after.receipts === before.receipts && after.retirements === before.retirements;
+  return paid && sent.status === "reverted" && after.receipts === before.receipts && after.retirements === before.retirements;
 }
 
 function isJson(contentType: string | undefined): boolean {
@@ -213,6 +218,7 @@ export class DemoApi {
         txStatus: sent.status,
         receipts: { before: before.receipts, after: after.receipts },
         retirements: { before: before.retirements, after: after.retirements },
+        ...(sent.payment ? { payment: sent.payment } : {}),
         asExpected: asExpected(route, sent, before, after),
         evidenceCase: route.evidenceCase,
       });

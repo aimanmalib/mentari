@@ -16,10 +16,32 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object
 const counts = (v: unknown): Counts | null =>
   isObj(v) && typeof v.before === "number" && typeof v.after === "number" ? { before: v.before, after: v.after } : null;
 
+/**
+ * Cases J and J2 (decision 0041) are recorded as one Native transaction with a bank send and a retire: no EVM hash,
+ * the receipts around the block, and `retirementsCount` in the step's state. Pay and retire falls back to them.
+ */
+function bankEntry(c: unknown): EvidenceCase | null {
+  if (!isObj(c) || typeof c.id !== "string" || !isObj(c.bank) || !Array.isArray(c.steps)) return null;
+  const s = c.steps[0];
+  if (!isObj(s) || typeof s.cosmos_tx !== "string" || typeof s.accepted !== "boolean") return null;
+  const r = Array.isArray(s.state) ? s.state.find((x: unknown) => isObj(x) && x.name === "retirementsCount") : undefined;
+  return {
+    id: c.id,
+    expect: s.accepted ? "success" : "revert",
+    evm_tx: "",
+    cosmos_tx: s.cosmos_tx,
+    height: typeof s.height === "number" ? s.height : null,
+    receipts: counts(s.receipts),
+    retirements: isObj(r) ? counts({ before: Number(r.before), after: Number(r.after) }) : null,
+  };
+}
+
 /** Accepts `{ cases: [...] }` or a bare list; skips entries without an id, an expectation and a transaction hash. */
 export function parseEvidence(raw: unknown): EvidenceCase[] {
   const list = Array.isArray(raw) ? raw : isObj(raw) && Array.isArray(raw.cases) ? raw.cases : [];
   return list.flatMap((c: unknown) => {
+    const bank = bankEntry(c);
+    if (bank) return [bank];
     if (!isObj(c) || typeof c.id !== "string" || typeof c.evm_tx !== "string") return [];
     if (c.expect !== "success" && c.expect !== "revert") return [];
     return [

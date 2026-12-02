@@ -32,6 +32,12 @@
     "stealTimeoutMs": 90000,
     "retireMemo": "Try it demo",
     "probeNote": "Try it demo",
+    "pay": {
+      "_comment": "Pay and retire (decision 0051): one Native transaction from the demo sender, a MsgSend of uqor to the producer and then Mentari.retire(retireWh, memo). Its twin asks for one Wh more than the sender holds, so the retire reverts and the payment is undone. to must be an account no recurring job sends QOR to.",
+      "to": "qor1ff9rna233t4tmjuq4fxcwggngme76l2prglrg3",
+      "uqor": "10000",
+      "memo": "Pay and retire demo"
+    },
     "revertCaseGas": 1500000,
     "statusCacheSeconds": 15
   },

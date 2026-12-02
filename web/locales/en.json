@@ -370,7 +370,24 @@
       "sample": "Fixture case from local development. It has no testnet transaction to check."
     },
     "noRecord": "No recorded case yet.",
-    "idle": "Results appear here. To look up any past retirement, use"
+    "idle": "Results appear here. To look up any past retirement, use",
+    "payTitle": "Pay and retire, all or nothing",
+    "payLede": "One Native transaction with two messages: a MsgSend of {qor} QOR from the demo account to the solar producer, then Mentari.retire of {wh} Wh on the EVM, which writes a receipt back on the Native ledger. Either everything moves or nothing does.",
+    "pay": {
+      "pay": {
+        "label": "Pay and retire",
+        "what": "Pays the producer {qor} QOR and retires: the producer's balance and both ledgers move"
+      },
+      "pay-fail": {
+        "label": "Pay and retire too much",
+        "what": "Same two messages, but asks to retire 1 Wh more than the account holds: the contract refuses (InsufficientBalance) and the {qor} QOR payment is undone"
+      }
+    },
+    "payeeCount": "Producer's QOR (payment {qor})",
+    "payeePaid": "+{qor} QOR",
+    "payeeUnchanged": "Unchanged: the payment was undone",
+    "payRoute": "One transaction, signed with both secp256k1 and ML-DSA-87: the bank send ran first, then the EVM retire, then the Native receipt. All three are in the same block.",
+    "payRouteRevert": "One transaction, signed with both secp256k1 and ML-DSA-87. The bank send ran first; then the contract refused the retire with InsufficientBalance, and the chain undid the payment with it. The producer's balance and both ledgers are where they were."
   },
   "wallet": {
     "preview": "Native lane: QoreX signs with your ML-DSA-87 key",

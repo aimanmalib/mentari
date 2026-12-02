@@ -156,6 +156,20 @@ describe("nativeCaller", () => {
     expect(tx.length).toBeGreaterThan(4627);
   });
 
+  it("puts a MsgSend before the MsgCrossVMCall in the same transaction when the call carries a payment (decision 0051)", async () => {
+    const n = node({ code: 0 }, { code: 0 });
+    const caller = nativeCaller(LANE, key(), { fetch: n.fetch, sleep: async () => undefined });
+    await caller.call({ ...CALL, pay: { to: "qor1ff9rna233t4tmjuq4fxcwggngme76l2prglrg3", uqor: "10000" } });
+    expect(n.posted).toHaveLength(1);
+    const tx = Buffer.from(n.posted[0]!, "base64");
+    const send = tx.indexOf(Buffer.from("/cosmos.bank.v1beta1.MsgSend"));
+    const call = tx.indexOf(Buffer.from("/qorechain.crossvm.v1.MsgCrossVMCall"));
+    expect(send).toBeGreaterThan(-1);
+    expect(call).toBeGreaterThan(send);
+    expect(tx.includes(Buffer.from("qor1ff9rna233t4tmjuq4fxcwggngme76l2prglrg3"))).toBe(true);
+    expect(tx.includes(Buffer.from("10000"))).toBe(true);
+  });
+
   it("reports a call that reverted inside its block, so the ledgers can be compared", async () => {
     const n = node({ code: 0 }, { code: 7 });
     const r = await nativeCaller(LANE, key(), {

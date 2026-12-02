@@ -33,6 +33,8 @@ export interface DemoSendConfig {
   revertCaseGas: number;
   /** A Native contract that is not on the bridge allowlist (case D). Empty until one is measured on the testnet. */
   caseDTarget: string;
+  /** Pay and retire (decision 0051): who is paid, how much (uqor) and the memo of the retirement. */
+  pay: { to: string; uqor: string; memo: string };
 }
 
 /** Where everything lives, from `config/app.json`. Contract addresses are empty until deployed. */
@@ -69,6 +71,16 @@ export function restReceiptsCount(opts: { rest: string; book: string; timeoutMs:
   };
 }
 
+/** An account's bank balance in uqor over public REST, read at the latest block. */
+export function restBankBalance(rest: string, denom: string, f: (url: string) => Promise<{ status: number; json(): Promise<unknown> }>) {
+  return async (address: string): Promise<bigint> => {
+    const res = await f(`${rest.replace(/\/+$/, "")}/cosmos/bank/v1beta1/balances/${encodeURIComponent(address)}/by_denom?denom=${encodeURIComponent(denom)}`);
+    const amount = ((await res.json()) as { balance?: { amount?: unknown } } | null)?.balance?.amount;
+    if (res.status !== 200 || typeof amount !== "string" || !/^[0-9]+$/.test(amount)) throw new Error(`balance of ${address} unreadable (HTTP ${res.status})`);
+    return BigInt(amount);
+  };
+}
+
 /** A job sent from the Native lane: the caller (same account as the EVM key) and the gas limit. */
 export interface NativeJob {
   caller: NativeCaller;
@@ -97,6 +109,8 @@ export function chainDemo(opts: {
   revertCodespace?: string | undefined;
   /** Reads the demo account's EVM window. Without it the window counts as unreadable. */
   window?: (() => Promise<EvmWindowState>) | undefined;
+  /** Reads an account's bank balance in uqor (Pay and retire). Without it the pay buttons fail. */
+  bankBalance?: ((address: string) => Promise<bigint>) | undefined;
 }): DemoChain {
   const { pub, wallet, mentari, probe, send } = opts;
   const native = opts.native ?? {};
@@ -113,6 +127,9 @@ export function chainDemo(opts: {
   };
   const callFor = (action: DemoAction, retireWh: number): Call => {
     switch (action) {
+      case "pay":
+      case "pay-fail":
+        return { address: mentari, abi: mentariDemoAbi, functionName: "retire", args: [BigInt(retireWh), send.pay.memo] };
       case "retire":
         return { address: mentari, abi: mentariDemoAbi, functionName: "retire", args: [BigInt(retireWh), send.retireMemo] };
       case "case-b":
@@ -126,8 +143,9 @@ export function chainDemo(opts: {
   };
   const evmSend = async (call: Call, gas?: number): Promise<SendResult> =>
     mined(await wallet.writeContract({ ...base, ...call, ...(gas === undefined ? {} : { gas: BigInt(gas) }) } as never));
+  const nativeCall = (call: Call, gas: number) => ({ contract: call.address, abi: call.abi, functionName: call.functionName, args: call.args, gas });
   const nativeSend = async (job: NativeJob, call: Call): Promise<SendResult> => {
-    const r: NativeCallResult = await job.caller.call({ contract: call.address, abi: call.abi, functionName: call.functionName, args: call.args, gas: job.gas });
+    const r: NativeCallResult = await job.caller.call(nativeCall(call, job.gas));
     if (r.status === "reverted" && opts.revertCodespace !== undefined && r.codespace !== opts.revertCodespace) {
       throw new Error(`${call.functionName} failed outside the EVM call (${r.codespace} code ${r.code}) in ${r.cosmosTx}`);
     }
@@ -162,6 +180,20 @@ export function chainDemo(opts: {
       return { receipts, retirements: Number(retirements) };
     },
     send: async (action, { retireWh }) => {
+      if (action === "pay" || action === "pay-fail") {
+        const job = native[jobOf(action)];
+        if (!job || !opts.bankBalance) throw new Error("Pay and retire needs the Native lane and a bank balance reader");
+        // The twin asks for one Wh more than the demo account holds, so the contract refuses it (InsufficientBalance).
+        const wh = action === "pay" ? retireWh : Number(await certificates()) + 1;
+        if (action === "pay") await needCertificates(wh);
+        const before = await opts.bankBalance(send.pay.to);
+        const r = await job.caller.call({ ...nativeCall(callFor(action, wh), job.gas), pay: { to: send.pay.to, uqor: send.pay.uqor } });
+        if (r.status === "reverted" && opts.revertCodespace !== undefined && r.codespace !== opts.revertCodespace) {
+          throw new Error(`retire failed outside the EVM call (${r.codespace} code ${r.code}) in ${r.cosmosTx}`);
+        }
+        const after = await opts.bankBalance(send.pay.to);
+        return { cosmosTx: r.cosmosTx, status: r.status, payment: { to: send.pay.to, uqor: send.pay.uqor, before: String(before), after: String(after) } };
+      }
       const call = callFor(action, retireWh);
       if (action === "retire") await needCertificates(retireWh);
       const job = native[jobOf(action)];
@@ -226,5 +258,6 @@ export function liveDemoChain(opts: {
       const w = await fetchEvmWindow({ rest: c.rest, address: cosmos, fetch: restFetch as never });
       return { live: w.live, untilBlock: w.found ? Number(w.expiryHeight) : null };
     },
+    bankBalance: restBankBalance(c.rest, n?.lane.denom ?? "uqor", restFetch),
   });
 }

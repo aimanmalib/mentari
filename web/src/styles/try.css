@@ -608,3 +608,31 @@
     margin-top: var(--space-1);
   }
 }
+
+/* Pay and retire (decision 0051): a full-width row under Retire now and the failure buttons. */
+.demo-pay {
+  grid-column: 1 / -1;
+}
+
+.demo-pay ul {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.counts-pay {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: var(--space-2);
+}
+
+.count-bank {
+  border-radius: var(--radius-lane);
+  background: var(--agree-wash);
+}
+
+.fail-button.pay-button-ok {
+  border-left-color: var(--agree);
+}
+
+.fail-button.pay-button-ok:hover:not(:disabled) {
+  border-color: var(--agree);
+  background: var(--agree-wash);
+}

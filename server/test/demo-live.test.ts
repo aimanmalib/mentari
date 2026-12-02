@@ -24,6 +24,7 @@ const SEND: DemoSendConfig = {
   probeNote: "fixture note",
   revertCaseGas: 3_000_000,
   caseDTarget: "qor1notallowlisted",
+  pay: { to: "qor1fixtureproducer", uqor: "10000", memo: "fixture pay" },
 };
 const bridgeArt = loadArtifact("MockCrossVmBridge");
 let chain: LocalChain;
@@ -126,6 +127,42 @@ describe("chainDemo", () => {
 
     expect(await demo.send("case-c", { retireWh: 500 })).toMatchObject({ evmTx: expect.stringMatching(/^0x/), status: "reverted" });
     expect(calls).toHaveLength(1);
+  });
+
+  it("Pay and retire: one Native call with the payment first; the twin asks for 1 Wh more, reverts, and the payee is not paid (decision 0051)", async () => {
+    const calls: NativeCall[] = [];
+    const inner = nativeStandIn(demoAccount, calls);
+    // The bank side of the stand-in: the payment lands only when the whole transaction succeeds.
+    let payee = 2_000_000n;
+    const caller: NativeCaller = {
+      address: inner.address,
+      call: async (c) => {
+        const r = await inner.call(c);
+        if (r.status === "success" && c.pay) payee += BigInt(c.pay.uqor);
+        return r;
+      },
+    };
+    const { wallet } = walletFor(demoAccount);
+    const demo = chainDemo({
+      pub: chain.pub, wallet, mentari, probe, receipts, send: SEND, revertCodespace: "crossvm",
+      native: { retire: { caller, gas: 1_300_000 }, cases: { caller, gas: 1_500_000 } },
+      bankBalance: async (a) => (a === SEND.pay.to ? payee : 0n),
+    });
+    const holds = await chain.pub.readContract({ address: mentari, abi: loadArtifact("Mentari").abi, functionName: "balanceOf", args: [demoAccount] }) as bigint;
+
+    const before = await demo.counts();
+    const paid = await demo.send("pay", { retireWh: 500 });
+    expect(paid).toMatchObject({ status: "success", payment: { to: SEND.pay.to, uqor: "10000", before: "2000000", after: "2010000" } });
+    expect(calls[0]).toMatchObject({ functionName: "retire", args: [500n, SEND.pay.memo], pay: { to: SEND.pay.to, uqor: "10000" } });
+    expect(asExpected({ expect: "success" }, paid, before, await demo.counts())).toBe(true);
+
+    const mid = await demo.counts();
+    const twin = await demo.send("pay-fail", { retireWh: 500 });
+    expect(calls[1]).toMatchObject({ functionName: "retire", args: [holds - 500n + 1n, SEND.pay.memo], gas: 1_500_000 });
+    expect(twin).toMatchObject({ status: "reverted", payment: { before: "2010000", after: "2010000" } });
+    expect(asExpected({ expect: "revert" }, twin, mid, await demo.counts())).toBe(true);
+    // A payment that landed although the retire reverted would not be as expected.
+    expect(asExpected({ expect: "revert" }, { ...twin, payment: { ...twin.payment!, after: "2020000" } }, mid, mid)).toBe(false);
   });
 
   it("checks the certificates before a Native retirement too, and sends nothing without them", async () => {

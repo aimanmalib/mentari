@@ -61,6 +61,8 @@ export interface SiteConfig {
   systems: { id: number; label: string }[];
   /** Every Mentari account, for Verify's "No EVM window is open" panel (config/app.json `evmWindows`, decision 0050). */
   evmWindows: { key: string; address: string }[];
+  /** Pay and retire (config/limits.json `demo.pay.uqor`): the payment in uqor each press sends to the producer. */
+  payUqor: string;
 }
 
 export const siteConfig: SiteConfig = {
@@ -72,6 +74,7 @@ export const siteConfig: SiteConfig = {
   pqcKeyRegistry: app.network.pqcKeyRegistry,
   pqcVerify: app.network.pqcVerify,
   evmWindows: app.evmWindows.accounts.map(({ key, address }) => ({ key, address })),
+  payUqor: limits.demo.pay.uqor,
   nativePrefix: app.web.nativeAddressPrefix,
   contract: app.contracts.mentari,
   probe: app.contracts.atomicityProbe,

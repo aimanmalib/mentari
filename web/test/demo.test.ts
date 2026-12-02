@@ -21,7 +21,7 @@ describe("DEMO_ACTIONS", () => {
       expect: m[3],
       evidenceCase: m[4],
     }));
-    expect(routes).toHaveLength(4);
+    expect(routes).toHaveLength(6);
     expect([...DEMO_ACTIONS].sort((a, b) => a.path.localeCompare(b.path))).toEqual(routes.sort((a, b) => a.path!.localeCompare(b.path!)));
   });
 });

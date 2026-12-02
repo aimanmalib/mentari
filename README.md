@@ -37,6 +37,9 @@ Judge it in 3 minutes, with no wallet and no keys.
 1. **Press.** Open <https://mentari.sasateguh.com/try> and press "Retire now". One hybrid-signed Native transaction runs
    the EVM contract, and the receipt count on both ledgers goes up by one. Then press a failure button: neither ledger
    moves. The buttons send real testnet transactions, 5 an hour for each visitor ([`config/limits.json`](config/limits.json)).
+   Then press "Pay and retire": one Native transaction pays the producer 0.01 QOR and retires, and the producer's
+   balance and both ledgers move together; its twin asks for 1 Wh too many, the contract refuses it
+   (`InsufficientBalance`) and the payment is undone ([decision 0051](docs/decisions/0051-pay-and-retire-live.md)).
    Lower on the page, press "Try to steal it" and "Forge a reading" ([try to steal it](#try-to-steal-it-yourself)).
 2. **Check.** Open the transaction link the page shows. The explorer starts with Mainnet selected: click Testnet once. A failure
    press shows "failed (code 14)", and each Native press shows "quantum-safe · verified on-chain · ML-DSA-87". On
@@ -103,7 +106,7 @@ ran being undone when the contract call after it reverts ([decision 0041](docs/d
 | QoreChain tech usage, verified in the repo and on chain | 25 % | [Kits and network features](#kits-and-network-features): the bridge, `pqcVerify`, `pqcKeyStatus`, `MsgCrossVMCall`, `@qorechain/sdk`, QoreX; a bank transfer and a contract call in one transaction (case J); the qor1 addresses in the [track table](#cross-vm-track-requirements-and-where-they-are-met) |
 | Post-quantum correctness and security | 20 % | [Try to steal it](#try-to-steal-it-yourself): press it live, the chain refuses the classical key and the contract refuses a valid ML-DSA-87 signature from the wrong key; [What is signed, and where](#post-quantum-what-is-signed-and-where); cases I and [K](#case-k-five-actions-with-the-classical-key-alone); [Verify](https://mentari.sasateguh.com/verify) re-checks ML-DSA-87 in your browser; [`docs/threat-model.md`](docs/threat-model.md); [`docs/AUDIT.md`](docs/AUDIT.md): the QCAI audit (score 82, 6 findings) answered finding by finding, with the tests for each, and every `pqcVerify`/`pqcKeyStatus` check |
 | Originality | 15 % | [What is new here](#what-is-new-here-next-to-the-workshop-example), next to the workshop example; [What I found](#what-i-found-a-native-account-can-run-the-evm-contract); [`docs/findings.md`](docs/findings.md); [`docs/rec-fields.md`](docs/rec-fields.md) |
-| Clarity, UX and documentation | 15 % | This file and [README.ms.md](README.ms.md); the site in English and Malay; [`docs/architecture.md`](docs/architecture.md); 49 [decision records](docs/decisions/), each with how to undo it; [`AI_USAGE.md`](AI_USAGE.md) |
+| Clarity, UX and documentation | 15 % | This file and [README.ms.md](README.ms.md); the site in English and Malay; [`docs/architecture.md`](docs/architecture.md); 50 [decision records](docs/decisions/), each with how to undo it; [`AI_USAGE.md`](AI_USAGE.md) |
 
 ## What I found: a Native account can run the EVM contract
 

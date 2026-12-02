@@ -1,5 +1,5 @@
 /**
- * Mentari v2 on the testnet (decision 0046): deploy MentariV2, register the systems, attest their days and record the
+ * Mentari v2 on the testnet (decision 0047): deploy MentariV2, register the systems, attest their days and record the
  * proof transactions in evidence/v2.json. Every call after the deploy is one hybrid-signed Native-lane MsgCrossVMCall
  * from the deployer, with no EVM window; the signatures inside (registrar, meter, producer, buyer) are ML-DSA-87.
  *
@@ -276,7 +276,7 @@ async function cmdProve(): Promise<void> {
   );
 
   const evidence = {
-    _comment: "Mentari v2 proof transactions (decision 0046), written by pnpm v2 prove. Each was sent from the Native lane as one hybrid-signed MsgCrossVMCall with no EVM window open.",
+    _comment: "Mentari v2 proof transactions (decision 0047), written by pnpm v2 prove. Each was sent from the Native lane as one hybrid-signed MsgCrossVMCall with no EVM window open.",
     chainId: app.network.chainId,
     writtenAt: new Date().toISOString(),
     mentariV2: cfg.mentariV2,

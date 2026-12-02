@@ -79,7 +79,7 @@ export function V2PressResult({ press }: { press: V2Press }) {
 }
 
 /**
- * "Ask the Native registry yourself" (decision 0046): two buttons on Try it, shown once v2 is live. One retires against
+ * "Ask the Native registry yourself" (decision 0047): two buttons on Try it, shown once v2 is live. One retires against
  * a vintage with room; the other asks for one watt-hour more than a vintage has left, which only the Native registry
  * can refuse. When a press cannot run, the reason is shown and the recorded proofs stay on Verify.
  */

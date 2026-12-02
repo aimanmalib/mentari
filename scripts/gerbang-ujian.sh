@@ -99,7 +99,7 @@ if compgen -G 'src/*.sol' >/dev/null; then
 fi
 cd "$root"
 
-# The Native registry of Mentari v2 (decision 0046): its Rust tests, with the lock file as committed.
+# The Native registry of Mentari v2 (decision 0047): its Rust tests, with the lock file as committed.
 step "cargo test (native)"
 command -v cargo >/dev/null || fail "cargo is needed for native/ (rustup.rs)"
 out=$(cd native && cargo test --locked 2>&1) || { printf '%s\n' "$out" | tail -n 30; fail "cargo test failed"; }

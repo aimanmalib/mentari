@@ -86,7 +86,7 @@ function refuse(reason: FallbackReason, extra: RefusalExtra = {}, evidenceCase?:
 const STEAL_CASE = "K";
 
 const GRANT_PATH = /^\/grant\/(0x[0-9a-fA-F]{40})$/;
-/** The Mentari v2 buttons (decision 0046): retire against a vintage, or ask for more than it has left. */
+/** The Mentari v2 buttons (decision 0047): retire against a vintage, or ask for more than it has left. */
 const V2_PATH = /^\/v2\/(retire|over)$/;
 
 /** True when both ledgers moved the way the case says: one more of each on success, no change on revert. */

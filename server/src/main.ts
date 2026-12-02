@@ -51,7 +51,7 @@ const steal = liveStealChain({
   recipient: demoSenderAddresses(process.env.MENTARI_SECRETS_DIR),
   receipts: restReceiptsCount({ rest: cfg.demoChain.rest, book: cfg.demoChain.receiptsBook, timeoutMs: cfg.demoChain.restTimeoutMs }),
 });
-// The Mentari v2 buttons (decision 0046) send only when config/v2.json demo.enabled is on and the demo sender's key file
+// The Mentari v2 buttons (decision 0047) send only when config/v2.json demo.enabled is on and the demo sender's key file
 // has its ML-DSA-87 key.
 const v2cfg = loadV2Config();
 const v2 = v2cfg.demo.enabled

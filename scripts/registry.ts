@@ -1,5 +1,5 @@
 /**
- * Mentari v2 Native registry: address, governance proposals, instantiation and binding (decision 0046).
+ * Mentari v2 Native registry: address, governance proposals, instantiation and binding (decision 0047).
  *
  *   pnpm registry predict                      checksum of native/artifacts/mentari_registry.wasm and the address
  *   pnpm registry propose-store [--send]       the store proposal (expedited); without --send: simulate only

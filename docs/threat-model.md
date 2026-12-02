@@ -77,7 +77,7 @@ What stops a leaked classical key is the chain. Case I measured it on 24 Novembe
 The limit: while an account has an open window, its classical key can call the window's targets until the window
 ends. I did not test that case ([decision 0038](decisions/0038-classical-key-alone-cannot-spend.md)).
 
-**MentariV2 closes this gap in the contract itself** ([decision 0046](decisions/0046-native-vintage-registry.md)).
+**MentariV2 closes this gap in the contract itself** ([decision 0047](decisions/0047-native-vintage-registry.md)).
 Its `retire` and `transfer` take the holder's ML-DSA-87 signature over a message with the chain id, the contract, the
 holder's nonce and a deadline (at most one day ahead), checked with `pqcVerify` against the key the holder registered
 on chain. `msg.sender` plays no part: anyone may relay a signed claim, and a classical key alone cannot move or retire

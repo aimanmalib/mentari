@@ -92,7 +92,7 @@ export function NativeRulesView({ record, live }: { record: V2Record; live: Live
   );
 }
 
-/** "Mentari v2: the Native lane enforces": on Verify, only once the v2 proofs are recorded (decision 0046). */
+/** "Mentari v2: the Native lane enforces": on Verify, only once the v2 proofs are recorded (decision 0047). */
 export function NativeRules() {
   const { t } = useI18n();
   const record = recordedV2();

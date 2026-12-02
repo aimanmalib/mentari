@@ -1,4 +1,4 @@
-# 0046. Mentari v2: an own Native contract that enforces vintages, next to v1
+# 0047. Mentari v2: an own Native contract that enforces vintages, next to v1
 
 Date: 2026-12-02. Status: accepted. Builds on decisions 0026 and 0030 (Native lane), changes nothing in v1.
 

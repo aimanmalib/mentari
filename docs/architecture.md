@@ -60,7 +60,7 @@ precompiles).
 
 ### v2: MentariV2 and the Native registry
 
-`MentariV2.sol` runs next to v1 ([decision 0046](decisions/0046-native-vintage-registry.md),
+`MentariV2.sol` runs next to v1 ([decision 0047](decisions/0047-native-vintage-registry.md),
 [`docs/v2-native-registry.md`](v2-native-registry.md)). It reuses v1's libraries and adds `RegistryMsg`, which builds
 the two JSON messages from typed fields. Its Native counterpart is Mentari's own CosmWasm contract,
 `native/contracts/mentari-registry`.

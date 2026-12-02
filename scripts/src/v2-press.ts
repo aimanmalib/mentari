@@ -1,5 +1,5 @@
 /**
- * What one press of a Mentari v2 button returns (decision 0046): the demo server builds it (`server/src/demo/v2demo.ts`)
+ * What one press of a Mentari v2 button returns (decision 0047): the demo server builds it (`server/src/demo/v2demo.ts`)
  * and the site shows it (`web/src/data/v2.ts`). Types only, no imports, so both sides can share it.
  */
 export type V2Kind = "retire" | "over";

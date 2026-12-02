@@ -2,7 +2,7 @@ import { evmToQor } from "@qorechain/sdk";
 import type { Check } from "./verify.js";
 
 /**
- * `pnpm verify` checks for Mentari v2 (decision 0046), from public endpoints only: the registry is the published
+ * `pnpm verify` checks for Mentari v2 (decision 0047), from public endpoints only: the registry is the published
  * build with no admin, bound to MentariV2 and on the bridge allowlist; both lanes hold the same totals and the same
  * retirements; and each recorded proof transaction ended on chain the way evidence/v2.json says.
  */

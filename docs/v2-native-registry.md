@@ -1,6 +1,6 @@
 # Mentari v2: the Native lane enforces the vintage
 
-Decision record: [0046](decisions/0046-native-vintage-registry.md). Mentari v1 (`Mentari`, `AtomicityProbe`), its
+Decision record: [0047](decisions/0047-native-vintage-registry.md). Mentari v1 (`Mentari`, `AtomicityProbe`), its
 addresses and evidence cases A to K are unchanged; v2 runs next to it.
 
 ## Why

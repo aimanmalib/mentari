@@ -10,7 +10,7 @@ import { nativeCaller, type NativeCaller, type NativeLaneConfig } from "../nativ
 import { readDemoKey } from "./keys.js";
 
 /**
- * The Mentari v2 buttons on Try it (decision 0046). The demo sender signs a retirement claim with its ML-DSA-87 key
+ * The Mentari v2 buttons on Try it (decision 0047). The demo sender signs a retirement claim with its ML-DSA-87 key
  * and sends it from the Native lane as one hybrid-signed `MsgCrossVMCall` into `MentariV2.retire`:
  * - `retire`: `retireWh` against the oldest vintage with that much left; the Native registry records it;
  * - `over`: one watt-hour more than the smallest vintage has left, while the sender holds enough certificates, so only

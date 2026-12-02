@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 /**
- * Mentari v2 (decision 0046): where it lives and how to read its Native registry. Pure helpers plus small REST
+ * Mentari v2 (decision 0047): where it lives and how to read its Native registry. Pure helpers plus small REST
  * readers; the CLI in `v2.ts` signs and sends.
  */
 
@@ -11,7 +11,7 @@ export interface V2Config {
   /** MentariV2 on the EVM lane; empty until deployed. */
   mentariV2: string;
   deployBlock: number;
-  /** mentari-registry (CosmWasm), the instantiate2 address of decision 0046. */
+  /** mentari-registry (CosmWasm), the instantiate2 address of decision 0047. */
   registry: string;
   registryCodeSha256: string;
   /** First day of every system registered on v2. */

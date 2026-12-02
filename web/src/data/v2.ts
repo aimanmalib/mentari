@@ -4,7 +4,7 @@ import type { V2PressResult } from "../../../scripts/src/v2-press.js";
 import { mentariReadAbi } from "./abi.js";
 
 /**
- * Mentari v2 (decision 0046): MentariV2 on the EVM lane and its own Native contract, mentari-registry, which refuses
+ * Mentari v2 (decision 0047): MentariV2 on the EVM lane and its own Native contract, mentari-registry, which refuses
  * to retire a vintage past what its meter attested. The site shows the recorded proof transactions from
  * `evidence/v2.json` and reads both lanes live. Without that file (v2 not live yet) the section is not shown.
  */

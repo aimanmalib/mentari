@@ -8,7 +8,7 @@ import {MentariV2} from "../../src/MentariV2.sol";
 /// Shared set-up for the MentariV2 tests: post-quantum mocks, the registry mock behind the bridge address, keys for the
 /// registrar, one meter, the producer and two holders, and the clock on a fixed UTC day.
 abstract contract MentariV2Base is QoreTest {
-    /// The predicted instantiate2 address of mentari-registry (decision 0046).
+    /// The predicted instantiate2 address of mentari-registry (decision 0047).
     string internal constant REGISTRY = "qor1gvwqmvy3ceernegpdj0vv55mrdalr0fwp79n5ypd9kwvzhnfgr0q4c89ud";
     uint256 internal constant REGISTRAR_KEY = 1;
     uint256 internal constant METER_KEY = 2;

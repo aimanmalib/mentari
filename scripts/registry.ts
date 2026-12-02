@@ -22,7 +22,7 @@ import {
   resolveSignBytesVersion,
   type UnifiedAccount,
 } from "@qorechain/sdk";
-import { MsgSubmitProposal } from "cosmjs-types/cosmos/gov/v1/tx";
+import { MsgCancelProposal, MsgSubmitProposal } from "cosmjs-types/cosmos/gov/v1/tx";
 import { MsgExecuteContract, MsgInstantiateContract2 } from "cosmjs-types/cosmwasm/wasm/v1/tx";
 import { accountsPath, readAccountsFile } from "./src/accounts.js";
 import { loadAppConfig } from "./src/config.js";
@@ -63,6 +63,7 @@ async function get<T>(path: string): Promise<T> {
 const registry = () =>
   qorechainRegistry([
     ["/cosmos.gov.v1.MsgSubmitProposal", MsgSubmitProposal],
+    ["/cosmos.gov.v1.MsgCancelProposal", MsgCancelProposal],
     ["/cosmwasm.wasm.v1.MsgInstantiateContract2", MsgInstantiateContract2],
     ["/cosmwasm.wasm.v1.MsgExecuteContract", MsgExecuteContract],
   ] as never);
@@ -91,7 +92,7 @@ async function sendTx(acc: UnifiedAccount, messages: Msg[], send: boolean, label
   const sim = await fetch(`${REST}/cosmos/tx/v1beta1/simulate`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ tx_bytes: Buffer.from(sign(60_000_000n)).toString("base64") }),
+    body: JSON.stringify({ tx_bytes: Buffer.from(sign(30_000_000n)).toString("base64") }),
   });
   const simBody = (await sim.json()) as { gas_info?: { gas_used: string }; message?: string };
   if (!simBody.gas_info) throw new Error(`${label}: simulation refused: ${simBody.message ?? JSON.stringify(simBody)}`);
@@ -157,7 +158,8 @@ async function proposal(id: string) {
 async function main(): Promise<void> {
   const [cmd, ...args] = process.argv.slice(2);
   const send = args.includes("--send");
-  const pos = args.filter((a) => a !== "--send");
+  const expedited = !args.includes("--regular");
+  const pos = args.filter((a) => !a.startsWith("--"));
   const acc = await deployer();
   const head = (await import("node:child_process")).execSync("git rev-parse HEAD", { cwd: ROOT }).toString().trim();
 
@@ -174,21 +176,22 @@ async function main(): Promise<void> {
   if (cmd === "propose-store") {
     const { wasm, hex } = wasmInfo();
     const authority = await govAuthority();
-    const params = await get<{ params: { expedited_min_deposit: { denom: string; amount: string }[] } }>("/cosmos/gov/v1/params/deposit");
+    const params = await get<{ params: { expedited_min_deposit: { denom: string; amount: string }[]; min_deposit: { denom: string; amount: string }[] } }>("/cosmos/gov/v1/params/deposit");
+    const deposit = expedited ? params.params.expedited_min_deposit : params.params.min_deposit;
     const summary = storeSummary({ sha256: hex, bytes: wasm.length, repo: REPO, commit: head, image: IMAGE });
     const msg = {
       typeUrl: "/cosmos.gov.v1.MsgSubmitProposal",
       value: MsgSubmitProposal.fromPartial({
         messages: storeMessages(authority, wasm),
-        initialDeposit: params.params.expedited_min_deposit,
+        initialDeposit: deposit,
         proposer: acc.cosmos,
         metadata: "",
         title: STORE_TITLE,
         summary,
-        expedited: true,
+        expedited,
       }),
     };
-    console.log(`title:   ${STORE_TITLE}\nsummary: ${summary}\ndeposit: ${JSON.stringify(params.params.expedited_min_deposit)}`);
+    console.log(`title:   ${STORE_TITLE}\nsummary: ${summary}\ndeposit: ${JSON.stringify(deposit)} expedited=${expedited}`);
     await sendTx(acc, [msg], send, "propose-store");
     return;
   }
@@ -275,6 +278,13 @@ async function main(): Promise<void> {
       }),
     };
     await sendTx(acc, [msg], send, "bind");
+    return;
+  }
+  if (cmd === "cancel") {
+    const id = pos[0];
+    if (!id) throw new Error("usage: cancel <proposal id> [--send]");
+    const msg = { typeUrl: "/cosmos.gov.v1.MsgCancelProposal", value: MsgCancelProposal.fromPartial({ proposalId: BigInt(id), proposer: acc.cosmos }) };
+    await sendTx(acc, [msg], send, `cancel #${id}`);
     return;
   }
   if (cmd === "status") {

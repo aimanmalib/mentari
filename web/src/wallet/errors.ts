@@ -1,3 +1,4 @@
+import { isQorexRejection } from "@qorechain/wallet-adapter";
 /**
  * Why a wallet request did not go through, in words the page can explain. QoreX answers unsupported EVM methods with
  * "QoreX: EVM method … not yet supported" (code 4200 in its announced version). A declined request is code 4001 in
@@ -32,7 +33,7 @@ export function classifyWalletError(err: unknown): WalletProblem {
     .flatMap((l) => [l.message, l.shortMessage, l.details])
     .filter((t): t is string => typeof t === "string")
     .join("\n");
-  if (codes.includes(4001) || /\brejected\b|declined/i.test(text)) return "declined";
+  if (codes.includes(4001) || links.some((l) => isQorexRejection(l)) || /\brejected\b|declined/i.test(text)) return "declined";
   if (codes.includes(4200) || /not yet supported|method not supported|does not support|QOREX_NOT_SUPPORTED_YET/i.test(text)) return "unsupported";
   if (/NotQuantumReady/.test(text)) return "not-quantum-ready";
   if (/InsufficientBalance/.test(text)) return "insufficient";

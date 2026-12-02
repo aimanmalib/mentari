@@ -133,3 +133,26 @@ describe("classifyWalletError", () => {
     expect(classifyWalletError(undefined)).toBe("failed");
   });
 });
+
+describe("QoreChain's wallet adapter accepts the messages the page sends through QoreX", async () => {
+  const { validateQorexRequest, isQorexRejection } = await import("@qorechain/wallet-adapter");
+  const { retireCall, selfSend } = await import("../src/wallet/nativeMsgs.js");
+  const app = JSON.parse(readFileSync(new URL("../../config/app.json", import.meta.url), "utf8"));
+  const sender = "qor1fhv3ue4j2shru4w6qd409j5eqe60h4auxtqnd9";
+  it("passes retire and the key-setup self send on the configured chain, with the configured gas", () => {
+    const retire = retireCall(sender, app.contracts.mentari, 500n, app.web.wallet.memo);
+    expect(validateQorexRequest({ chainId: app.network.chainId, messages: [retire], gasLimit: app.nativeRoute.retireGas }).messages[0]!.typeUrl).toBe(
+      "/qorechain.crossvm.v1.MsgCrossVMCall",
+    );
+    expect(() => validateQorexRequest({ chainId: app.network.chainId, messages: [selfSend(sender, app.nativeLane.denom, app.web.wallet.keySetupUqor)] })).not.toThrow();
+  });
+  it("refuses what QoreX refuses: another chain, a key registration", () => {
+    const retire = retireCall(sender, app.contracts.mentari, 500n, "x");
+    expect(() => validateQorexRequest({ chainId: "qorechain-other" as "qorechain-diana", messages: [retire] })).toThrow(/chainId/);
+    expect(() => validateQorexRequest({ chainId: app.network.chainId, messages: [{ typeUrl: "/qorechain.pqc.v1.MsgRegisterKEMKey", value: new Uint8Array([1]) }] })).toThrow(/refused/);
+  });
+  it("tells a declined prompt apart, and the page calls it declined", () => {
+    expect(isQorexRejection(new Error("QoreX: signature rejected"))).toBe(true);
+    expect(classifyWalletError(new Error("QoreX: request rejected"))).toBe("declined");
+  });
+});

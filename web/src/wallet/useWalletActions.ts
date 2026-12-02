@@ -1,4 +1,5 @@
 import { getQorexNative, hasCapability, qorexSignAndBroadcast } from "@qorechain/qorex-types";
+import { validateQorexRequest } from "@qorechain/wallet-adapter";
 import { useEffect, useState } from "react";
 import { parseEventLogs, type Address, type Hash } from "viem";
 import { useAccount, usePublicClient, useReadContracts, useWriteContract } from "wagmi";
@@ -33,8 +34,12 @@ const cosmosHash = (hash: string) => hash.replace(/^0x/i, "").toUpperCase();
 async function sendNative(message: EncodedMessage, gasLimit?: number) {
   const native = nativeSender();
   // Without a capable provider the kit throws QOREX_NOT_INSTALLED or QOREX_NOT_SUPPORTED_YET, which the page explains.
+  // QoreChain's wallet adapter checks the request the way QoreX will (chain id, type URLs QoreX refuses, gas bounds),
+  // so a bad request stops here with a reason instead of as a refused prompt.
+  const chainId = siteConfig.chainId as Parameters<typeof validateQorexRequest>[0]["chainId"]; // checked at run time below
+  const req = validateQorexRequest({ chainId, messages: [message], ...(gasLimit ? { gasLimit } : {}) });
   const out = await qorexSignAndBroadcast(
-    { chainId: siteConfig.chainId, messages: [message], ...(gasLimit ? { gasLimit } : {}) },
+    { chainId: siteConfig.chainId, messages: [message], ...(req.gasLimit ? { gasLimit: req.gasLimit } : {}) },
     native ? { native } : {},
   );
   return { hash: cosmosHash(out.txHash), ok: out.code === 0, shielded: out.shield === "shielded" };

@@ -8,3 +8,5 @@ allowBuilds:
   bufferutil: false
   keccak: false
   utf-8-validate: false
+  # protobufjs 6 (under @qorechain/wallet-adapter's cosmjs) only prints a notice after install.
+  protobufjs: false

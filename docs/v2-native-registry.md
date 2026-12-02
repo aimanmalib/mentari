@@ -80,7 +80,8 @@ Uploading Wasm and listing a bridge target both take a vote on the testnet.
   the deposit came back. #68 had closed the same way at 16:33 UTC.
 - **#71** is the QoreChain team's resubmission of #70, sent at 16:50 UTC from a validator's account after we asked in
   #builders: the same three messages and the same Wasm (sha256 `6959d5a3…bbe7`). It passed at 20:50 UTC and stored code 871; we
-  instantiated the registry with no admin and bound MentariV2 right after.
+  instantiated the registry with no admin ([`E8BC0380…`](https://explore.qore.network/tx/E8BC0380BE90F1E9CAE638B21B7CDD7994072D01238B48610EE6D292A73FF755?network=testnet), height 11167041, contract history of one
+  entry, as #72's pin requires) and bound MentariV2 ([`8B6372FC…`](https://explore.qore.network/tx/8B6372FC535D42DE6D33861FFA8DF63028C2F867E7C8D16A9873EAEFCC88DCFE?network=testnet)) right after.
 - **#72**, also from the QoreChain team, added `cosmwasm:qor1gvwq…c89ud` to the bridge allowlist, pinned to code
   871, and kept every other target and pin. It passed at 21:15 UTC.
 - The allowlist proposal was built from the live crossvm parameters, with exactly one target added, and checked by

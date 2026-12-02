@@ -330,7 +330,7 @@
       "title": "Mentari v2: persaraan dibenarkan oleh tandatangan ML-DSA-87 pemegang",
       "lede": "MentariV2Receipts mengambil tandatangan ML-DSA-87 pemegang, dalam format mesej teks biasa QoreSign, untuk setiap persaraan dan pemindahan, dan menyemaknya dengan pqcVerify; akaun yang menghantar transaksi bukan kuasanya. Setiap persaraan menulis resit ke buku qday-receipts yang dikongsi dalam transaksi yang sama. Buku itu hanya merekod, jadi kontrak sendiri menolak persaraan yang melebihi apa yang meter vintaj itu tandatangani. Siapa boleh memegang sijil ditentukan oleh pengawal pemegang asset-kit yang pemiliknya telah melepaskan pemilikan.",
       "guard": "pengawal pemegang (tiada pemilik)",
-      "registry": "Kontrak Native milik Mentari sendiri, mentari-registry, akan menolak persaraan berlebihan di lorong Native sendiri. Cadangan simpan kod #70 tidak mendapat undi; pasukan QoreChain menghantar semula kod yang sama sebagai #{id}, undian hingga 20:50 UTC 2 Disember. Sehingga ia disimpan dan disenarai benar pada jambatan, v2 berjalan melalui MentariV2Receipts.",
+      "registry": "Kontrak Native milik Mentari sendiri, mentari-registry, menolak persaraan berlebihan di lorong Native sendiri. Cadangan simpan kod #70 tidak mendapat undi; penghantaran semula oleh pasukan QoreChain, #{id}, menyimpannya pada 2 Disember dan #72 memasukkannya ke senarai benar jambatan. Bukti yang direkod tiada dalam binaan ini, jadi bahagian ini menunjukkan deployment resit.",
       "registrySource": "Sumber dan binaan boleh-ulangnya",
       "registryProposal": "Cadangan #{id} di rantaian (JSON)"
     }

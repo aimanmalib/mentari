@@ -70,8 +70,8 @@ stays unbound. The first consequence above holds: v2 with the registry is not pr
 address depends only on the checksum, the creator and the salt, so a later store of the same Wasm keeps the predicted
 address, the prepared allowlist proposal and the bind valid.
 
-At 16:50 UTC the QoreChain team resubmitted the same store as #71 from a validator's account (regular, voting ends
-20:50 UTC), after we asked in #builders; we asked for the allowlist entry in parallel and send no proposal of our own. At 17:16 UTC the team proposed it as #72
+At 16:50 UTC the QoreChain team resubmitted the same store as #71 from a validator's account (regular; it passed at
+20:50 UTC), after we asked in #builders; we asked for the allowlist entry in parallel and sent no proposal of our own. At 17:16 UTC the team proposed it as #72
 (pinned to code 871).
 
 #71 passed at 20:50 UTC (code 871); the registry was instantiated with no admin and bound to MentariV2, and

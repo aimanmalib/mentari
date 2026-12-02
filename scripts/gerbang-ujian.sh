@@ -99,6 +99,15 @@ if compgen -G 'src/*.sol' >/dev/null; then
 fi
 cd "$root"
 
+# The Native registry of Mentari v2 (decision 0046): its Rust tests, with the lock file as committed.
+step "cargo test (native)"
+command -v cargo >/dev/null || fail "cargo is needed for native/ (rustup.rs)"
+out=$(cd native && cargo test --locked 2>&1) || { printf '%s\n' "$out" | tail -n 30; fail "cargo test failed"; }
+passed=$(printf '%s\n' "$out" | awk '/^test result: ok\./ {n += $4} END {print n + 0}')
+printf '%s\n' "$out" | grep '^test result' || true
+[ "$passed" -gt 0 ] || fail "cargo test ran no tests"
+echo "cargo: $passed passed"
+
 if [ -d node_modules ]; then
   step "typecheck"; pnpm -r --if-present typecheck
   step "unit tests"; strict vitest "vitest" pnpm -r --if-present test

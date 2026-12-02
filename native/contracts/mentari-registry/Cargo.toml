@@ -1,0 +1,21 @@
+[package]
+name = "mentari-registry"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.81"
+description = "Mentari: the Native-lane vintage registry that refuses to retire more solar watt-hours than a meter attested."
+license = "Apache-2.0"
+repository = "https://github.com/aimanmalib/mentari"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+library = []
+
+[dependencies]
+cosmwasm-std = "2.1"
+cosmwasm-schema = "2.1"
+cw-storage-plus = "2.0"
+thiserror = "1.0"

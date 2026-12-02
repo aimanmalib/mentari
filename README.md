@@ -160,14 +160,13 @@ outside this repository, not that a stranger adopted it.
 
 ## Mentari v2: the holder's ML-DSA-87 signature is the authority
 
-Mentari v2 runs next to v1; v1, its addresses and cases A to K are unchanged
-([decision 0047](docs/decisions/0047-native-vintage-registry.md)). In v2 a retirement or a transfer is authorised by
-the holder's ML-DSA-87 signature over a plain-text claim in QoreSign's message format (`qorechain-msg-v1|qorechain-diana|`
-then the text), the bytes QoreX shows and signs. The contract builds the same bytes and checks them with `pqcVerify`
-against the key the holder registered on chain, with a nonce and a deadline. `msg.sender` is never the authority, so a
-classical key alone moves nothing, inside an open EVM window or not. Every claim names its vintage (one system, one UTC
-day), and no vintage can be retired past what its meter signed for. Who may hold certificates is decided by asset-kit's
-`QoreChainHybridHolderGuard`, deployed with its ownership renounced so nobody can exempt an account.
+Mentari v2 runs next to v1, which is unchanged ([decision 0047](docs/decisions/0047-native-vintage-registry.md)). A
+retirement or transfer is authorised by the holder's ML-DSA-87 signature over a plain-text claim in QoreSign's message
+format (`qorechain-msg-v1|qorechain-diana|` then the text, the bytes QoreX shows and signs); the contract builds the same
+bytes and checks them with `pqcVerify` against the holder's registered key, with a nonce and a deadline. `msg.sender` is
+never the authority, so a classical key alone moves nothing. Each claim names its vintage (one system, one UTC day), and
+no vintage is retired past what its meter signed for. Holders are checked by asset-kit's `QoreChainHybridHolderGuard`,
+deployed with its ownership renounced.
 
 | Deployment | Native side | State |
 | --- | --- | --- |
@@ -443,12 +442,9 @@ Full version with sources: [`docs/threat-model.md`](docs/threat-model.md).
 - **Testnet only.** This is a demo on the Diana testnet. It is not a recognised certificate scheme, and the certificates
   have no value.
 - **The Native side records, it does not enforce, in v1 and in `MentariV2Receipts`.** `qday-receipts` is the shared
-  receipt book from the workshop. Anyone can write to it; Mentari's receipts are the ones whose sender is the Mentari
-  contract. Mentari's own Native contract, which enforces the vintage rule, is built and deployed as code but waits for
-  governance (proposal #70, then an allowlist vote); until both pass it does nothing
-  ([v2](#mentari-v2-the-holders-ml-dsa-87-signature-is-the-authority)).
-- **v1 `retire` and `transfer` act for `msg.sender`.** The chain keeps a classical key alone from using them (no EVM
-  window, cases I and K). In v2 the holder's ML-DSA-87 signature is required instead.
+  workshop book; Mentari's receipts are the ones its contracts sent. Mentari's own enforcing contract waits for governance
+  (#70, then an allowlist vote) and does nothing until then. v1 `retire` and `transfer` act for `msg.sender` (the chain
+  keeps a classical key alone out: cases I and K); v2 takes the holder's ML-DSA-87 signature instead.
 - **The wallet path ran once with the real QoreX extension, by script, not by a person's hands.** "Retire from your own
   wallet" hands QoreX one `MsgCrossVMCall` into `Mentari.retire`; QoreX signs it with the hybrid ML-DSA-87 signature and
   sends it on the Native lane. On 2 December 2026 the QoreX 0.4.6 extension from the Chrome Web Store, in Playwright

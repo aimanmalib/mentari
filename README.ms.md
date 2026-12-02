@@ -43,7 +43,7 @@ Nilai dalam 3 minit, tanpa dompet dan tanpa kunci.
    terlalu banyak, kontrak menolaknya (`InsufficientBalance`) dan bayaran dibatalkan
    ([keputusan 0051](docs/decisions/0051-pay-and-retire-live.md)). Di bahagian bawah halaman, tekan "Cuba curi" dan "Palsukan bacaan"
    ([cuba curi sendiri](#cuba-curi-sendiri)).
-2. **Semak.** Buka pautan transaksi yang halaman tunjukkan. Penjelajah dibuka pada Mainnet: klik Testnet sekali.
+2. **Semak.** Buka pautan transaksi yang halaman tunjukkan; ia membuka penjelajah pada Testnet (`?network=testnet`).
    Tekanan kegagalan menunjukkan "failed (code 14)", dan setiap tekanan Native menunjukkan "quantum-safe · verified
    on-chain · ML-DSA-87". Di [Verify](https://mentari.sasateguh.com/verify), pelayar anda menyemak semula tandatangan
    ML-DSA-87 meter yang dibaca dari rantai.
@@ -72,28 +72,28 @@ Semak semula semuanya tanpa kunci: `pnpm demo`.
 
 ## Bukti di testnet
 
-Setiap pautan membuka penjelajah pada Mainnet. Klik Testnet sekali, dan transaksi itu dipaparkan.
+Setiap pautan membuka penjelajah pada Testnet (`?network=testnet`); tanpa parameter itu penjelajah bermula pada Mainnet dan berkata "Transaction not found".
 
 | Kes | Apa yang dicuba | Apa berlaku | Transaksi |
 | --- | --- | --- | --- |
-| A | Bersarakan 500 Wh melalui lorong EVM | Dibakar, resit 7 → 8 | [`5654336F…`](https://explore.qore.network/tx/5654336FDCC86E817D25DE3391FE76FFDAAC8CE92785C785E0AA276369E8A618) |
-| B | Tulis resit Native, kemudian berbalik di sisi EVM | Berbalik, resit 8 → 8 | [`9837A24B…`](https://explore.qore.network/tx/9837A24B4D575651DB50875540C94CC58A3F1D7C6734B05F0A82846D3F260CF8) |
-| C | Kontrak Native menolak mesej | Berbalik, resit 8 → 8 | [`A6D4F275…`](https://explore.qore.network/tx/A6D4F2754F99ADE9A2BD35CA2F2668620D5799A7B7342876556E8C34F6B66CA3) |
-| D | Panggil kontrak Native yang tiada dalam senarai dibenarkan | Berbalik, resit 8 → 8 | [`55F936A6…`](https://explore.qore.network/tx/55F936A67ACE5226F2EF1BF24CA212C7C994D2D565BC92C6D047CB6CA6B0E635) |
-| E | Bacaan ditandatangani dengan kunci akaun lain | `BadSignature`, resit 25 → 25 | [`5B7A5856…`](https://explore.qore.network/tx/5B7A5856013C83DDAD15258DC6C87FFBA9B185A2EA8AB6D927A2B18ACB41900D) |
-| E2 | Bacaan kedua untuk hari yang sama | `AlreadyAttested`, resit 8 → 8 | [`C4589E9A…`](https://explore.qore.network/tx/C4589E9AB637B431AD13FB2CF3E4E90F6C3F1520F4845A4709C11EE6EDFC47D3) |
-| F | Bacaan melebihi kapasiti sistem | `WhOutOfRange(40001, 40000)`, resit 25 → 25 | [`CD9DDAE7…`](https://explore.qore.network/tx/CD9DDAE7155E6692C84E9038A8CB2D6DD196FEA3C394F79049814EFEBBFA9C34) |
-| G | Pindah ke akaun tanpa kunci ML-DSA-87 | `NotQuantumReady`, resit 8 → 8 | [`E405CBAB…`](https://explore.qore.network/tx/E405CBAB79FAC6335F5982E1396B65249AEC93BCF56484A0540D91B83C9A8F34) |
-| H, langkah 1 | `attest` dari lorong Native, tanpa EVM window | Bacaan dicetak: 344,115 → 393,197 Wh | [`FC13A895…`](https://explore.qore.network/tx/FC13A89597E46C3128D351B25C351461D2EC8B30A2D053017DFC6D7175AB2A3E) |
-| H, langkah 2 | `retire` dari lorong Native, tanpa EVM window | Dibakar, resit 13 → 14 | [`8E15D319…`](https://explore.qore.network/tx/8E15D319B2971FC5102C027BA8E3C8A8AAF1FDD72AD8E2172CEE2303B453B40A) |
+| A | Bersarakan 500 Wh melalui lorong EVM | Dibakar, resit 7 → 8 | [`5654336F…`](https://explore.qore.network/tx/5654336FDCC86E817D25DE3391FE76FFDAAC8CE92785C785E0AA276369E8A618?network=testnet) |
+| B | Tulis resit Native, kemudian berbalik di sisi EVM | Berbalik, resit 8 → 8 | [`9837A24B…`](https://explore.qore.network/tx/9837A24B4D575651DB50875540C94CC58A3F1D7C6734B05F0A82846D3F260CF8?network=testnet) |
+| C | Kontrak Native menolak mesej | Berbalik, resit 8 → 8 | [`A6D4F275…`](https://explore.qore.network/tx/A6D4F2754F99ADE9A2BD35CA2F2668620D5799A7B7342876556E8C34F6B66CA3?network=testnet) |
+| D | Panggil kontrak Native yang tiada dalam senarai dibenarkan | Berbalik, resit 8 → 8 | [`55F936A6…`](https://explore.qore.network/tx/55F936A67ACE5226F2EF1BF24CA212C7C994D2D565BC92C6D047CB6CA6B0E635?network=testnet) |
+| E | Bacaan ditandatangani dengan kunci akaun lain | `BadSignature`, resit 25 → 25 | [`5B7A5856…`](https://explore.qore.network/tx/5B7A5856013C83DDAD15258DC6C87FFBA9B185A2EA8AB6D927A2B18ACB41900D?network=testnet) |
+| E2 | Bacaan kedua untuk hari yang sama | `AlreadyAttested`, resit 8 → 8 | [`C4589E9A…`](https://explore.qore.network/tx/C4589E9AB637B431AD13FB2CF3E4E90F6C3F1520F4845A4709C11EE6EDFC47D3?network=testnet) |
+| F | Bacaan melebihi kapasiti sistem | `WhOutOfRange(40001, 40000)`, resit 25 → 25 | [`CD9DDAE7…`](https://explore.qore.network/tx/CD9DDAE7155E6692C84E9038A8CB2D6DD196FEA3C394F79049814EFEBBFA9C34?network=testnet) |
+| G | Pindah ke akaun tanpa kunci ML-DSA-87 | `NotQuantumReady`, resit 8 → 8 | [`E405CBAB…`](https://explore.qore.network/tx/E405CBAB79FAC6335F5982E1396B65249AEC93BCF56484A0540D91B83C9A8F34?network=testnet) |
+| H, langkah 1 | `attest` dari lorong Native, tanpa EVM window | Bacaan dicetak: 344,115 → 393,197 Wh | [`FC13A895…`](https://explore.qore.network/tx/FC13A89597E46C3128D351B25C351461D2EC8B30A2D053017DFC6D7175AB2A3E?network=testnet) |
+| H, langkah 2 | `retire` dari lorong Native, tanpa EVM window | Dibakar, resit 13 → 14 | [`8E15D319…`](https://explore.qore.network/tx/8E15D319B2971FC5102C027BA8E3C8A8AAF1FDD72AD8E2172CEE2303B453B40A?network=testnet) |
 | I, langkah 1 | `retire` ditandatangani dengan kunci secp256k1 sahaja, tanpa EVM window | Ditolak sebelum sampai ke blok: nonce 6 → 6, persaraan 21 → 21 | tiada: rantai tidak menerimanya |
-| I, langkah 2 | `retire` yang sama dari lorong Native | Dibakar, resit 30 → 31 | [`97A5C807…`](https://explore.qore.network/tx/97A5C80786442EC1C3866D0A890FE0E21915DB22B227F675A92F9873AE4CEA38) |
-| J | Satu transaksi Native: `MsgSend` yuran 0.1 QOR kepada pendaftar, kemudian `retire` | Yuran dibayar, pendaftar 6.0 → 6.1 QOR; dibakar, resit 32 → 33 | [`C1503B00…`](https://explore.qore.network/tx/C1503B00FEB65516D85DBC8832F32A3FD99625F807D4CEBB9A2B1BF0FB4B2527) |
-| J2 | Dua mesej yang sama, `retire` meminta 1 Wh lebih daripada pegangan pembeli | Gagal (kod 14): yuran turut kembali, pendaftar 6.1 → 6.1 QOR, resit 33 → 33 | [`3E2F2D8D…`](https://explore.qore.network/tx/3E2F2D8D3E0386F2162D0AE1EC49FBABDEFEDEE29202D480D70FC5557BF7E3AD) |
-| Retire now, laman | Satu tekanan di laman awam | Resit 27 → 28, persaraan 18 → 19 | [`922C6AF2…`](https://explore.qore.network/tx/922C6AF21D20019EB82E332396DA3EC9E696B3BFFF0B6011BA2BFE0415D3F946) |
-| Write-then-revert, laman | Kes B sebagai transaksi Native | Gagal (kod 14), resit 28 → 28 | [`4F9B5F8D…`](https://explore.qore.network/tx/4F9B5F8D45472307558019A22A72DCF2BEB79B3599E572E8BAE6EA8D11396703) |
-| Native refuses, laman | Kes C sebagai transaksi Native | Gagal (kod 14), resit 28 → 28 | [`7D69CA4F…`](https://explore.qore.network/tx/7D69CA4FCB6A3D21639E8A703E050D76E39E29348D7A7D151CCDD73F164FF89A) |
-| Not allowlisted, laman | Kes D sebagai transaksi Native | Gagal (kod 14), resit 28 → 28 | [`C003B67F…`](https://explore.qore.network/tx/C003B67FFB655EB48A19965F0B7FD6E3A8C49A3C63FB2B2C85FCC0308DC4E07B) |
+| I, langkah 2 | `retire` yang sama dari lorong Native | Dibakar, resit 30 → 31 | [`97A5C807…`](https://explore.qore.network/tx/97A5C80786442EC1C3866D0A890FE0E21915DB22B227F675A92F9873AE4CEA38?network=testnet) |
+| J | Satu transaksi Native: `MsgSend` yuran 0.1 QOR kepada pendaftar, kemudian `retire` | Yuran dibayar, pendaftar 6.0 → 6.1 QOR; dibakar, resit 32 → 33 | [`C1503B00…`](https://explore.qore.network/tx/C1503B00FEB65516D85DBC8832F32A3FD99625F807D4CEBB9A2B1BF0FB4B2527?network=testnet) |
+| J2 | Dua mesej yang sama, `retire` meminta 1 Wh lebih daripada pegangan pembeli | Gagal (kod 14): yuran turut kembali, pendaftar 6.1 → 6.1 QOR, resit 33 → 33 | [`3E2F2D8D…`](https://explore.qore.network/tx/3E2F2D8D3E0386F2162D0AE1EC49FBABDEFEDEE29202D480D70FC5557BF7E3AD?network=testnet) |
+| Retire now, laman | Satu tekanan di laman awam | Resit 27 → 28, persaraan 18 → 19 | [`922C6AF2…`](https://explore.qore.network/tx/922C6AF21D20019EB82E332396DA3EC9E696B3BFFF0B6011BA2BFE0415D3F946?network=testnet) |
+| Write-then-revert, laman | Kes B sebagai transaksi Native | Gagal (kod 14), resit 28 → 28 | [`4F9B5F8D…`](https://explore.qore.network/tx/4F9B5F8D45472307558019A22A72DCF2BEB79B3599E572E8BAE6EA8D11396703?network=testnet) |
+| Native refuses, laman | Kes C sebagai transaksi Native | Gagal (kod 14), resit 28 → 28 | [`7D69CA4F…`](https://explore.qore.network/tx/7D69CA4FCB6A3D21639E8A703E050D76E39E29348D7A7D151CCDD73F164FF89A?network=testnet) |
+| Not allowlisted, laman | Kes D sebagai transaksi Native | Gagal (kod 14), resit 28 → 28 | [`C003B67F…`](https://explore.qore.network/tx/C003B67FFB655EB48A19965F0B7FD6E3A8C49A3C63FB2B2C85FCC0308DC4E07B?network=testnet) |
 
 Kes A hingga G melalui lorong EVM. Untuk kes itu, penjelajah menunjukkan transaksi yang membawa panggilan EVM, dan
 sebab berbalik ada dalam resit EVM, yang `pnpm verify` baca. Butang di laman ialah transaksi Native, jadi penjelajah
@@ -118,9 +118,9 @@ network: this direction was not run for this page."
 ([dokumen](https://docs.qorechain.io/developer-guide/cross-vm-reference#native-to-evm)). Saya menjalankannya. Satu
 transaksi Native, ditandatangani dengan secp256k1 dan ML-DSA-87, memanggil `Mentari.retire` tanpa EVM window terbuka.
 Kontrak membakar sijil dan jambatan menulis resit di lejar Native, dalam transaksi yang sama: kes H,
-[`8E15D319…`](https://explore.qore.network/tx/8E15D319B2971FC5102C027BA8E3C8A8AAF1FDD72AD8E2172CEE2303B453B40A).
+[`8E15D319…`](https://explore.qore.network/tx/8E15D319B2971FC5102C027BA8E3C8A8AAF1FDD72AD8E2172CEE2303B453B40A?network=testnet).
 Setiap "Retire now" di laman kini melalui jalan ini, contohnya
-[`922C6AF2…`](https://explore.qore.network/tx/922C6AF21D20019EB82E332396DA3EC9E696B3BFFF0B6011BA2BFE0415D3F946).
+[`922C6AF2…`](https://explore.qore.network/tx/922C6AF21D20019EB82E332396DA3EC9E696B3BFFF0B6011BA2BFE0415D3F946?network=testnet).
 Butiran dan apa yang tidak saya uji: [`docs/findings.md`](docs/findings.md) (dalam bahasa Inggeris).
 
 ## Apa yang baharu, berbanding contoh bengkel
@@ -232,8 +232,8 @@ terima daripada kontrak; id resit setiap persaraan unik dan menaik; tiada baki p
 Jadi komen kontrak "not from `msg.sender`" benar untuk pencetakan dan pendaftaran, bukan untuk dua fungsi itu. Rantai
 menutup jurang itu: dalam kes I, `retire` bertandatangan kunci klasik pembeli sahaja ditolak ("has no open EVM
 authorisation window"), nonce 6 sebelum dan selepas. `retire` yang sama dari lorong Native kemudian diterima
-([`97A5C807…CEA38`](https://explore.qore.network/tx/97A5C80786442EC1C3866D0A890FE0E21915DB22B227F675A92F9873AE4CEA38)).
-Penjelajah, selepas ditukar ke Testnet, melabelnya begini:
+([`97A5C807…CEA38`](https://explore.qore.network/tx/97A5C80786442EC1C3866D0A890FE0E21915DB22B227F675A92F9873AE4CEA38?network=testnet)).
+Penjelajah, pada Testnet, melabelnya begini:
 
 <p align="center"><img src="docs/images/explorer-quantum-safe.png" width="640" alt="Penjelajah QoreChain: MsgCrossVMCall ke kontrak EVM, keselamatan tandatangan quantum-safe dan verified on-chain, ML-DSA-87"></p>
 
@@ -311,12 +311,12 @@ Nama pemilik dan alamat bumbung rumah ialah data peribadi, jadi Mentari menyimpa
 ([keputusan 0046](docs/decisions/0046-sealed-site-details.md)):
 
 1. Pendaftar menerbitkan kunci ML-KEM-1024 dalam daftar kunci KEM QoreChain dengan satu `MsgRegisterKEMKey`
-   bertandatangan hibrid ([`D9D48440…`](https://explore.qore.network/tx/D9D48440058A7D243E780E1EB739F2A6EA534A611C0227925657AA173A35DBB4)).
+   bertandatangan hibrid ([`D9D48440…`](https://explore.qore.network/tx/D9D48440058A7D243E780E1EB739F2A6EA534A611C0227925657AA173A35DBB4?network=testnet)).
 2. `pnpm seal` membaca semula kunci itu dari rantaian dan memeterai pemilik dan alamat setiap sistem kepadanya dengan
    `@qorechain/qoreseal`. Sampulnya ada dalam [`evidence/seal/`](evidence/seal/); butirannya sendiri tidak pernah masuk
    git. Setiap sampul terikat pada rantaian ini, kontrak ini dan tapaknya, jadi ia tidak boleh dijadikan sampul tapak lain.
 3. Satu transaksi Native bertandatangan hibrid daripada pendaftar menyauhnya: memonya ialah SHA-256 senarai sampul
-   ([`578D3B2B…`](https://explore.qore.network/tx/578D3B2BB944A5587856B9124AE6221B994366D98B147B7E9B7E42E870E471D9), blok 11146885).
+   ([`578D3B2B…`](https://explore.qore.network/tx/578D3B2BB944A5587856B9124AE6221B994366D98B147B7E9B7E42E870E471D9?network=testnet), blok 11146885).
 
 Di [Verify](https://mentari.sasateguh.com/verify#sealed) pelayar anda membaca kunci pendaftar dan sauh dari rantaian,
 mencincang setiap sampul dan menyemak ia dialamatkan kepada kunci itu. "Buka sampul contoh" menyahsulit contoh yang
@@ -349,14 +349,20 @@ Versi penuh dengan sumber (dalam bahasa Inggeris): [`docs/threat-model.md`](docs
 - **Testnet sahaja.** Ini demo di testnet Diana, bukan skim sijil yang diiktiraf, dan sijilnya tiada nilai.
 - **Pihak Native merekod, bukan menguatkuasa.** `qday-receipts` ialah buku resit kongsi dari bengkel. Sesiapa boleh
   menulis kepadanya; resit Mentari ialah yang pengirimnya kontrak Mentari.
-- **Laluan dompet berjalan di testnet dengan dompet tiruan, bukan sambungan sebenar.** "Bersarakan dari dompet anda
-  sendiri" menyerahkan satu `MsgCrossVMCall` ke `Mentari.retire` kepada QoreX; QoreX menandatanganinya dengan tandatangan
-  hibrid ML-DSA-87 dan menghantarnya di lorong Native. `pnpm wallet-run` melakukannya pada 24 November 2026 dengan profil
-  `current` dompet tiruan QoreX (persaraan 25, [`evidence/wallet-native.json`](evidence/wallet-native.json)). Saya belum
-  mencubanya dengan sambungan QoreX. QoreX menyimpan akaun Native dan akaun EVM yang berasingan, dan laluan ini
-  menggunakan akaun Native ([ADR 0042](docs/decisions/0042-wallet-retires-through-the-native-lane.md)). "Retire now"
-  tidak memerlukan dompet.
-- **Tiada audit.** Kontrak ada ujian, fuzz dan invarian, bukan audit profesional.
+- **Laluan dompet berjalan sekali dengan sambungan QoreX sebenar, melalui skrip, bukan tangan manusia.** "Bersarakan
+  dari dompet anda sendiri" menyerahkan satu `MsgCrossVMCall` ke `Mentari.retire` kepada QoreX; QoreX menandatanganinya
+  dengan tandatangan hibrid ML-DSA-87 dan menghantarnya di lorong Native. Pada 2 Disember 2026 sambungan QoreX 0.4.6 dari
+  Chrome Web Store, dalam Playwright Chromium dengan dompet ujian baharu, bersambung di laman awam, mendaftar kunci
+  ML-DSA-87 sendiri, dan menandatangani retire itu:
+  [`39F0487E…A533`](https://explore.qore.network/tx/39F0487E0B4258173A94014E49A4DF5A0F8FEAAB0E44C670733C4997A26EA533?network=testnet),
+  blok 11,147,525, code 0, `PQCHybridSignature`; persaraan 37 → 38 dan resit 122 → 123
+  ([Verify n=38](https://mentari.sasateguh.com/verify?n=38), [`evidence/qorex-real.json`](evidence/qorex-real.json)).
+  Suis testnet QoreX tersembunyi: ketik label versinya 7 kali, kemudian "Switch to testnet (diana)". Larian awal memakai
+  dompet tiruan (`pnpm wallet-run`, [`evidence/wallet-native.json`](evidence/wallet-native.json)). QoreX menyimpan akaun
+  Native dan akaun EVM yang berasingan, dan laluan ini menggunakan akaun Native
+  ([ADR 0042](docs/decisions/0042-wallet-retires-through-the-native-lane.md)). "Retire now" tidak memerlukan dompet.
+- **Tiada audit profesional.** Kontrak ada ujian, fuzz dan invarian, dan audit QCAI dijawab satu demi satu dalam
+  [`docs/AUDIT.md`](docs/AUDIT.md); tiada firma manusia mengauditnya.
 
 ## Pendedahan AI
 

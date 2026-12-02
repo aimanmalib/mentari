@@ -57,7 +57,11 @@ describe("Native lane finding on How it works", () => {
     const html = render(<NativeFinding />);
     const hrefs = [...html.matchAll(/href="(https:\/\/explore\.qore\.network\/tx\/[^"]+)"/g)].map((m) => m[1]);
     expect(hrefs).toHaveLength(2);
-    for (const href of hrefs) expect(href!.split("/tx/")[1]).toMatch(COSMOS_HASH);
+    for (const href of hrefs) {
+      const [hash, query] = href!.split("/tx/")[1]!.split("?");
+      expect(hash).toMatch(COSMOS_HASH);
+      expect(query).toBe("network=testnet");
+    }
     expect(html).not.toContain("tx/0x");
   });
 

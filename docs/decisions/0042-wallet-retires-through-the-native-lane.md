@@ -41,8 +41,15 @@ Two facts from the wallet mock, which follows QoreX's behaviour:
 - On 24 November 2026 `pnpm wallet-run` sent the key step (`77629494…`, with the mock's key registration just before
   it), got 500 Wh from the live site (`142E4C32…`) and retired them (`741D7DFC…`, retirement 25, Native receipt 34).
   Both wallet transactions carry the `PQCHybridSignature` extension.
-- I have not run it with the real QoreX extension. The signer was the wallet mock, whose `current` profile is
-  published as what QoreX does today.
+- At first I had not run it with the real QoreX extension; the signer was the wallet mock, whose `current` profile is
+  published as what QoreX does today. On 2 December 2026 it ran with the real extension: QoreX 0.4.6 from the Chrome
+  Web Store, loaded in Playwright Chromium with a new test wallet `qor10ws822lk0lqvnp4w9uzauhsvdvaks3t33nr9wr`, on
+  testnet (tap the version label 7 times, then "Switch to testnet (diana)"). QoreX registered its ML-DSA-87 key itself
+  before its first send (`5D759164…570F`, block 11,146,634); the site granted 500 Wh (`DA3E9F3F…4544`); QoreX showed
+  "requests a signature: MsgCrossVMCall" and signed the retire `39F0487E0B4258173A94014E49A4DF5A0F8FEAAB0E44C670733C4997A26EA533`
+  (block 11,147,525, code 0, `PQCHybridSignature`, 4,627-byte ML-DSA-87 signature, `pqc_hybrid_verify` verified).
+  Retirements 37 → 38, receipts 122 → 123, and Verify n=38 says both ledgers agree. Record:
+  [`evidence/qorex-real.json`](../../evidence/qorex-real.json). Explorer links need `?network=testnet`.
 - A judge's wallet needs testnet QOR for the fees: about 0.12 QOR for the key step (the registration and the send,
   400,000 gas each at 0.15 uqor per gas) and about 0.2 QOR for the retire.
 

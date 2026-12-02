@@ -1,0 +1,82 @@
+{
+  "wallet": {
+    "name": "QoreX",
+    "version": "0.4.6",
+    "source": "Chrome Web Store id cflpnggbnnifibblifgbeobogdpfjpcg (link on qorechain.io/qorex), CRX loaded unpacked in Playwright Chromium",
+    "account_native": "qor10ws822lk0lqvnp4w9uzauhsvdvaks3t33nr9wr",
+    "account_evm_form": "0x7ba0752bf67fc0c986ae2f05de5e0c6b3b684571",
+    "account_note": "a fresh test wallet made for this run, not the owner's wallet",
+    "network": "qorechain-diana (testnet); switched in QoreX by tapping the version label 7 times (developer mode), then 'Switch to testnet (diana)'"
+  },
+  "setup_txs": [
+    {
+      "what": "testnet QOR from the funding account",
+      "tx": "6FC7A5E10699CCA00324D207F91B1B9692CAF3240C4CD67A3AED66B022F3F23B",
+      "explorer": "https://explore.qore.network/tx/6FC7A5E10699CCA00324D207F91B1B9692CAF3240C4CD67A3AED66B022F3F23B?network=testnet"
+    },
+    {
+      "what": "ML-DSA-87 key registration, sent by QoreX itself before its first send",
+      "tx": "5D759164A52A79FFCBA2B229EE57D5717E649C33C05B7E4DAB3A9C8CA166570F",
+      "height": 11146634,
+      "explorer": "https://explore.qore.network/tx/5D759164A52A79FFCBA2B229EE57D5717E649C33C05B7E4DAB3A9C8CA166570F?network=testnet"
+    },
+    {
+      "what": "1 QOR send from QoreX (hybrid)",
+      "tx": "64BD18E48C99B1991A01A6625505055960614C8620BC3D86DD46ECA8CE5B526A",
+      "height": 11146637,
+      "explorer": "https://explore.qore.network/tx/64BD18E48C99B1991A01A6625505055960614C8620BC3D86DD46ECA8CE5B526A?network=testnet"
+    }
+  ],
+  "recorded_at": "2026-12-02",
+  "method": "Playwright recordVideo 1920x1080 under Xvfb; each QoreX approval popup is a separate page recording spliced in order",
+  "app": "https://mentari.sasateguh.com/try",
+  "steps": [
+    "Retire from your own wallet -> Connect QoreX -> QoreX popup -> Connect; panel shows 'Quantum ready: Yes'",
+    "Get 500 Wh: the demo account sends the certificates (no wallet step)",
+    "Retire 500 Wh -> QoreX popup 'requests a signature: /qorechain.crossvm.v1.MsgCrossVMCall', target 0xf5cb2c6048a7ce8c5a7accc66eb8efc33942a448, fee 0.279524 QOR -> Approve",
+    "Page: 'Retired from your wallet through the Native lane \u2026 Retirement 38. QoreX read the transaction back: it carries your ML-DSA-87 signature.'",
+    "/verify?n=38: 'Both ledgers agree', 4 of 4 checks passed"
+  ],
+  "grant_tx": {
+    "hash": "DA3E9F3F1D8B8C11B2FE95B8161D71C747F2BAA2A6551138D546CA9D02294544",
+    "height": 11147378,
+    "explorer": "https://explore.qore.network/tx/DA3E9F3F1D8B8C11B2FE95B8161D71C747F2BAA2A6551138D546CA9D02294544?network=testnet"
+  },
+  "tx": {
+    "hash": "39F0487E0B4258173A94014E49A4DF5A0F8FEAAB0E44C670733C4997A26EA533",
+    "height": 11147525,
+    "time": "2026-12-02T12:53:49Z",
+    "code": 0,
+    "signer": "qor10ws822lk0lqvnp4w9uzauhsvdvaks3t33nr9wr",
+    "message": "/qorechain.crossvm.v1.MsgCrossVMCall",
+    "extension": "/qorechain.pqc.v1.PQCHybridSignature",
+    "pqc_signature_bytes": 4627,
+    "events": {
+      "pqc_hybrid_verify": "verified",
+      "crossvm_response": "executed x2"
+    },
+    "explorer": "https://explore.qore.network/tx/39F0487E0B4258173A94014E49A4DF5A0F8FEAAB0E44C670733C4997A26EA533?network=testnet"
+  },
+  "ledgers": {
+    "before": {
+      "time": "12:53:02Z",
+      "evm_retirementsCount": 37,
+      "native_receipts": 122
+    },
+    "after": {
+      "time": "12:54:00Z",
+      "evm_retirementsCount": 38,
+      "native_receipts": 123
+    },
+    "retirement_38": {
+      "holder": "0x7ba0752bf67fc0c986ae2f05de5e0c6b3b684571",
+      "wh": 500,
+      "receipt": 123
+    },
+    "receipt_123": {
+      "note": "MTR1 n=38 wh=500 by=0x7ba0752bf67fc0c986ae2f05de5e0c6b3b684571 m=from QoreX",
+      "height": 11147525
+    },
+    "verify": "https://mentari.sasateguh.com/verify?n=38"
+  }
+}

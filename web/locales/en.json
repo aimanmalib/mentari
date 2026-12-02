@@ -193,7 +193,7 @@
     "openAddress": "Open {address} in the explorer",
     "openTx": "Open transaction {hash} in the explorer",
     "openBlock": "Open block {height} in the explorer",
-    "explorerNote": "The explorer opens on mainnet. Click Testnet once at the top of its page and the record shows.",
+    "explorerNote": "Links open the QoreChain explorer on Testnet. If a page says the transaction was not found, check that Testnet is selected at the top.",
     "match": "Match",
     "mismatch": "No match",
     "receipt": "Receipt #{id}",

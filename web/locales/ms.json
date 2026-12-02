@@ -193,7 +193,7 @@
     "openAddress": "Buka {address} dalam penjelajah",
     "openTx": "Buka transaksi {hash} dalam penjelajah",
     "openBlock": "Buka blok {height} dalam penjelajah",
-    "explorerNote": "Penjelajah dibuka pada mainnet. Klik Testnet sekali di bahagian atas halamannya dan rekod itu akan dipaparkan.",
+    "explorerNote": "Pautan membuka penjelajah QoreChain pada Testnet. Jika halaman berkata transaksi tidak ditemui, pastikan Testnet dipilih di bahagian atas.",
     "match": "Sepadan",
     "mismatch": "Tidak sepadan",
     "receipt": "Resit #{id}",

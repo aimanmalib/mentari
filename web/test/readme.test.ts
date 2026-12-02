@@ -20,7 +20,7 @@ const CRITERIA = [
 
 /** Every transaction hash the README links to on the explorer. */
 export function explorerHashes(text: string): string[] {
-  return [...text.matchAll(/https:\/\/explore\.qore\.network\/tx\/([^)\s"'>]+)/g)].map((m) => m[1] ?? "");
+  return [...text.matchAll(/https:\/\/explore\.qore\.network\/tx\/([^)\s"'>?]+)/g)].map((m) => m[1] ?? "");
 }
 
 /** Every Cosmos transaction hash recorded in evidence/testnet.json and evidence/live.json. */
@@ -36,12 +36,21 @@ function recordedCosmosHashes(): Set<string> {
   const seal = json("evidence/seal.json") as { registrar: { registerTx: string | null }; anchor: { tx: string } };
   if (seal.registrar.registerTx) found.add(seal.registrar.registerTx);
   found.add(seal.anchor.tx);
+  // The real QoreX run (ADR 0042): its retire, its grant and its setup transactions.
+  const qorex = json("evidence/qorex-real.json") as { tx: { hash: string }; grant_tx: { hash: string }; setup_txs: { tx: string }[] };
+  for (const h of [qorex.tx.hash, qorex.grant_tx.hash, ...qorex.setup_txs.map((s) => s.tx)]) found.add(h);
   return found;
 }
 
 describe.each(["README.md", "README.ms.md"])("%s", (file) => {
   const text = read(file);
   const hashes = explorerHashes(text);
+
+  it("opens every explorer link on Testnet, since the explorer starts on Mainnet otherwise", () => {
+    const links = [...text.matchAll(/https:\/\/explore\.qore\.network\/[^)\s"'>]+/g)].map((m) => m[0]);
+    expect(links.length).toBeGreaterThanOrEqual(10);
+    for (const l of links) expect(l, `${file}: ${l}`).toMatch(/\?network=testnet$/);
+  });
 
   it("links only Cosmos hashes (upper case, no 0x) that evidence/ records", () => {
     expect(hashes.length).toBeGreaterThanOrEqual(10);

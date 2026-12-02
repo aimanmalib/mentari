@@ -51,9 +51,9 @@ describe("locale files", () => {
     for (const key of used) expect(en, key).toHaveProperty([key]);
   });
 
-  it("tell the reader to click Testnet once on the explorer, in both languages", () => {
-    expect(en["records.explorerNote"]).toContain("Click Testnet once");
-    expect(ms["records.explorerNote"]).toContain("Klik Testnet sekali");
+  it("say the links open the explorer on Testnet, in both languages", () => {
+    expect(en["records.explorerNote"]).toContain("on Testnet");
+    expect(ms["records.explorerNote"]).toContain("pada Testnet");
   });
 });
 

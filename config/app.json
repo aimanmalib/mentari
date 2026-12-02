@@ -129,11 +129,11 @@
     "demoApi": "/api/demo",
     "readingsApi": "/api/readings",
     "explorer": {
-      "tx": "https://explore.qore.network/tx/{hash}",
+      "tx": "https://explore.qore.network/tx/{hash}?network=testnet",
       "evmTx": "/go/tx/{hash}",
       "receiptTx": "/go/receipt/{id}",
-      "block": "https://explore.qore.network/block/{height}",
-      "address": "https://explore.qore.network/address/{address}"
+      "block": "https://explore.qore.network/block/{height}?network=testnet",
+      "address": "https://explore.qore.network/address/{address}?network=testnet"
     },
     "nativeFinding": {
       "docsUrl": "https://docs.qorechain.io/developer-guide/cross-vm-reference#native-to-evm",

@@ -41,7 +41,7 @@ Judge it in 3 minutes, with no wallet and no keys.
    balance and both ledgers move together; its twin asks for 1 Wh too many, the contract refuses it
    (`InsufficientBalance`) and the payment is undone ([decision 0051](docs/decisions/0051-pay-and-retire-live.md)).
    Lower on the page, press "Try to steal it" and "Forge a reading" ([try to steal it](#try-to-steal-it-yourself)).
-2. **Check.** Open the transaction link the page shows. The explorer starts with Mainnet selected: click Testnet once. A failure
+2. **Check.** Open the transaction link the page shows; it opens the explorer on Testnet (`?network=testnet`). A failure
    press shows "failed (code 14)", and each Native press shows "quantum-safe · verified on-chain · ML-DSA-87". On
    [Verify](https://mentari.sasateguh.com/verify), your browser re-checks the meters' ML-DSA-87 signatures read from the chain.
 3. **Re-run.** In a fresh clone (Node 22, pnpm), run `pnpm install --frozen-lockfile && pnpm demo`. It needs no key: it
@@ -69,28 +69,28 @@ Re-check all of it without keys: `pnpm demo`.
 
 ## Proof on testnet
 
-Every link opens the explorer with Mainnet selected. Click Testnet once, and the transaction shows.
+Every link opens the explorer on Testnet (`?network=testnet`); without that parameter the explorer starts on Mainnet and says "Transaction not found".
 
 | Case | What it tries | What happened | Transaction |
 | --- | --- | --- | --- |
-| A | Retire 500 Wh through the EVM lane | Burned, and receipts went 7 → 8 | [`5654336F…`](https://explore.qore.network/tx/5654336FDCC86E817D25DE3391FE76FFDAAC8CE92785C785E0AA276369E8A618) |
-| B | Write a Native receipt, then revert on the EVM side | Reverted, receipts 8 → 8 | [`9837A24B…`](https://explore.qore.network/tx/9837A24B4D575651DB50875540C94CC58A3F1D7C6734B05F0A82846D3F260CF8) |
-| C | The Native contract refuses the message | Reverted, receipts 8 → 8 | [`A6D4F275…`](https://explore.qore.network/tx/A6D4F2754F99ADE9A2BD35CA2F2668620D5799A7B7342876556E8C34F6B66CA3) |
-| D | Call a Native contract that is not on the allowlist | Reverted, receipts 8 → 8 | [`55F936A6…`](https://explore.qore.network/tx/55F936A67ACE5226F2EF1BF24CA212C7C994D2D565BC92C6D047CB6CA6B0E635) |
-| E | A reading signed with another account's key | `BadSignature`, receipts 25 → 25 | [`5B7A5856…`](https://explore.qore.network/tx/5B7A5856013C83DDAD15258DC6C87FFBA9B185A2EA8AB6D927A2B18ACB41900D) |
-| E2 | A second reading for the same day | `AlreadyAttested`, receipts 8 → 8 | [`C4589E9A…`](https://explore.qore.network/tx/C4589E9AB637B431AD13FB2CF3E4E90F6C3F1520F4845A4709C11EE6EDFC47D3) |
-| F | A reading over the system's capacity | `WhOutOfRange(40001, 40000)`, receipts 25 → 25 | [`CD9DDAE7…`](https://explore.qore.network/tx/CD9DDAE7155E6692C84E9038A8CB2D6DD196FEA3C394F79049814EFEBBFA9C34) |
-| G | Transfer to an account without an ML-DSA-87 key | `NotQuantumReady`, receipts 8 → 8 | [`E405CBAB…`](https://explore.qore.network/tx/E405CBAB79FAC6335F5982E1396B65249AEC93BCF56484A0540D91B83C9A8F34) |
-| H, step 1 | `attest` from the Native lane, no EVM window | Reading minted: 344,115 → 393,197 Wh | [`FC13A895…`](https://explore.qore.network/tx/FC13A89597E46C3128D351B25C351461D2EC8B30A2D053017DFC6D7175AB2A3E) |
-| H, step 2 | `retire` from the Native lane, no EVM window | Burned, receipts 13 → 14 | [`8E15D319…`](https://explore.qore.network/tx/8E15D319B2971FC5102C027BA8E3C8A8AAF1FDD72AD8E2172CEE2303B453B40A) |
+| A | Retire 500 Wh through the EVM lane | Burned, and receipts went 7 → 8 | [`5654336F…`](https://explore.qore.network/tx/5654336FDCC86E817D25DE3391FE76FFDAAC8CE92785C785E0AA276369E8A618?network=testnet) |
+| B | Write a Native receipt, then revert on the EVM side | Reverted, receipts 8 → 8 | [`9837A24B…`](https://explore.qore.network/tx/9837A24B4D575651DB50875540C94CC58A3F1D7C6734B05F0A82846D3F260CF8?network=testnet) |
+| C | The Native contract refuses the message | Reverted, receipts 8 → 8 | [`A6D4F275…`](https://explore.qore.network/tx/A6D4F2754F99ADE9A2BD35CA2F2668620D5799A7B7342876556E8C34F6B66CA3?network=testnet) |
+| D | Call a Native contract that is not on the allowlist | Reverted, receipts 8 → 8 | [`55F936A6…`](https://explore.qore.network/tx/55F936A67ACE5226F2EF1BF24CA212C7C994D2D565BC92C6D047CB6CA6B0E635?network=testnet) |
+| E | A reading signed with another account's key | `BadSignature`, receipts 25 → 25 | [`5B7A5856…`](https://explore.qore.network/tx/5B7A5856013C83DDAD15258DC6C87FFBA9B185A2EA8AB6D927A2B18ACB41900D?network=testnet) |
+| E2 | A second reading for the same day | `AlreadyAttested`, receipts 8 → 8 | [`C4589E9A…`](https://explore.qore.network/tx/C4589E9AB637B431AD13FB2CF3E4E90F6C3F1520F4845A4709C11EE6EDFC47D3?network=testnet) |
+| F | A reading over the system's capacity | `WhOutOfRange(40001, 40000)`, receipts 25 → 25 | [`CD9DDAE7…`](https://explore.qore.network/tx/CD9DDAE7155E6692C84E9038A8CB2D6DD196FEA3C394F79049814EFEBBFA9C34?network=testnet) |
+| G | Transfer to an account without an ML-DSA-87 key | `NotQuantumReady`, receipts 8 → 8 | [`E405CBAB…`](https://explore.qore.network/tx/E405CBAB79FAC6335F5982E1396B65249AEC93BCF56484A0540D91B83C9A8F34?network=testnet) |
+| H, step 1 | `attest` from the Native lane, no EVM window | Reading minted: 344,115 → 393,197 Wh | [`FC13A895…`](https://explore.qore.network/tx/FC13A89597E46C3128D351B25C351461D2EC8B30A2D053017DFC6D7175AB2A3E?network=testnet) |
+| H, step 2 | `retire` from the Native lane, no EVM window | Burned, receipts 13 → 14 | [`8E15D319…`](https://explore.qore.network/tx/8E15D319B2971FC5102C027BA8E3C8A8AAF1FDD72AD8E2172CEE2303B453B40A?network=testnet) |
 | I, step 1 | `retire` signed with the secp256k1 key alone, no EVM window | Refused before it reached a block: nonce 6 → 6, retirements 21 → 21 | none: the chain never took it |
-| I, step 2 | The same `retire` from the Native lane | Burned, receipts 30 → 31 | [`97A5C807…`](https://explore.qore.network/tx/97A5C80786442EC1C3866D0A890FE0E21915DB22B227F675A92F9873AE4CEA38) |
-| J | One Native transaction: `MsgSend` of a 0.1 QOR fee to the registrar, then `retire` | Fee paid, registrar 6.0 → 6.1 QOR; burned, receipts 32 → 33 | [`C1503B00…`](https://explore.qore.network/tx/C1503B00FEB65516D85DBC8832F32A3FD99625F807D4CEBB9A2B1BF0FB4B2527) |
-| J2 | The same two messages, the `retire` asks for 1 Wh more than the buyer holds | Failed (code 14): the fee went back too, registrar 6.1 → 6.1 QOR, receipts 33 → 33 | [`3E2F2D8D…`](https://explore.qore.network/tx/3E2F2D8D3E0386F2162D0AE1EC49FBABDEFEDEE29202D480D70FC5557BF7E3AD) |
-| Retire now, site | One press on the public site | Receipts 27 → 28, retirements 18 → 19 | [`922C6AF2…`](https://explore.qore.network/tx/922C6AF21D20019EB82E332396DA3EC9E696B3BFFF0B6011BA2BFE0415D3F946) |
-| Write-then-revert, site | Case B as a Native transaction | Failed (code 14), receipts 28 → 28 | [`4F9B5F8D…`](https://explore.qore.network/tx/4F9B5F8D45472307558019A22A72DCF2BEB79B3599E572E8BAE6EA8D11396703) |
-| Native refuses, site | Case C as a Native transaction | Failed (code 14), receipts 28 → 28 | [`7D69CA4F…`](https://explore.qore.network/tx/7D69CA4FCB6A3D21639E8A703E050D76E39E29348D7A7D151CCDD73F164FF89A) |
-| Not allowlisted, site | Case D as a Native transaction | Failed (code 14), receipts 28 → 28 | [`C003B67F…`](https://explore.qore.network/tx/C003B67FFB655EB48A19965F0B7FD6E3A8C49A3C63FB2B2C85FCC0308DC4E07B) |
+| I, step 2 | The same `retire` from the Native lane | Burned, receipts 30 → 31 | [`97A5C807…`](https://explore.qore.network/tx/97A5C80786442EC1C3866D0A890FE0E21915DB22B227F675A92F9873AE4CEA38?network=testnet) |
+| J | One Native transaction: `MsgSend` of a 0.1 QOR fee to the registrar, then `retire` | Fee paid, registrar 6.0 → 6.1 QOR; burned, receipts 32 → 33 | [`C1503B00…`](https://explore.qore.network/tx/C1503B00FEB65516D85DBC8832F32A3FD99625F807D4CEBB9A2B1BF0FB4B2527?network=testnet) |
+| J2 | The same two messages, the `retire` asks for 1 Wh more than the buyer holds | Failed (code 14): the fee went back too, registrar 6.1 → 6.1 QOR, receipts 33 → 33 | [`3E2F2D8D…`](https://explore.qore.network/tx/3E2F2D8D3E0386F2162D0AE1EC49FBABDEFEDEE29202D480D70FC5557BF7E3AD?network=testnet) |
+| Retire now, site | One press on the public site | Receipts 27 → 28, retirements 18 → 19 | [`922C6AF2…`](https://explore.qore.network/tx/922C6AF21D20019EB82E332396DA3EC9E696B3BFFF0B6011BA2BFE0415D3F946?network=testnet) |
+| Write-then-revert, site | Case B as a Native transaction | Failed (code 14), receipts 28 → 28 | [`4F9B5F8D…`](https://explore.qore.network/tx/4F9B5F8D45472307558019A22A72DCF2BEB79B3599E572E8BAE6EA8D11396703?network=testnet) |
+| Native refuses, site | Case C as a Native transaction | Failed (code 14), receipts 28 → 28 | [`7D69CA4F…`](https://explore.qore.network/tx/7D69CA4FCB6A3D21639E8A703E050D76E39E29348D7A7D151CCDD73F164FF89A?network=testnet) |
+| Not allowlisted, site | Case D as a Native transaction | Failed (code 14), receipts 28 → 28 | [`C003B67F…`](https://explore.qore.network/tx/C003B67FFB655EB48A19965F0B7FD6E3A8C49A3C63FB2B2C85FCC0308DC4E07B?network=testnet) |
 
 Cases A to G went through the EVM lane. For those, the explorer shows the transaction that carried the EVM call, and
 the revert reason is in the EVM receipt, which `pnpm verify` reads. The site's buttons are Native transactions, so the
@@ -115,9 +115,9 @@ live network: this direction was not run for this page."
 ([docs](https://docs.qorechain.io/developer-guide/cross-vm-reference#native-to-evm)). I ran it. One Native transaction,
 signed with secp256k1 plus ML-DSA-87, called `Mentari.retire` with no EVM window open. The contract burned the
 certificates and the bridge wrote the receipt on the Native ledger, in the same transaction: case H,
-[`8E15D319…`](https://explore.qore.network/tx/8E15D319B2971FC5102C027BA8E3C8A8AAF1FDD72AD8E2172CEE2303B453B40A).
+[`8E15D319…`](https://explore.qore.network/tx/8E15D319B2971FC5102C027BA8E3C8A8AAF1FDD72AD8E2172CEE2303B453B40A?network=testnet).
 Every "Retire now" on the site now goes this way, for example
-[`922C6AF2…`](https://explore.qore.network/tx/922C6AF21D20019EB82E332396DA3EC9E696B3BFFF0B6011BA2BFE0415D3F946).
+[`922C6AF2…`](https://explore.qore.network/tx/922C6AF21D20019EB82E332396DA3EC9E696B3BFFF0B6011BA2BFE0415D3F946?network=testnet).
 Details and what I did not test: [`docs/findings.md`](docs/findings.md).
 
 ## What is new here, next to the workshop example
@@ -305,8 +305,8 @@ JSON note, and that the note never passes 140 characters.
 "not from `msg.sender`" is true for minting and registration, not for those two. The chain closes the gap: in case I,
 a `retire` signed with the buyer's classical key alone was refused ("has no open EVM authorisation window"), nonce 6
 before and after. The same `retire` from the Native lane then went through
-([`97A5C807…CEA38`](https://explore.qore.network/tx/97A5C80786442EC1C3866D0A890FE0E21915DB22B227F675A92F9873AE4CEA38)).
-The explorer, switched to Testnet, labels it like this:
+([`97A5C807…CEA38`](https://explore.qore.network/tx/97A5C80786442EC1C3866D0A890FE0E21915DB22B227F675A92F9873AE4CEA38?network=testnet)).
+The explorer, on Testnet, labels it like this:
 
 <p align="center"><img src="docs/images/explorer-quantum-safe.png" width="640" alt="QoreChain explorer: a MsgCrossVMCall into the EVM contract, signature security quantum-safe and verified on-chain, ML-DSA-87"></p>
 
@@ -372,12 +372,12 @@ An owner's name and a home rooftop's address are personal data, so Mentari keeps
 ([decision 0046](docs/decisions/0046-sealed-site-details.md)):
 
 1. The registrar published an ML-KEM-1024 key in QoreChain's KEM key registry with one hybrid-signed
-   `MsgRegisterKEMKey` ([`D9D48440…`](https://explore.qore.network/tx/D9D48440058A7D243E780E1EB739F2A6EA534A611C0227925657AA173A35DBB4)).
+   `MsgRegisterKEMKey` ([`D9D48440…`](https://explore.qore.network/tx/D9D48440058A7D243E780E1EB739F2A6EA534A611C0227925657AA173A35DBB4?network=testnet)).
 2. `pnpm seal` reads that key back from the chain and seals each system's owner and address to it with
    `@qorechain/qoreseal`. The envelopes are in [`evidence/seal/`](evidence/seal/); the details themselves never enter
    git. Each envelope is bound to this chain, this contract and its site, so it cannot be passed off as another site's.
 3. One hybrid-signed Native transaction from the registrar anchors them: its memo is the SHA-256 of the envelope list
-   ([`578D3B2B…`](https://explore.qore.network/tx/578D3B2BB944A5587856B9124AE6221B994366D98B147B7E9B7E42E870E471D9), block 11146885).
+   ([`578D3B2B…`](https://explore.qore.network/tx/578D3B2BB944A5587856B9124AE6221B994366D98B147B7E9B7E42E870E471D9?network=testnet), block 11146885).
 
 On [Verify](https://mentari.sasateguh.com/verify#sealed) your browser reads the registrar's key and the anchor from the
 chain, hashes each envelope and checks it is addressed to that key. "Open the sample envelope" decrypts a sample sealed
@@ -409,13 +409,19 @@ Full version with sources: [`docs/threat-model.md`](docs/threat-model.md).
   have no value.
 - **The Native side records, it does not enforce.** `qday-receipts` is the shared receipt book from the workshop. Anyone
   can write to it; Mentari's receipts are the ones whose sender is the Mentari contract.
-- **The wallet path ran on the testnet with the wallet mock, not the real extension.** "Retire from your own wallet"
-  hands QoreX one `MsgCrossVMCall` into `Mentari.retire`; QoreX signs it with the hybrid ML-DSA-87 signature and sends
-  it on the Native lane. `pnpm wallet-run` did that on 24 November 2026 with the QoreX wallet mock's `current` profile
-  (retirement 25, [`evidence/wallet-native.json`](evidence/wallet-native.json)). I have not run it with the QoreX
-  extension. QoreX keeps separate Native and EVM accounts, and this path uses the Native one
+- **The wallet path ran once with the real QoreX extension, by script, not by a person's hands.** "Retire from your own
+  wallet" hands QoreX one `MsgCrossVMCall` into `Mentari.retire`; QoreX signs it with the hybrid ML-DSA-87 signature and
+  sends it on the Native lane. On 2 December 2026 the QoreX 0.4.6 extension from the Chrome Web Store, in Playwright
+  Chromium with a new test wallet, connected on the public site, registered its ML-DSA-87 key on its own, and signed the
+  retire: [`39F0487E…A533`](https://explore.qore.network/tx/39F0487E0B4258173A94014E49A4DF5A0F8FEAAB0E44C670733C4997A26EA533?network=testnet),
+  block 11,147,525, code 0, `PQCHybridSignature`; retirements 37 → 38 and receipts 122 → 123
+  ([Verify n=38](https://mentari.sasateguh.com/verify?n=38), [`evidence/qorex-real.json`](evidence/qorex-real.json)).
+  QoreX's testnet switch is hidden: tap its version label 7 times, then "Switch to testnet (diana)". Earlier runs used
+  the wallet mock (`pnpm wallet-run`, [`evidence/wallet-native.json`](evidence/wallet-native.json)). QoreX keeps
+  separate Native and EVM accounts, and this path uses the Native one
   ([ADR 0042](docs/decisions/0042-wallet-retires-through-the-native-lane.md)). "Retire now" needs no wallet.
-- **No audit.** The contracts have tests, fuzzing and invariants, not a professional audit.
+- **No professional audit.** The contracts have tests, fuzzing and invariants, and the QCAI audit answered finding by
+  finding in [`docs/AUDIT.md`](docs/AUDIT.md); no human firm audited them.
 
 ## AI disclosure
 

@@ -49,13 +49,17 @@ contract MockPqcSeeded {
         }
     }
 
-    /// The 2,592-byte key for `seed`: word i is keccak256(abi.encode(seed, 32 * i)).
+    /// The 2,592-byte key for `seed`: word i is keccak256(abi.encode(seed, 32 * i)). Written in assembly with one
+    /// scratch buffer, so it stays far under the guard's 50,000 gas even unoptimized (forge coverage).
     function seededKey(uint256 seed) public pure returns (bytes memory k) {
         k = new bytes(2592);
-        for (uint256 i; i < 2592; i += 32) {
-            bytes32 w = keccak256(abi.encode(seed, i));
-            assembly {
-                mstore(add(add(k, 32), i), w)
+        assembly {
+            let scratch := mload(0x40)
+            mstore(scratch, seed)
+            let out := add(k, 32)
+            for { let i := 0 } lt(i, 2592) { i := add(i, 32) } {
+                mstore(add(scratch, 32), i)
+                mstore(add(out, i), keccak256(scratch, 64))
             }
         }
     }

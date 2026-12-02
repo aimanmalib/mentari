@@ -31,6 +31,7 @@
     "gas": 3000000,
     "retireWh": 500,
     "memo": "Try it v2",
-    "validitySeconds": 900
+    "validitySeconds": 900,
+    "stockWh": 30000
   }
 }

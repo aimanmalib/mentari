@@ -7,6 +7,7 @@
  *   pnpm v2 register    register systems A to C, first day config/v2.json firstDay
  *   pnpm v2 attest      attest every finished day since firstDay that v2 has not seen
  *   pnpm v2 prove       transfer to the buyer, retire, over-retire a vintage (Native refusal), over-spend (EVM refusal)
+ *   pnpm v2 stock-demo  give the demo sender config/v2.json demo.stockWh for the Try it buttons
  *   pnpm v2 status
  *
  * Accounts come from MENTARI_ACCOUNTS by the roles in config/app.json. Prints public data only.
@@ -291,6 +292,25 @@ async function cmdProve(): Promise<void> {
   if (!evidence.all_as_expected) process.exitCode = 1;
 }
 
+/** Give the demo sender (account 7) certificates for the v2 buttons: one transfer signed by the producer's key. */
+async function cmdStockDemo(): Promise<void> {
+  const producer = await account("producer");
+  const demo = await account("demo sender");
+  const to = getAddress(demo.evm);
+  const have = Number(await read<bigint>("balanceOf", [to]));
+  if (have >= cfg.demo.stockWh) {
+    console.log(`demo sender already holds ${have} Wh`);
+    return;
+  }
+  const wh = BigInt(cfg.demo.stockWh - have);
+  const deadline = BigInt(Math.floor(Date.now() / 1000) + 900);
+  const message = await read<Hex>("transferMessage", [getAddress(producer.evm), to, wh, deadline]);
+  const sig = signMessage(producer.pqc.secretKey, Buffer.from(message.slice(2), "hex"));
+  const r = await call("transfer", [getAddress(producer.evm), to, wh, deadline, sig], cfg.gas.transfer);
+  console.log(`stock-demo ${wh} Wh to ${to}: ${show(r)} ${r.code ? r.log.slice(0, 300) : ""}`);
+  if (r.code !== 0) throw new Error("transfer failed");
+}
+
 async function cmdStatus(): Promise<void> {
   console.log(`MentariV2 ${cfg.mentariV2 || "(not deployed)"}  registry ${cfg.registry}`);
   if (cfg.mentariV2) {
@@ -306,6 +326,7 @@ const commands: Record<string, () => Promise<void>> = {
   register: cmdRegister,
   attest: cmdAttest,
   prove: cmdProve,
+  "stock-demo": cmdStockDemo,
   status: cmdStatus,
 };
 

@@ -18,6 +18,7 @@
     "bank-fee": "pnpm --filter @mentari/scripts bank-fee",
     "wallet-run": "pnpm --filter @mentari/scripts wallet-run",
     "verify": "pnpm --filter @mentari/scripts verify",
+    "cbom": "bash scripts/cbom.sh",
     "demo": "pnpm install --frozen-lockfile --filter @mentari/scripts... && pnpm verify",
     "dev": "pnpm --filter @mentari/web dev",
     "build": "pnpm --filter @mentari/web build && pnpm --filter @mentari/server build",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
+    "@qorechain/qorescan": "0.1.0",
     "@types/node": "22.20.5",
     "tsx": "4.23.15",
     "typescript": "7.0.2",

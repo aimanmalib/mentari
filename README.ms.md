@@ -5,7 +5,7 @@
 <p align="center"><a href="https://github.com/aimanmalib/mentari/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/mentari/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/aimanmalib/mentari/blob/main/LICENSE"><img src="https://img.shields.io/github/license/aimanmalib/mentari" alt="Lesen: Apache-2.0"></a> <img src="https://img.shields.io/badge/QoreChain-Diana%20testnet-22357e" alt="Testnet QoreChain Diana"> <a href="https://build.qorechain.io/p/mentari"><img src="https://build.qorechain.io/badge/mentari.svg" alt="Built on QoreChain"></a></p>
 
 <p align="center"><b>Sijil solar yang hanya boleh dibersarakan sekali: bakar dan resit awam berlaku bersama, atau tidak langsung.</b> · <i>Solar certificates you can retire only once: burn and public receipt land together, or not at all.</i><br>
-<a href="https://mentari.sasateguh.com"><b>demo langsung</b></a> · <a href="https://youtu.be/ziTuy14lV1g"><b>video demo</b></a> · <a href="#semak-dalam-3-langkah">semak dalam 3 langkah</a> · <a href="#bukti-cross-vm-untuk-semakan-manual">bukti Cross-VM</a> · <a href="#bukti-di-testnet">bukti di testnet</a> · <a href="#lima-kriteria-penjurian">kriteria penjurian</a> · <a href="#jalankan">jalankan</a> · <a href="#had">had</a> · <a href="AI_USAGE.md">penggunaan AI</a> · <a href="docs/deck.pdf">slaid (PDF)</a> · <a href="README.md">English</a><br>
+<a href="https://mentari.sasateguh.com"><b>demo langsung</b></a> · <a href="https://youtu.be/ziTuy14lV1g"><b>▶︎ video demo, 159 s</b></a> · <a href="#laluan-juri-semak-dalam-3-langkah">laluan juri, 3 minit</a> · <a href="#bukti-cross-vm-untuk-semakan-manual">bukti Cross-VM</a> · <a href="#bukti-di-testnet">bukti di testnet</a> · <a href="#lima-kriteria-penjurian">kriteria penjurian</a> · <a href="#jalankan">jalankan</a> · <a href="#had">had</a> · <a href="AI_USAGE.md">penggunaan AI</a> · <a href="docs/deck.pdf">slaid (PDF)</a> · <a href="README.md">English</a><br>
 Dibina di Malaysia oleh <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 <p align="center"><a href="https://youtu.be/ziTuy14lV1g"><img src="docs/images/video-poster.jpg" width="640" alt="Satu bingkai dari video demo: satu transaksi di penjelajah testnet, dan kedua-dua lejar naik satu"></a><br><a href="https://youtu.be/ziTuy14lV1g"><b>Tonton video demo</b></a> di YouTube (bersuara, sari kata Inggeris, kurang tiga minit) · <a href="https://mentari.sasateguh.com/video/mentari.mp4">MP4 saiz penuh di laman demo</a> · <a href="docs/video/mentari-demo.mp4">MP4 lebih kecil dalam repo ini</a></p>
@@ -31,7 +31,9 @@ pertama ialah [`6012d2b`](https://github.com/aimanmalib/mentari/commit/6012d2b) 
 > - Kes A hingga K direkod di testnet bersama transaksinya ([`testnet.json`](evidence/testnet.json)).
 > - 13 tekanan direkod di laman awam, 7 daripadanya "Retire now" berturut-turut, setiap satu menaikkan kedua-dua lejar satu ([`live.json`](evidence/live.json)).
 
-## Semak dalam 3 langkah
+<a id="semak-dalam-3-langkah"></a>
+
+## Laluan juri: semak dalam 3 langkah
 
 Nilai dalam 3 minit, tanpa dompet dan tanpa kunci.
 
@@ -105,7 +107,7 @@ panggilan kontrak selepasnya berbalik ([keputusan 0041](docs/decisions/0041-bank
 
 | Kriteria (kata rasmi) | Berat | Di mana menyemaknya |
 | --- | --- | --- |
-| Works as described | 25 % | [Try it](https://mentari.sasateguh.com/try) di laman hidup; [`pnpm demo`](#semak-dalam-3-langkah) dan [`verify.json`](evidence/verify.json) (123 daripada 123); tekanan dalam [`live.json`](evidence/live.json); [jadual bukti](#bukti-di-testnet) |
+| Works as described | 25 % | [Try it](https://mentari.sasateguh.com/try) di laman hidup; [`pnpm demo`](#laluan-juri-semak-dalam-3-langkah) dan [`verify.json`](evidence/verify.json) (123 daripada 123); tekanan dalam [`live.json`](evidence/live.json); [jadual bukti](#bukti-di-testnet) |
 | QoreChain tech usage, verified in the repo and on chain | 25 % | [Kit dan ciri rangkaian](README.md#kits-and-network-features) (dalam bahasa Inggeris): jambatan, `pqcVerify`, `pqcKeyStatus`, `MsgCrossVMCall`, `@qorechain/sdk`, QoreX; pindahan bank dan panggilan kontrak dalam satu transaksi (kes J); alamat qor1 dalam [jadual trek](#keperluan-trek-cross-vm-dan-di-mana-ia-dipenuhi) |
 | Post-quantum correctness and security | 20 % | [Mentari v2](#mentari-v2-tandatangan-ml-dsa-87-pemegang-ialah-kuasanya): persaraan memerlukan tandatangan ML-DSA-87 pemegang, bukan `msg.sender`, hidup di [Try it](https://mentari.sasateguh.com/try#pq-retire); [Cuba curi sendiri](#cuba-curi-sendiri): tekan secara langsung, rantaian menolak kunci klasik dan kontrak menolak tandatangan ML-DSA-87 yang sah daripada kunci yang salah; [Apa ditandatangani, dan di mana](#pasca-kuantum-apa-ditandatangani-dan-di-mana); kes I dan [K](#kes-k-lima-tindakan-dengan-kunci-klasik-sahaja); [Verify](https://mentari.sasateguh.com/verify) menyemak semula ML-DSA-87 dalam pelayar anda; [`docs/threat-model.md`](docs/threat-model.md); [`docs/AUDIT.md`](docs/AUDIT.md): dua larian audit QCAI atas sumber yang sama (skor 82 dan 78), setiap dapatan dijawab dengan kod dan ujiannya, dan setiap semakan `pqcVerify`/`pqcKeyStatus` |
 | Originality | 15 % | [Apa yang baharu](#apa-yang-baharu-berbanding-contoh-bengkel), berbanding contoh bengkel; [Apa yang saya temui](#apa-yang-saya-temui-akaun-native-boleh-menjalankan-kontrak-evm); [`docs/findings.md`](docs/findings.md); [`docs/rec-fields.md`](docs/rec-fields.md) |

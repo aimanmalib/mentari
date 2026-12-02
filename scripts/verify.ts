@@ -12,6 +12,7 @@
  * and looks up each of the five attempts, which must be in no block.
  * When evidence/live.json exists it also reads back every transaction the public Try it
  * page sent in that record. When evidence/seal.json exists it checks the sealed site details (decision 0046).
+ * Last, every Mentari account in config/app.json `evmWindows` must have no live EVM window today (decision 0050).
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -27,6 +28,7 @@ import { writeEvidence } from "./src/evidence.js";
 import { mentariReader } from "./src/mentari-reader.js";
 import { publicClient } from "./src/rpc.js";
 import { sealChecks, sealReader, type SealRecord } from "./src/seal-verify.js";
+import { windowChecks, windowReader } from "./src/windows-verify.js";
 import { formatReport, runVerify, summarise, type RecordedCase, type RecordedEntry } from "./src/verify.js";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -37,6 +39,7 @@ async function main(): Promise<void> {
     native: { receiptsBook: string };
     nativeRoute: { revertCodespace: string };
     nativeLane: { denom: string };
+    evmWindows: { accounts: { key: string; address: string }[] };
   };
   const testnet = JSON.parse(readFileSync(join(repoRoot, "evidence", "testnet.json"), "utf8")) as { cases: (RecordedCase | RecordedEntry)[] };
   const pub = publicClient(app.network.evmRpc, app.network.evmChainId);
@@ -68,6 +71,7 @@ async function main(): Promise<void> {
     const { memoPrefix } = (JSON.parse(readFileSync(join(repoRoot, "config", "seal.json"), "utf8")) as { seal: { memoPrefix: string } }).seal;
     checks.push(...(await sealChecks(sealReader(app.network.rest, repoRoot), rec, memoPrefix)));
   }
+  checks.push(...(await windowChecks(windowReader(app.network.rest), app.evmWindows.accounts)));
   console.log(formatReport(checks));
 
   const summary = summarise(checks);

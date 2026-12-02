@@ -59,6 +59,8 @@ export interface SiteConfig {
   locales: string[];
   simulatedMeters: boolean;
   systems: { id: number; label: string }[];
+  /** Every Mentari account, for Verify's "No EVM window is open" panel (config/app.json `evmWindows`, decision 0050). */
+  evmWindows: { key: string; address: string }[];
 }
 
 export const siteConfig: SiteConfig = {
@@ -69,6 +71,7 @@ export const siteConfig: SiteConfig = {
   bridge: app.network.crossVmBridge,
   pqcKeyRegistry: app.network.pqcKeyRegistry,
   pqcVerify: app.network.pqcVerify,
+  evmWindows: app.evmWindows.accounts.map(({ key, address }) => ({ key, address })),
   nativePrefix: app.web.nativeAddressPrefix,
   contract: app.contracts.mentari,
   probe: app.contracts.atomicityProbe,

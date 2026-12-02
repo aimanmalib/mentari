@@ -326,3 +326,22 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+/* "No EVM window is open" (decision 0050): role, address and window state on one line, wrapping on a phone. */
+.windows-list .windows-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.windows-role {
+  font-weight: 600;
+}
+
+.windows-state {
+  flex-basis: 100%;
+  color: var(--muted);
+}

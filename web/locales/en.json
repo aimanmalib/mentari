@@ -270,6 +270,30 @@
       "tamper": "Check a tampered copy",
       "tamperRejected": "One byte of the newest signature changed. Your browser rejects it.",
       "tamperAccepted": "One byte changed and the signature still passed. This check is broken."
+    },
+    "windows": {
+      "title": "No EVM window is open",
+      "lede": "QoreChain refuses an EVM transaction from an account that has registered an ML-DSA-87 key, unless that account holds a live EVM window, and only a post-quantum-signed MsgOpenEVMWindow opens one. Every action Mentari takes after setup goes through the Native lane and opens no window. So someone who finds one of these accounts' secp256k1 keys has nothing to sign an EVM transaction with. Each line is read from the chain now.",
+      "loading": "Reading each account's EVM window from the testnet",
+      "error": "Could not read the EVM windows from the testnet.",
+      "summary": "{closed} of {total} Mentari accounts have no open EVM window",
+      "allClosed": "A classical key alone cannot move certificates from any of them.",
+      "someOpen": "{n} account has an open window. A classical key could use it until it ends.",
+      "listLabel": "Mentari accounts and their EVM windows",
+      "open": "Open until block {block}",
+      "ended": "Closed: the last window ended at block {block}",
+      "never": "Closed: no window was ever opened",
+      "role": {
+        "deployer": "Funder and deployer",
+        "registrar": "Registrar",
+        "meterA": "Meter A",
+        "meterB": "Meter B",
+        "meterC": "Meter C",
+        "producer": "Producer",
+        "buyer": "Buyer",
+        "demoSender": "Demo sender (Retire now)",
+        "classicK": "Case K holder (Steal it)"
+      }
     }
   },
   "tryit": {

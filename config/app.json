@@ -319,5 +319,46 @@
     "memo": "Case K",
     "evmGas": 1500000,
     "waitSeconds": 30
+  },
+  "evmWindows": {
+    "_comment": "Verify's 'No EVM window is open' panel and pnpm verify (decision 0050): every Mentari account, read from the chain's /qorechain/pqc/v1/evm_window/{address}. key names the label in web/locales verify.windows.role.",
+    "accounts": [
+      {
+        "key": "deployer",
+        "address": "qor1nhh5zsnhyag9f06ct6hpe34yk2m8xputtw4t63"
+      },
+      {
+        "key": "registrar",
+        "address": "qor1fhv3ue4j2shru4w6qd409j5eqe60h4auxtqnd9"
+      },
+      {
+        "key": "meterA",
+        "address": "qor1hcflvzwqtt2vpsaysrz2xrpudsd3vgay322tkg"
+      },
+      {
+        "key": "meterB",
+        "address": "qor1pu2hd35r7wl2p3dwcs2r6rcaa9zf96jeekywtl"
+      },
+      {
+        "key": "meterC",
+        "address": "qor1lndd9da90qhya60gjzjt7f972xqphtzyscuw3w"
+      },
+      {
+        "key": "producer",
+        "address": "qor1ff9rna233t4tmjuq4fxcwggngme76l2prglrg3"
+      },
+      {
+        "key": "buyer",
+        "address": "qor14yc6fymv4c9nfyxmu85xfp8wp8m4vlgp5srudw"
+      },
+      {
+        "key": "demoSender",
+        "address": "qor1skd69eq006yju57wykhx0dul82900u4nr4d3f4"
+      },
+      {
+        "key": "classicK",
+        "address": "qor196zjpnyv5t8d4rf2t0ngg7ydqckp380fa9vrs3"
+      }
+    ]
   }
 }

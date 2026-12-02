@@ -270,6 +270,30 @@
       "tamper": "Semak salinan yang diusik",
       "tamperRejected": "Satu bait tandatangan terbaharu diubah. Pelayar anda menolaknya.",
       "tamperAccepted": "Satu bait diubah dan tandatangan masih lulus. Semakan ini rosak."
+    },
+    "windows": {
+      "title": "Tiada EVM window terbuka",
+      "lede": "QoreChain menolak transaksi EVM daripada akaun yang telah mendaftar kunci ML-DSA-87, kecuali akaun itu memegang EVM window yang masih hidup, dan hanya MsgOpenEVMWindow yang ditandatangani pasca-kuantum boleh membukanya. Setiap tindakan Mentari selepas persediaan melalui lorong Native dan tidak membuka window. Jadi sesiapa yang menemui kunci secp256k1 salah satu akaun ini tiada apa-apa untuk menandatangani transaksi EVM. Setiap baris dibaca daripada rantaian sekarang.",
+      "loading": "Membaca EVM window setiap akaun daripada testnet",
+      "error": "Tidak dapat membaca EVM window daripada testnet.",
+      "summary": "{closed} daripada {total} akaun Mentari tiada EVM window terbuka",
+      "allClosed": "Kunci klasik sahaja tidak boleh memindahkan sijil daripada mana-mana akaun ini.",
+      "someOpen": "{n} akaun ada window terbuka. Kunci klasik boleh menggunakannya sehingga ia tamat.",
+      "listLabel": "Akaun Mentari dan EVM window masing-masing",
+      "open": "Terbuka hingga blok {block}",
+      "ended": "Tertutup: window terakhir tamat pada blok {block}",
+      "never": "Tertutup: tiada window pernah dibuka",
+      "role": {
+        "deployer": "Pembiaya dan pendeploy",
+        "registrar": "Pendaftar",
+        "meterA": "Meter A",
+        "meterB": "Meter B",
+        "meterC": "Meter C",
+        "producer": "Pengeluar",
+        "buyer": "Pembeli",
+        "demoSender": "Pengirim demo (Retire now)",
+        "classicK": "Pemegang kes K (Steal it)"
+      }
     }
   },
   "tryit": {

@@ -106,7 +106,7 @@ panggilan kontrak selepasnya berbalik ([keputusan 0041](docs/decisions/0041-bank
 | QoreChain tech usage, verified in the repo and on chain | 25 % | [Kit dan ciri rangkaian](README.md#kits-and-network-features) (dalam bahasa Inggeris): jambatan, `pqcVerify`, `pqcKeyStatus`, `MsgCrossVMCall`, `@qorechain/sdk`, QoreX; pindahan bank dan panggilan kontrak dalam satu transaksi (kes J); alamat qor1 dalam [jadual trek](#keperluan-trek-cross-vm-dan-di-mana-ia-dipenuhi) |
 | Post-quantum correctness and security | 20 % | [Cuba curi sendiri](#cuba-curi-sendiri): tekan secara langsung, rantaian menolak kunci klasik dan kontrak menolak tandatangan ML-DSA-87 yang sah daripada kunci yang salah; [Apa ditandatangani, dan di mana](#pasca-kuantum-apa-ditandatangani-dan-di-mana); kes I dan [K](#kes-k-lima-tindakan-dengan-kunci-klasik-sahaja); [Verify](https://mentari.sasateguh.com/verify) menyemak semula ML-DSA-87 dalam pelayar anda; [`docs/threat-model.md`](docs/threat-model.md); [`docs/AUDIT.md`](docs/AUDIT.md): audit QCAI (skor 82, 6 dapatan) dijawab satu demi satu, dengan ujian setiap satu, dan setiap semakan `pqcVerify`/`pqcKeyStatus` |
 | Originality | 15 % | [Apa yang baharu](#apa-yang-baharu-berbanding-contoh-bengkel), berbanding contoh bengkel; [Apa yang saya temui](#apa-yang-saya-temui-akaun-native-boleh-menjalankan-kontrak-evm); [`docs/findings.md`](docs/findings.md); [`docs/rec-fields.md`](docs/rec-fields.md) |
-| Clarity, UX and documentation | 15 % | Fail ini dan [README.md](README.md); laman dalam bahasa Inggeris dan Melayu; [`docs/architecture.md`](docs/architecture.md); 48 [rekod keputusan](docs/decisions/), setiap satu dengan cara mengundurnya; [`AI_USAGE.md`](AI_USAGE.md) |
+| Clarity, UX and documentation | 15 % | Fail ini dan [README.md](README.md); laman dalam bahasa Inggeris dan Melayu; [`docs/architecture.md`](docs/architecture.md); 49 [rekod keputusan](docs/decisions/), setiap satu dengan cara mengundurnya; [`AI_USAGE.md`](AI_USAGE.md) |
 
 ## Apa yang saya temui: akaun Native boleh menjalankan kontrak EVM
 
@@ -237,6 +237,11 @@ Penjelajah, selepas ditukar ke Testnet, melabelnya begini:
 Transaksi lorong EVM yang awal (kes A hingga D, deploy) dilabel "not quantum-safe". Butiran dan kes yang belum diuji
 (kunci klasik dalam tetingkap yang terbuka, dalam bahasa Inggeris):
 [`docs/threat-model.md`](docs/threat-model.md#who-may-call-retire-and-transfer-t12).
+
+Jurang itu kekal tertutup selagi tiada akaun memegang window terbuka. Tiada satu pun: selepas persediaan tiada akaun Mentari
+menyimpan window, jadi kunci klasik yang ditemui tiada window untuk dipakai. [Verify](https://mentari.sasateguh.com/verify#windows)
+membaca window kesemua sembilan akaun daripada rantaian secara langsung (`/qorechain/pqc/v1/evm_window/{address}`), dan
+`pnpm verify` menyemak sembilan yang sama ([keputusan 0050](docs/decisions/0050-no-evm-window-is-open.md)).
 
 Di halaman projek, dua ciri Solidity PQC tertulis Declared. FAQ acara menyatakan kedua-duanya tidak dapat disahkan
 secara automatik, jadi juri menyemaknya dalam repo: `pqcVerify` (`0x…0a01`) dalam

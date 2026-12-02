@@ -635,4 +635,15 @@
 .fail-button.pay-button-ok:hover:not(:disabled) {
   border-color: var(--agree);
   background: var(--agree-wash);
+
+/* Mentari v2 buttons (decision 0046): the refusal button first, the plain retire beside it, wrapping on a phone. */
+.v2-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.v2-buttons .steal-button {
+  max-width: 100%;
 }

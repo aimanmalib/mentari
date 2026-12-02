@@ -123,3 +123,65 @@ export async function readV2Live(opts: { evmRpc: string; lcdBase: string; mentar
   const agree = evm.minted === nat.minted && evm.retired === nat.retired && evm.retirements === nat.retirements;
   return { evm, native: nat, controller: config.controller, agree };
 }
+
+/** One press of a v2 button, as `/api/demo/v2/<kind>` answers it. */
+export interface V2Press {
+  kind: "retire" | "over";
+  accepted: boolean;
+  asExpected: boolean;
+  cosmosTx: string;
+  height: number;
+  code: number;
+  codespace: string;
+  refusal: string | null;
+  wh: number;
+  vintage: { system: number; day: number; minted: number; retiredBefore: number; retiredAfter: number };
+  holder: { address: string; before: string; after: string };
+}
+
+export const V2_REASONS = ["disabled", "unavailable", "low-funds", "busy", "daily-limit", "ip-limit", "timeout", "send-failed", "unreachable", "no-certificates"] as const;
+export type V2Reason = (typeof V2_REASONS)[number];
+export type V2Outcome = { kind: "live"; press: V2Press } | { kind: "fallback"; reason: V2Reason; retryAfterSeconds?: number };
+
+const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+
+export function parsePress(raw: unknown): V2Press | null {
+  if (!isObj(raw) || (raw.kind !== "retire" && raw.kind !== "over") || typeof raw.cosmosTx !== "string") return null;
+  const v = raw.vintage;
+  const h = raw.holder;
+  if (!isObj(v) || !isObj(h) || !num(v.system) || !num(v.day) || !num(v.retiredBefore) || !num(v.retiredAfter) || !num(raw.wh)) return null;
+  return {
+    kind: raw.kind,
+    accepted: raw.accepted === true,
+    asExpected: raw.asExpected === true,
+    cosmosTx: raw.cosmosTx,
+    height: num(raw.height) ? raw.height : 0,
+    code: num(raw.code) ? raw.code : -1,
+    codespace: str(raw.codespace),
+    refusal: typeof raw.refusal === "string" ? raw.refusal : null,
+    wh: raw.wh,
+    vintage: { system: v.system, day: v.day, minted: num(v.minted) ? v.minted : 0, retiredBefore: v.retiredBefore, retiredAfter: v.retiredAfter },
+    holder: { address: str(h.address), before: str(h.before), after: str(h.after) },
+  };
+}
+
+/** Press a v2 button. Anything but a well-formed success answer becomes a fallback with its reason. */
+export async function runV2(
+  f: (url: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<{ json(): Promise<unknown> }>,
+  base: string,
+  kind: "retire" | "over",
+): Promise<V2Outcome> {
+  let body: unknown;
+  try {
+    const res = await f(`${base}/v2/${kind}`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    body = await res.json();
+  } catch {
+    return { kind: "fallback", reason: "unreachable" };
+  }
+  if (isObj(body) && body.ok === true) {
+    const press = parsePress(body);
+    return press ? { kind: "live", press } : { kind: "fallback", reason: "unavailable" };
+  }
+  const reason = V2_REASONS.find((r) => isObj(body) && r === body.reason) ?? "unavailable";
+  return { kind: "fallback", reason, ...(isObj(body) && num(body.retryAfterSeconds) ? { retryAfterSeconds: body.retryAfterSeconds } : {}) };
+}

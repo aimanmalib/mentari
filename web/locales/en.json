@@ -607,5 +607,22 @@
       "not-registrar": "This seed is not the registrar's: its ML-KEM-1024 key is not the one on chain.",
       "decrypt": "The envelopes did not open with this seed."
     }
+  },
+  "v2demo": {
+    "title": "Ask Mentari's own Native contract to over-retire",
+    "lede": "Mentari v2 keeps every vintage (one system, one UTC day) in its own Native contract, mentari-registry. The red button signs a claim for one watt-hour more than a vintage has left, with the demo account's ML-DSA-87 key, while that account holds enough certificates. MentariV2 accepts the signature and burns; the Native registry refuses, and the burn is undone in the same transaction. No wallet needed.",
+    "overButton": "Ask for one watt-hour too many",
+    "overSub": "One hybrid-signed Native transaction. The Native registry should refuse it.",
+    "retireButton": "Retire 500 Wh against one vintage",
+    "running": "Sending one transaction",
+    "acceptedTitle": "Retired: {wh} Wh, recorded by the Native registry",
+    "refusedTitle": "Refused by the Native registry. Nothing moved.",
+    "otherTitle": "Refused, but not by the registry (code {code})",
+    "asked": "Asked for {wh} Wh against system {system}, {date}.",
+    "registrySays": "The registry says:",
+    "vintageRetired": "Retired from system {system}, {date} (Native registry)",
+    "holderHolds": "Certificates the demo account holds (MentariV2)",
+    "minted": "That vintage's meter signed for {wh} Wh in all.",
+    "noRoom": "No vintage and balance allow this press right now."
   }
 }

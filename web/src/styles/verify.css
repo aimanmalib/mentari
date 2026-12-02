@@ -344,4 +344,15 @@
 .windows-state {
   flex-basis: 100%;
   color: var(--muted);
+
+/* Mentari v2 section on Verify (decision 0047). */
+.v2-detail {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.v2-where {
+  font-size: var(--step--1);
+  overflow-wrap: anywhere;
 }

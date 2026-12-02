@@ -607,5 +607,22 @@
       "not-registrar": "Benih ini bukan milik pendaftar: kunci ML-KEM-1024nya bukan yang di rantaian.",
       "decrypt": "Sampul tidak terbuka dengan benih ini."
     }
+  },
+  "v2demo": {
+    "title": "Minta kontrak Native Mentari sendiri mempersarakan berlebihan",
+    "lede": "Mentari v2 menyimpan setiap vintaj (satu sistem, satu hari UTC) dalam kontrak Native miliknya sendiri, mentari-registry. Butang merah menandatangani tuntutan untuk satu watt-jam lebih daripada baki sesuatu vintaj, dengan kunci ML-DSA-87 akaun demo, sedangkan akaun itu memegang sijil yang cukup. MentariV2 menerima tandatangan dan membakar; daftar Native menolak, dan pembakaran dibatalkan dalam transaksi yang sama. Tiada dompet diperlukan.",
+    "overButton": "Minta satu watt-jam terlebih",
+    "overSub": "Satu transaksi Native bertandatangan hibrid. Daftar Native sepatutnya menolaknya.",
+    "retireButton": "Persarakan 500 Wh daripada satu vintaj",
+    "running": "Menghantar satu transaksi",
+    "acceptedTitle": "Dipersarakan: {wh} Wh, direkod oleh daftar Native",
+    "refusedTitle": "Ditolak oleh daftar Native. Tiada apa bergerak.",
+    "otherTitle": "Ditolak, tetapi bukan oleh daftar (kod {code})",
+    "asked": "Diminta {wh} Wh daripada sistem {system}, {date}.",
+    "registrySays": "Kata daftar itu:",
+    "vintageRetired": "Dipersarakan daripada sistem {system}, {date} (daftar Native)",
+    "holderHolds": "Sijil yang dipegang akaun demo (MentariV2)",
+    "minted": "Meter vintaj itu menandatangani {wh} Wh kesemuanya.",
+    "noRoom": "Tiada vintaj dan baki yang membenarkan tekanan ini sekarang."
   }
 }

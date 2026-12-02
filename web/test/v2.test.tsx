@@ -105,3 +105,52 @@ describe("registryQuery", () => {
     expect(typeof readV2Live).toBe("function");
   });
 });
+
+describe("V2PressResult and runV2", () => {
+  const press = {
+    kind: "over" as const,
+    accepted: false,
+    asExpected: true,
+    cosmosTx: "ABCDEF0123456789ABCDEF",
+    height: 9,
+    code: 14,
+    codespace: "crossvm",
+    refusal: "vintage 1/20786 has 100 Wh left to retire, 101 Wh asked",
+    wh: 101,
+    vintage: { system: 1, day: 20786, minted: 23_000, retiredBefore: 22_900, retiredAfter: 22_900 },
+    holder: { address: "0xaa", before: "1000", after: "1000" },
+  };
+
+  it("shows the registry's refusal and both rows unchanged", async () => {
+    const { V2PressResult } = await import("../src/components/V2Demo.js");
+    const html = render(<V2PressResult press={press} />);
+    expect(html).toContain("Refused by the Native registry. Nothing moved.");
+    expect(html).toContain("vintage 1/20786 has 100 Wh left to retire, 101 Wh asked");
+    expect(html).toContain("22,900");
+    expect(html).toContain("1,000");
+    const ms = render(<V2PressResult press={press} />, "ms");
+    expect(ms).toContain("Ditolak oleh daftar Native");
+  });
+
+  it("shows an accepted retirement", async () => {
+    const { V2PressResult } = await import("../src/components/V2Demo.js");
+    const ok = { ...press, kind: "retire" as const, accepted: true, refusal: null, code: 0, codespace: "", wh: 500 };
+    expect(render(<V2PressResult press={ok} />)).toContain("Retired: 500 Wh, recorded by the Native registry");
+  });
+
+  it("parses a live answer and turns refusals into fallbacks", async () => {
+    const { runV2 } = await import("../src/data/v2.js");
+    const answer = (b: unknown) => async () => ({ json: async () => b });
+    expect(await runV2(answer({ ok: true, ...press }), "/api/demo", "over")).toEqual({ kind: "live", press });
+    expect(await runV2(answer({ ok: false, reason: "ip-limit", retryAfterSeconds: 120 }), "/api/demo", "over")).toEqual({
+      kind: "fallback",
+      reason: "ip-limit",
+      retryAfterSeconds: 120,
+    });
+    expect(await runV2(answer({ ok: false, reason: "weird" }), "/api/demo", "retire")).toEqual({ kind: "fallback", reason: "unavailable" });
+    const broken = async () => {
+      throw new Error("offline");
+    };
+    expect(await runV2(broken, "/api/demo", "retire")).toEqual({ kind: "fallback", reason: "unreachable" });
+  });
+});

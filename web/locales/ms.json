@@ -631,8 +631,11 @@
     "otherTitle": "Ditolak, tetapi bukan oleh daftar (kod {code})",
     "asked": "Diminta {wh} Wh daripada sistem {system}, {date}.",
     "registrySays": "Kata daftar itu:",
-    "vintageRetired": "Dipersarakan daripada sistem {system}, {date} (daftar Native)",
-    "holderHolds": "Sijil yang dipegang akaun demo (MentariV2)",
+    "vintageRetired": {
+      "registry": "Dipersarakan daripada sistem {system}, {date} (daftar Native)",
+      "receipts": "Dipersarakan daripada sistem {system}, {date} (MentariV2Receipts, lajur EVM)"
+    },
+    "holderHolds": "Sijil yang dipegang akaun demo (lajur EVM)",
     "minted": "Meter vintaj itu menandatangani {wh} Wh kesemuanya.",
     "noRoom": "Tiada vintaj dan baki yang membenarkan tekanan ini sekarang.",
     "refusedEvmTitle": "Ditolak oleh MentariV2 di lajur EVM. Tiada apa bergerak.",

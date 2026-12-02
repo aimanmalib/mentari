@@ -631,8 +631,11 @@
     "otherTitle": "Refused, but not by the registry (code {code})",
     "asked": "Asked for {wh} Wh against system {system}, {date}.",
     "registrySays": "The registry says:",
-    "vintageRetired": "Retired from system {system}, {date} (Native registry)",
-    "holderHolds": "Certificates the demo account holds (MentariV2)",
+    "vintageRetired": {
+      "registry": "Retired from system {system}, {date} (Native registry)",
+      "receipts": "Retired from system {system}, {date} (MentariV2Receipts, EVM lane)"
+    },
+    "holderHolds": "Certificates the demo account holds (EVM lane)",
     "minted": "That vintage's meter signed for {wh} Wh in all.",
     "noRoom": "No vintage and balance allow this press right now.",
     "refusedEvmTitle": "Refused by MentariV2 on the EVM lane. Nothing moved.",

@@ -69,7 +69,7 @@ export function V2PressResult({ press }: { press: V2Press }) {
               </tr>
             </thead>
             <tbody>
-              {row(t("v2demo.vintageRetired", { system: press.vintage.system, date }), num(press.vintage.retiredBefore), num(press.vintage.retiredAfter))}
+              {row(t(`v2demo.vintageRetired.${press.target}`, { system: press.vintage.system, date }), num(press.vintage.retiredBefore), num(press.vintage.retiredAfter))}
               {row(t("v2demo.holderHolds"), num(Number(press.holder.before)), num(Number(press.holder.after)))}
             </tbody>
           </table>

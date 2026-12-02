@@ -19,6 +19,7 @@
     "wallet-run": "pnpm --filter @mentari/scripts wallet-run",
     "verify": "pnpm --filter @mentari/scripts verify",
     "pq-status": "pnpm --filter @mentari/scripts pq-status",
+    "mcp-check": "pnpm --filter @mentari/scripts mcp-check",
     "cbom": "bash scripts/cbom.sh",
     "demo": "pnpm install --frozen-lockfile --filter @mentari/scripts... && pnpm verify && pnpm pq-status",
     "dev": "pnpm --filter @mentari/web dev",

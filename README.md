@@ -37,6 +37,7 @@ Judge it in 3 minutes, with no wallet and no keys.
 1. **Press.** Open <https://mentari.sasateguh.com/try> and press "Retire now". One hybrid-signed Native transaction runs
    the EVM contract, and the receipt count on both ledgers goes up by one. Then press a failure button: neither ledger
    moves. The buttons send real testnet transactions, 5 an hour for each visitor ([`config/limits.json`](config/limits.json)).
+   Lower on the page, press "Try to steal it" and "Forge a reading" ([try to steal it](#try-to-steal-it-yourself)).
 2. **Check.** Open the transaction link the page shows. The explorer starts with Mainnet selected: click Testnet once. A failure
    press shows "failed (code 14)", and each Native press shows "quantum-safe · verified on-chain · ML-DSA-87". On
    [Verify](https://mentari.sasateguh.com/verify), your browser re-checks the meters' ML-DSA-87 signatures read from the chain.
@@ -98,9 +99,9 @@ ran being undone when the contract call after it reverts ([decision 0041](docs/d
 | --- | --- | --- |
 | Works as described | 25 % | [Try it](https://mentari.sasateguh.com/try) on the live site; [`pnpm demo`](#check-it-in-3-steps) and [`verify.json`](evidence/verify.json) (123 of 123); the presses in [`live.json`](evidence/live.json); the [proof table](#proof-on-testnet) |
 | QoreChain tech usage, verified in the repo and on chain | 25 % | [Kits and network features](#kits-and-network-features): the bridge, `pqcVerify`, `pqcKeyStatus`, `MsgCrossVMCall`, `@qorechain/sdk`, QoreX; a bank transfer and a contract call in one transaction (case J); the qor1 addresses in the [track table](#cross-vm-track-requirements-and-where-they-are-met) |
-| Post-quantum correctness and security | 20 % | [What is signed, and where](#post-quantum-what-is-signed-and-where); cases I and [K](#case-k-five-actions-with-the-classical-key-alone); [Verify](https://mentari.sasateguh.com/verify) re-checks ML-DSA-87 in your browser; [`docs/threat-model.md`](docs/threat-model.md) |
+| Post-quantum correctness and security | 20 % | [Try to steal it](#try-to-steal-it-yourself): press it live, the chain refuses the classical key and the contract refuses a valid ML-DSA-87 signature from the wrong key; [What is signed, and where](#post-quantum-what-is-signed-and-where); cases I and [K](#case-k-five-actions-with-the-classical-key-alone); [Verify](https://mentari.sasateguh.com/verify) re-checks ML-DSA-87 in your browser; [`docs/threat-model.md`](docs/threat-model.md) |
 | Originality | 15 % | [What I found](#what-i-found-a-native-account-can-run-the-evm-contract); [`docs/findings.md`](docs/findings.md) |
-| Clarity, UX and documentation | 15 % | This file and [README.ms.md](README.ms.md); the site in English and Malay; [`docs/architecture.md`](docs/architecture.md); 44 [decision records](docs/decisions/), each with how to undo it; [`AI_USAGE.md`](AI_USAGE.md) |
+| Clarity, UX and documentation | 15 % | This file and [README.ms.md](README.ms.md); the site in English and Malay; [`docs/architecture.md`](docs/architecture.md); 45 [decision records](docs/decisions/), each with how to undo it; [`AI_USAGE.md`](AI_USAGE.md) |
 
 ## What I found: a Native account can run the EVM contract
 
@@ -285,6 +286,26 @@ What it means: once an account has an ML-DSA-87 key, its secp256k1 key alone mov
 cannot put the attacker's own post-quantum key in place. It does not change what the table above says about `retire`
 and `transfer`: an account with an open window can still send them with its classical key until the window ends,
 within its scope. On an account with no key yet, a classical key can register one; every Mentari account has one.
+
+## Try to steal it yourself
+
+Two buttons on [Try it](https://mentari.sasateguh.com/try#steal) let you play the attacker against the live testnet.
+
+**Steal it with the classical key.** The server holds one key of the case K account: its secp256k1 key, which is what
+a quantum attacker could recover from the public key. Its ML-DSA-87 key is not on the server (the key file may hold
+one field only). Each press runs the five case K attempts again with that key alone and shows the chain's own words
+for each, and the account before and after. Measured on 2 December 2026 through the public site: all five refused
+before any block, the account unchanged, in about 7 seconds. An accepted attempt would be shown as accepted
+([decision 0044](docs/decisions/0044-steal-it-with-the-classical-key.md), `POST /api/demo/steal`).
+
+**Forge a meter reading.** Your browser makes a new ML-DSA-87 key, signs the contract's own `attestMessage` for the
+newest accepted reading's system and day, claiming the most that system may report, and asks the chain's `pqcVerify`
+precompile about it: valid, for the forger's key. Then it runs `Mentari.attest` with that signature as an `eth_call`,
+with no wallet and no transaction. The contract refuses: `BadSignature(<that system's meter>)`. Every past day is
+already attested, so the call runs one block before the real reading, when the day was still open and only the
+signature check was left ([decision 0045](docs/decisions/0045-forge-a-meter-reading.md)).
+
+The steal button counts against the same 5 presses an hour as the other buttons. The forgery runs in your browser and reads the public RPC, so it has no server limit.
 
 ## Threat model, in short
 

@@ -38,7 +38,8 @@ Nilai dalam 3 minit, tanpa dompet dan tanpa kunci.
 1. **Tekan.** Buka <https://mentari.sasateguh.com/try> dan tekan "Retire now". Satu transaksi Native bertandatangan
    hibrid menjalankan kontrak EVM, dan kiraan resit di kedua-dua lejar naik satu. Kemudian tekan butang kegagalan:
    kedua-dua lejar tidak berubah. Butang ini menghantar transaksi testnet sebenar, 5 sejam bagi setiap pelawat
-   ([`config/limits.json`](config/limits.json)).
+   ([`config/limits.json`](config/limits.json)). Di bahagian bawah halaman, tekan "Cuba curi" dan "Palsukan bacaan"
+   ([cuba curi sendiri](#cuba-curi-sendiri)).
 2. **Semak.** Buka pautan transaksi yang halaman tunjukkan. Penjelajah dibuka pada Mainnet: klik Testnet sekali.
    Tekanan kegagalan menunjukkan "failed (code 14)", dan setiap tekanan Native menunjukkan "quantum-safe · verified
    on-chain · ML-DSA-87". Di [Verify](https://mentari.sasateguh.com/verify), pelayar anda menyemak semula tandatangan
@@ -102,9 +103,9 @@ panggilan kontrak selepasnya berbalik ([keputusan 0041](docs/decisions/0041-bank
 | --- | --- | --- |
 | Works as described | 25 % | [Try it](https://mentari.sasateguh.com/try) di laman hidup; [`pnpm demo`](#semak-dalam-3-langkah) dan [`verify.json`](evidence/verify.json) (123 daripada 123); tekanan dalam [`live.json`](evidence/live.json); [jadual bukti](#bukti-di-testnet) |
 | QoreChain tech usage, verified in the repo and on chain | 25 % | [Kit dan ciri rangkaian](README.md#kits-and-network-features) (dalam bahasa Inggeris): jambatan, `pqcVerify`, `pqcKeyStatus`, `MsgCrossVMCall`, `@qorechain/sdk`, QoreX; pindahan bank dan panggilan kontrak dalam satu transaksi (kes J); alamat qor1 dalam [jadual trek](#keperluan-trek-cross-vm-dan-di-mana-ia-dipenuhi) |
-| Post-quantum correctness and security | 20 % | [Apa ditandatangani, dan di mana](#pasca-kuantum-apa-ditandatangani-dan-di-mana); kes I dan [K](#kes-k-lima-tindakan-dengan-kunci-klasik-sahaja); [Verify](https://mentari.sasateguh.com/verify) menyemak semula ML-DSA-87 dalam pelayar anda; [`docs/threat-model.md`](docs/threat-model.md) |
+| Post-quantum correctness and security | 20 % | [Cuba curi sendiri](#cuba-curi-sendiri): tekan secara langsung, rantaian menolak kunci klasik dan kontrak menolak tandatangan ML-DSA-87 yang sah daripada kunci yang salah; [Apa ditandatangani, dan di mana](#pasca-kuantum-apa-ditandatangani-dan-di-mana); kes I dan [K](#kes-k-lima-tindakan-dengan-kunci-klasik-sahaja); [Verify](https://mentari.sasateguh.com/verify) menyemak semula ML-DSA-87 dalam pelayar anda; [`docs/threat-model.md`](docs/threat-model.md) |
 | Originality | 15 % | [Apa yang saya temui](#apa-yang-saya-temui-akaun-native-boleh-menjalankan-kontrak-evm); [`docs/findings.md`](docs/findings.md) |
-| Clarity, UX and documentation | 15 % | Fail ini dan [README.md](README.md); laman dalam bahasa Inggeris dan Melayu; [`docs/architecture.md`](docs/architecture.md); 44 [rekod keputusan](docs/decisions/), setiap satu dengan cara mengundurnya; [`AI_USAGE.md`](AI_USAGE.md) |
+| Clarity, UX and documentation | 15 % | Fail ini dan [README.md](README.md); laman dalam bahasa Inggeris dan Melayu; [`docs/architecture.md`](docs/architecture.md); 45 [rekod keputusan](docs/decisions/), setiap satu dengan cara mengundurnya; [`AI_USAGE.md`](AI_USAGE.md) |
 
 ## Apa yang saya temui: akaun Native boleh menjalankan kontrak EVM
 
@@ -233,6 +234,27 @@ tetingkap dan tidak boleh memasang kunci pasca-kuantum penyerang sendiri. Ia tid
 katakan tentang `retire` dan `transfer`: akaun dengan tetingkap terbuka masih boleh menghantarnya dengan kunci klasik
 sehingga tetingkap tamat, dalam skopnya. Pada akaun yang belum ada kunci, kunci klasik boleh mendaftarkan satu; setiap
 akaun Mentari sudah ada kunci.
+
+## Cuba curi sendiri
+
+Dua butang di [Cuba](https://mentari.sasateguh.com/try#steal) membolehkan anda menjadi penyerang terhadap testnet hidup.
+
+**Curi dengan kunci klasik.** Pelayan memegang satu kunci akaun kes K: kunci secp256k1nya, iaitu apa yang boleh
+diperoleh penyerang kuantum daripada kunci awam. Kunci ML-DSA-87nya tiada di pelayan (fail kunci hanya boleh memegang
+satu medan). Setiap tekanan menjalankan semula lima percubaan kes K dengan kunci itu sahaja dan memaparkan kata-kata
+rantaian sendiri bagi setiap satu, serta akaun sebelum dan selepas. Diukur pada 2 Disember 2026 melalui laman awam:
+kelima-lima ditolak sebelum masuk blok, akaun tidak berubah, kira-kira 7 saat. Percubaan yang diterima akan dipaparkan
+sebagai diterima ([keputusan 0044](docs/decisions/0044-steal-it-with-the-classical-key.md), `POST /api/demo/steal`).
+
+**Palsukan bacaan meter.** Pelayar anda membuat kunci ML-DSA-87 baharu, menandatangani `attestMessage` kontrak itu
+sendiri untuk sistem dan hari bacaan terbaharu yang diterima, dengan nilai tertinggi yang dibenarkan, dan bertanya
+kepada prakompil `pqcVerify` rantaian: sah, untuk kunci pemalsu. Kemudian ia menjalankan `Mentari.attest` dengan
+tandatangan itu sebagai `eth_call`, tanpa dompet dan tanpa transaksi. Kontrak menolak: `BadSignature(<meter sistem
+itu>)`. Setiap hari lepas sudah diattest, jadi panggilan itu dijalankan satu blok sebelum bacaan sebenar, semasa hari
+itu masih terbuka dan hanya semakan tandatangan yang tinggal ([keputusan 0045](docs/decisions/0045-forge-a-meter-reading.md)).
+
+Butang curi dikira dalam had 5 tekanan sejam yang sama dengan butang lain. Pemalsuan berjalan dalam pelayar anda dan
+membaca RPC awam, jadi tiada had pelayan.
 
 ## Model ancaman, ringkas
 

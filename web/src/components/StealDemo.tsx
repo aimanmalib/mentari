@@ -32,9 +32,9 @@ function StateTable({ run }: { run: StealRun }) {
     return (
       <tr key={field} className={judged && !same ? "steal-moved" : undefined}>
         <th scope="row">{t(`steal.field.${field}`)}</th>
-        <td>{show(field, run.before)}</td>
-        <td>{show(field, run.after)}</td>
-        <td>{same ? t("steal.same") : t("steal.changed")}</td>
+        <td data-label={t("steal.colBefore")}>{show(field, run.before)}</td>
+        <td data-label={t("steal.colAfter")}>{show(field, run.after)}</td>
+        <td data-label={t("steal.colVerdict")}>{same ? t("steal.same") : t("steal.changed")}</td>
       </tr>
     );
   };

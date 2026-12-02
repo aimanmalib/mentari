@@ -6,6 +6,29 @@ contract is a new deployment, listed here with its new address.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-02
+
+Two buttons that let a visitor play the attacker on the live testnet. The contracts and their addresses are the same
+as in 1.0.0; nothing in `evidence/` changed.
+
+### Added
+
+- "Steal it with the classical key" on Try it (`/try#steal`, linked from the home page): `POST /api/demo/steal` runs
+  the five case K attempts again, signed with the case K account's secp256k1 key alone, and answers with the chain's
+  words and the account before and after. The server holds only that key (`classic-k.json`, written by
+  `pnpm classic-k-key`). Recorded case K is shown when the drill cannot run (decision 0044).
+- "Forge a meter reading" on Try it (`/try#forge`): the browser makes an ML-DSA-87 key, signs
+  `Mentari.attestMessage` for the newest accepted reading's system and day, gets "valid" from the chain's `pqcVerify`,
+  and runs `Mentari.attest` as an `eth_call` one block before the real reading: `BadSignature(meter)`. No wallet, no
+  transaction (decision 0045). `config/app.json` `network.pqcVerify` names the precompile.
+- A "Try to steal it yourself" section in both READMEs, and a line for it in the judging criteria table.
+
+### Changed
+
+- `pnpm classic-k` and the server share one function for the EVM attempt (`tryEvm` in `scripts/src/classic-k.ts`).
+- `deploy.freezeAfter` is 2026-12-02T21:30:00Z (was 17:59:00Z).
+- The real-signature tests in `web/test/readings.test.ts` allow 30 s, as they timed out at 5 s on a loaded machine.
+
 ## [1.1.1] - 2026-12-01
 
 The version on `main` when submissions close. Documentation and counts only: the contracts, server and site are the

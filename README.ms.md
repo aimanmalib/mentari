@@ -166,6 +166,8 @@ pnpm build && pnpm start        # laman di http://localhost:8080, membaca testne
 
 Dikira pada 1 Disember 2026 daripada larian CI awam [46578519682](https://github.com/aimanmalib/mentari/actions/runs/46578519682) pada komit `2e9a57f`: 115 ujian Foundry, 694 ujian vitest dan 16 ujian Playwright. Log CI mencetak satu jumlah vitest, jadi pecahan ikut folder di bawah datang daripada larian tempatan komit yang sama; ketiga-tiga suite menjumlahkan angka itu. CI menjalankan langkah yang sama pada setiap tolakan; `bash scripts/gerbang-ujian.sh` menjalankannya secara tempatan.
 
+Keluaran 1.2.0 (2 Disember) menambah ujian untuk dua butang penyerang. Larian CI awam [46869144094](https://github.com/aimanmalib/mentari/actions/runs/46869144094) pada komit `2dc63ac` melaporkan 115 ujian Foundry, 728 vitest (246 pelayan, 286 laman, 196 skrip) dan 22 ujian Playwright. Jadual di bawah ialah kiraan 1 Disember.
+
 | Suite | Hasil |
 | --- | --- |
 | Foundry, `contracts/test/` | 115 lulus: 98 ujian unit, 16 ujian fuzz (512 larian setiap satu) dan satu suite invarian yang memegang 4 invarian (forge mengira suite itu sekali, jadi 98 + 16 + 1 = 115); liputan baris `contracts/src` 99 % |

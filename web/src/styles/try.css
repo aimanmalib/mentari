@@ -598,3 +598,13 @@
   color: var(--muted);
   font-size: var(--step--1);
 }
+
+@media (max-width: 40rem) {
+  .forge-keys {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .forge-keys dd + dt {
+    margin-top: var(--space-1);
+  }
+}

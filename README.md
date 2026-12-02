@@ -221,6 +221,8 @@ cd contracts && forge test
 
 Counted on 1 December 2026 from the public CI run [46578519682](https://github.com/aimanmalib/mentari/actions/runs/46578519682) on commit `2e9a57f`: 115 Foundry tests, 694 vitest tests and 16 Playwright tests. The CI log prints one vitest total, so the split by folder below comes from local runs of the same commit; the three suites add up to that total. CI runs the same steps on every push; `bash scripts/gerbang-ujian.sh` runs them locally.
 
+Release 1.2.0 (2 December) adds the tests for the two attacker buttons. Public CI run [46869144094](https://github.com/aimanmalib/mentari/actions/runs/46869144094) on commit `2dc63ac` reported 115 Foundry, 728 vitest (246 server, 286 site, 196 scripts) and 22 Playwright tests. The table below is the count of 1 December.
+
 | Suite | Result | What it covers |
 | --- | --- | --- |
 | Foundry, `contracts/test/` | 115 passed, 0 failed | 98 unit tests, 16 fuzz tests (512 runs each) and one invariant suite holding 4 invariants (128 sequences of 64 calls; forge counts the suite once, so 98 + 16 + 1 = 115); line coverage of `contracts/src` 99 % |
